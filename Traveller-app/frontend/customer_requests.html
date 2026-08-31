@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Customer - Traveller App</title>
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>Customer</h1>
+
+        <p id="welcomeMessage">
+            Create a delivery request
+        </p>
+
+
+        <!-- ================================= -->
+        <!-- CREATE REQUEST -->
+        <!-- ================================= -->
+
+        <h2>Create Request</h2>
+
+        <p>What do you need?</p>
+
+
+        <div class="request-type-buttons">
+
+            <button
+                type="button"
+                onclick="selectRequestType('object')"
+            >
+                Object
+            </button>
+
+
+            <button
+                type="button"
+                onclick="selectRequestType('pickup')"
+            >
+                Pickup
+            </button>
+
+        </div>
+
+
+        <br>
+
+
+        <form id="requestForm">
+
+
+            <!-- ========================= -->
+            <!-- OBJECT REQUEST -->
+            <!-- ========================= -->
+
+            <div
+                id="objectSection"
+                style="display: none;"
+            >
+
+                <h3>Object Request</h3>
+
+
+                <input
+                    type="text"
+                    id="objectName"
+                    placeholder="What is the object?"
+                >
+
+
+                <input
+                    type="text"
+                    id="objectCity"
+                    placeholder="City"
+                >
+
+
+                <input
+                    type="text"
+                    id="objectArea"
+                    placeholder="Area"
+                >
+
+
+                <h3>
+                    Which vehicle is suitable?
+                </h3>
+
+
+                <div class="vehicle-options">
+
+                    <label>
+                        <input
+                            type="radio"
+                            name="objectVehicle"
+                            value="bike"
+                        >
+                        Bike
+                    </label>
+
+
+                    <label>
+                        <input
+                            type="radio"
+                            name="objectVehicle"
+                            value="car"
+                        >
+                        Car
+                    </label>
+
+
+                    <label>
+                        <input
+                            type="radio"
+                            name="objectVehicle"
+                            value="small_truck"
+                        >
+                        Small Truck
+                    </label>
+
+
+                    <label>
+                        <input
+                            type="radio"
+                            name="objectVehicle"
+                            value="walkable"
+                        >
+                        Walkable
+                    </label>
+
+                </div>
+
+            </div>
+
+
+            <!-- ========================= -->
+            <!-- PICKUP REQUEST -->
+            <!-- ========================= -->
+
+            <div
+                id="pickupSection"
+                style="display: none;"
+            >
+
+                <h3>Pickup Request</h3>
+
+
+                <input
+                    type="text"
+                    id="pickupCity"
+                    placeholder="Pickup City"
+                >
+
+
+                <input
+                    type="text"
+                    id="pickupArea"
+                    placeholder="Pickup Area"
+                >
+
+
+                <input
+                    type="text"
+                    id="dropCity"
+                    placeholder="Drop City"
+                >
+
+
+                <input
+                    type="text"
+                    id="dropArea"
+                    placeholder="Drop Area"
+                >
+
+
+                <h3>
+                    Which vehicle is suitable?
+                </h3>
+
+
+                <div class="vehicle-options">
+
+                    <label>
+                        <input
+                            type="radio"
+                            name="pickupVehicle"
+                            value="bike"
+                        >
+                        Bike
+                    </label>
+
+
+                    <label>
+                        <input
+                            type="radio"
+                            name="pickupVehicle"
+                            value="car"
+                        >
+                        Car
+                    </label>
+
+
+                    <label>
+                        <input
+                            type="radio"
+                            name="pickupVehicle"
+                            value="small_truck"
+                        >
+                        Small Truck
+                    </label>
+
+
+                    <label>
+                        <input
+                            type="radio"
+                            name="pickupVehicle"
+                            value="walkable"
+                        >
+                        Walkable
+                    </label>
+
+                </div>
+
+            </div>
+
+
+            <br>
+
+
+            <button
+                type="submit"
+            >
+                Send Request
+            </button>
+
+        </form>
+
+
+        <p id="message"></p>
+
+
+        <!-- ================================= -->
+        <!-- MY REQUESTS -->
+        <!-- ================================= -->
+
+        <h2>
+            My Requests
+        </h2>
+
+
+        <div id="requestsContainer">
+
+            <p>
+                Loading requests...
+            </p>
+
+        </div>
+
+
+        <button
+            type="button"
+            onclick="goBack()"
+        >
+            Back to Dashboard
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+
+// ==========================================
+// CUSTOMER DETAILS
+// ==========================================
+
+const customerId =
+    localStorage.getItem("userId");
+
+
+const customerName =
+    localStorage.getItem("userName");
+
+
+if (!customerId) {
+
+    alert("Please login first.");
+
+    window.location.href =
+        "login.html";
+
+}
+
+
+if (customerName) {
+
+    document.getElementById(
+        "welcomeMessage"
+    ).textContent =
+        "Welcome, " +
+        customerName +
+        "!";
+
+}
+
+
+// ==========================================
+// REQUEST TYPE
+// ==========================================
+
+let selectedRequestType = "";
+
+
+function selectRequestType(type) {
+
+    selectedRequestType = type;
+
+
+    const objectSection =
+        document.getElementById(
+            "objectSection"
+        );
+
+
+    const pickupSection =
+        document.getElementById(
+            "pickupSection"
+        );
+
+
+    document.getElementById(
+        "message"
+    ).textContent = "";
+
+
+    if (type === "object") {
+
+        objectSection.style.display =
+            "block";
+
+        pickupSection.style.display =
+            "none";
+
+    }
+
+
+    if (type === "pickup") {
+
+        objectSection.style.display =
+            "none";
+
+        pickupSection.style.display =
+            "block";
+
+    }
+
+}
+
+
+// ==========================================
+// FORM SUBMIT
+// ==========================================
+
+document
+    .getElementById("requestForm")
+    .addEventListener(
+        "submit",
+        async function(event) {
+
+            event.preventDefault();
+
+
+            const message =
+                document.getElementById(
+                    "message"
+                );
+
+
+            if (!selectedRequestType) {
+
+                message.textContent =
+                    "Please select Object or Pickup.";
+
+                return;
+
+            }
+
+
+            // =================================
+            // OBJECT
+            // =================================
+
+            if (
+                selectedRequestType ===
+                "object"
+            ) {
+
+                const objectName =
+                    document.getElementById(
+                        "objectName"
+                    ).value.trim();
+
+
+                const city =
+                    document.getElementById(
+                        "objectCity"
+                    ).value.trim();
+
+
+                const area =
+                    document.getElementById(
+                        "objectArea"
+                    ).value.trim();
+
+
+                const vehicle =
+                    document.querySelector(
+                        'input[name="objectVehicle"]:checked'
+                    );
+
+
+                if (
+                    !objectName ||
+                    !city ||
+                    !area ||
+                    !vehicle
+                ) {
+
+                    message.textContent =
+                        "Please fill all object details.";
+
+                    return;
+
+                }
+
+
+                const requestData = {
+
+                    customer_id:
+                        Number(customerId),
+
+                    request_type:
+                        "object",
+
+                    object_name:
+                        objectName,
+
+                    city:
+                        city,
+
+                    area:
+                        area,
+
+                    vehicle_type:
+                        vehicle.value
+
+                };
+
+
+                await sendRequest(
+                    requestData,
+                    message
+                );
+
+
+                return;
+
+            }
+
+
+            // =================================
+            // PICKUP
+            // =================================
+
+            if (
+                selectedRequestType ===
+                "pickup"
+            ) {
+
+                const pickupCity =
+                    document.getElementById(
+                        "pickupCity"
+                    ).value.trim();
+
+
+                const pickupArea =
+                    document.getElementById(
+                        "pickupArea"
+                    ).value.trim();
+
+
+                const dropCity =
+                    document.getElementById(
+                        "dropCity"
+                    ).value.trim();
+
+
+                const dropArea =
+                    document.getElementById(
+                        "dropArea"
+                    ).value.trim();
+
+
+                const vehicle =
+                    document.querySelector(
+                        'input[name="pickupVehicle"]:checked'
+                    );
+
+
+                if (
+                    !pickupCity ||
+                    !pickupArea ||
+                    !dropCity ||
+                    !dropArea ||
+                    !vehicle
+                ) {
+
+                    message.textContent =
+                        "Please fill all pickup details.";
+
+                    return;
+
+                }
+
+
+                const requestData = {
+
+                    customer_id:
+                        Number(customerId),
+
+                    request_type:
+                        "pickup",
+
+                    pickup_city:
+                        pickupCity,
+
+                    pickup_area:
+                        pickupArea,
+
+                    drop_city:
+                        dropCity,
+
+                    drop_area:
+                        dropArea,
+
+                    vehicle_type:
+                        vehicle.value
+
+                };
+
+
+                await sendRequest(
+                    requestData,
+                    message
+                );
+
+            }
+
+        }
+    );
+
+
+// ==========================================
+// SEND REQUEST
+// ==========================================
+
+async function sendRequest(
+    requestData,
+    message
+) {
+
+    try {
+
+        const response =
+            await fetch(
+                "/requests",
+                {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body:
+                        JSON.stringify(
+                            requestData
+                        )
+
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        if (response.ok) {
+
+            message.textContent =
+                "Request sent successfully!";
+
+
+            document
+                .getElementById(
+                    "requestForm"
+                )
+                .reset();
+
+
+            selectedRequestType = "";
+
+
+            document
+                .getElementById(
+                    "objectSection"
+                )
+                .style.display =
+                    "none";
+
+
+            document
+                .getElementById(
+                    "pickupSection"
+                )
+                .style.display =
+                    "none";
+
+
+            // IMPORTANT
+            // Reload customer's requests
+
+            loadCustomerRequests();
+
+
+        } else {
+
+            message.textContent =
+                result.detail ||
+                "Failed to create request.";
+
+        }
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        message.textContent =
+            "Unable to connect to server.";
+
+    }
+
+}
+
+
+// ==========================================
+// LOAD MY REQUESTS
+// ==========================================
+
+async function loadCustomerRequests() {
+
+    const container =
+        document.getElementById(
+            "requestsContainer"
+        );
+
+
+    try {
+
+        const response =
+            await fetch(
+                `/requests/customer/${customerId}`
+            );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Failed to load requests"
+            );
+
+        }
+
+
+        const requests =
+            await response.json();
+
+
+        container.innerHTML = "";
+
+
+        if (requests.length === 0) {
+
+            container.innerHTML = `
+                <p>
+                    You haven't created any requests yet.
+                </p>
+            `;
+
+            return;
+
+        }
+
+
+        requests.forEach(
+            function(request) {
+
+                const card =
+                    document.createElement(
+                        "div"
+                    );
+
+
+                card.className =
+                    "request-card";
+
+
+                let details = "";
+
+
+                // =================================
+                // OBJECT
+                // =================================
+
+                if (
+                    request.request_type ===
+                    "object"
+                ) {
+
+                    details = `
+
+                        <p>
+                            <strong>Object:</strong>
+                            ${request.object_name}
+                        </p>
+
+                        <p>
+                            <strong>City:</strong>
+                            ${request.city}
+                        </p>
+
+                        <p>
+                            <strong>Area:</strong>
+                            ${request.area}
+                        </p>
+
+                        <p>
+                            <strong>Vehicle:</strong>
+                            ${formatVehicle(
+                                request.vehicle_type
+                            )}
+                        </p>
+
+                    `;
+
+                }
+
+
+                // =================================
+                // PICKUP
+                // =================================
+
+                else {
+
+                    details = `
+
+                        <p>
+                            <strong>Pickup:</strong>
+                            ${request.pickup_city},
+                            ${request.pickup_area}
+                        </p>
+
+                        <p>
+                            <strong>Drop:</strong>
+                            ${request.drop_city},
+                            ${request.drop_area}
+                        </p>
+
+                        <p>
+                            <strong>Vehicle:</strong>
+                            ${formatVehicle(
+                                request.vehicle_type
+                            )}
+                        </p>
+
+                    `;
+
+                }
+
+
+                card.innerHTML = `
+
+                    <h3>
+                        Request #${request.id}
+                    </h3>
+
+                    ${details}
+
+                    <p>
+                        <strong>Status:</strong>
+                        ${formatStatus(
+                            request.status
+                        )}
+                    </p>
+
+                `;
+
+
+                // =================================
+                // CONFIRM DELIVERY
+                // =================================
+
+                if (
+                    request.status ===
+                    "delivered"
+                ) {
+
+                    const button =
+                        document.createElement(
+                            "button"
+                        );
+
+
+                    button.textContent =
+                        "Confirm Delivery";
+
+
+                    button.onclick =
+                        function() {
+
+                            completeRequest(
+                                request.id
+                            );
+
+                        };
+
+
+                    card.appendChild(button);
+
+                }
+
+
+                container.appendChild(card);
+
+            }
+        );
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        container.innerHTML = `
+            <p>
+                Unable to load your requests.
+            </p>
+        `;
+
+    }
+
+}
+
+
+// ==========================================
+// VEHICLE
+// ==========================================
+
+function formatVehicle(vehicle) {
+
+    if (vehicle === "bike") {
+        return "Bike";
+    }
+
+    if (vehicle === "car") {
+        return "Car";
+    }
+
+    if (vehicle === "small_truck") {
+        return "Small Truck";
+    }
+
+    if (vehicle === "walkable") {
+        return "Walkable";
+    }
+
+    return vehicle;
+
+}
+
+
+// ==========================================
+// STATUS
+// ==========================================
+
+function formatStatus(status) {
+
+    if (status === "pending") {
+        return "Pending";
+    }
+
+    if (status === "accepted") {
+        return "Accepted";
+    }
+
+    if (status === "picked_up") {
+        return "Picked Up";
+    }
+
+    if (status === "delivered") {
+        return "Delivered";
+    }
+
+    if (status === "completed") {
+        return "Completed";
+    }
+
+    return status;
+
+}
+
+
+// ==========================================
+// COMPLETE DELIVERY
+// ==========================================
+
+async function completeRequest(
+    requestId
+) {
+
+    const confirmed =
+        confirm(
+            "Have you received the delivery?"
+        );
+
+
+    if (!confirmed) {
+
+        return;
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                `/requests/${requestId}/complete`,
+                {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body: JSON.stringify({
+
+                        user_id:
+                            Number(customerId)
+
+                    })
+
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        if (response.ok) {
+
+            alert(
+                "Delivery completed successfully!"
+            );
+
+
+            loadCustomerRequests();
+
+        } else {
+
+            alert(
+                result.detail ||
+                "Unable to complete delivery."
+            );
+
+        }
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(
+            "Unable to connect to server."
+        );
+
+    }
+
+}
+
+
+// ==========================================
+// BACK
+// ==========================================
+
+function goBack() {
+
+    window.location.href =
+        "dashboard.html";
+
+}
+
+
+// ==========================================
+// LOAD REQUESTS WHEN PAGE OPENS
+// ==========================================
+
+loadCustomerRequests();
+
+</script>
+
+</body>
+
+</html>

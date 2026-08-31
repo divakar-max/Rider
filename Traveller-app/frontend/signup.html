@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Traveller App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="container">
+    <div class="card">
+        <h1>Create Account</h1>
+        <p>Join Traveller App</p>
+
+```
+    <form id="signupForm">
+
+        <input
+            type="text"
+            id="name"
+            placeholder="Enter your name"
+            required
+        >
+
+        <input
+            type="tel"
+            id="mobile"
+            placeholder="Enter mobile number"
+            required
+        >
+
+        <input
+            type="password"
+            id="password"
+            placeholder="Create password"
+            required
+        >
+
+        <button type="submit">Sign Up</button>
+
+    </form>
+
+    <p id="message"></p>
+
+    <p>
+        Already have an account?
+        <a href="login.html">Login</a>
+    </p>
+</div>
+```
+
+</div>
+
+<script>
+
+document.getElementById("signupForm").addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const name = document.getElementById("name").value;
+    const mobile = document.getElementById("mobile").value;
+    const password = document.getElementById("password").value;
+
+    const response = await fetch("http://127.0.0.1:8000/signup", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            name: name,
+            mobile_number: mobile,
+            password: password
+        })
+    });
+
+    const result = await response.json();
+
+    const message = document.getElementById("message");
+
+    if (response.ok) {
+        message.textContent = "Account created successfully!";
+        document.getElementById("signupForm").reset();
+
+        setTimeout(() => {
+            window.location.href = "login.html";
+        }, 1000);
+
+    } else {
+        message.textContent = result.detail || "Something went wrong";
+    }
+
+});
+
+</script>
+
+</body>
+</html>
