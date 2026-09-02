@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, ForeignKey
+from sqlalchemy import Column, Integer, String, ForeignKey, Boolean
 from .database import Base
 
 
@@ -162,10 +162,44 @@ class DeliveryRequest(Base):
 
 
     # ======================================
-    # STATUS
+    # REQUEST STATUS
     # ======================================
 
     status = Column(
+        String,
+        default="pending",
+        nullable=False
+    )
+
+
+    # ======================================
+    # PAYMENT CONFIRMATION
+    # ======================================
+
+    # Customer has confirmed that payment
+    # has been sent.
+    customer_payment_confirmed = Column(
+        Boolean,
+        default=False,
+        nullable=False
+    )
+
+
+    # Traveller has confirmed that payment
+    # has been received.
+    traveller_payment_confirmed = Column(
+        Boolean,
+        default=False,
+        nullable=False
+    )
+
+
+    # Overall payment status.
+    #
+    # pending   -> One or both sides are not confirmed
+    # confirmed -> Both customer and traveller confirmed
+    #
+    payment_status = Column(
         String,
         default="pending",
         nullable=False

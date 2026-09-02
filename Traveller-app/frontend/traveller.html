@@ -1,2179 +1,2573 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-    <title>Traveller - Requests</title>
-
-    <link
-        rel="stylesheet"
-        href="style.css"
->
-
-</head>
-<body>
-<div class="container">
-    <div class="card">
-        <h1>Traveller</h1>
-        <p id="welcomeMessage">
-            Available Requests
-        </p>
-        <!-- ================================= -->
-        <!-- LOCATION FILTER -->
-        <!-- ================================= -->
-        <h2>
-            Find Requests
-        </h2>
-
-        <!-- STATE -->
-
-        <select
-            id="stateFilter"
-            onchange="loadDistricts()"
-        >
-
-            <option value="">
-                Select State / UT
-            </option>
-
-        </select>
-
-        <!-- DISTRICT -->
-
-        <select
-            id="districtFilter"
-            onchange="loadAreas()"
-            disabled
-        >
-
-            <option value="">
-                Select District
-            </option>
-
-        </select>
-
-        <!-- AREA -->
-
-        <select
-            id="areaFilter"
-            disabled
-        >
-
-            <option value="">
-                Select Area
-            </option>
-
-        </select>
-
-        <button
-            onclick="filterRequests()"
-        >
-            Find Requests
-        </button>
-
-
-        <button
-            onclick="clearFilter()"
-        >
-            Show All Requests
-        </button>
-
-
-        <!-- ================================= -->
-        <!-- AVAILABLE REQUESTS -->
-        <!-- ================================= -->
-
-        <h2>
-            Available Requests
-        </h2>
-
-
-        <div id="requestsContainer">
-
-            <p>
-                Loading requests...
-            </p>
-
-        </div>
-
-
-        <!-- ================================= -->
-        <!-- MY REQUESTS -->
-        <!-- ================================= -->
-
-        <h2>
-            My Accepted Requests
-        </h2>
-
-
-        <div id="myRequestsContainer">
-
-            <p>
-                Loading...
-            </p>
-
-        </div>
-
-
-        <!-- ================================= -->
-        <!-- BACK TO DASHBOARD -->
-        <!-- ================================= -->
-
-        <button
-            type="button"
-            onclick="goBack()"
-        >
-            Back to Dashboard
-        </button>
-
-
-        <!-- ================================= -->
-        <!-- LOGOUT -->
-        <!-- ================================= -->
-
-        <button
-            class="logout-button"
-            onclick="logout()"
-        >
-            Logout
-        </button>
-
-    </div>
-
-</div>
-
-
-<script>
-
-
-// ==========================================
-// LOGIN DETAILS
-// ==========================================
-
-const travellerId =
-    localStorage.getItem("userId");
-
-const travellerName =
-    localStorage.getItem("userName");
-
-
-if (!travellerId) {
-
-    alert("Please login first.");
-
-    window.location.href =
-        "login.html";
-
-}
-
-
-if (travellerName) {
-
-    document.getElementById(
-        "welcomeMessage"
-    ).textContent =
-        "Welcome, " +
-        travellerName +
-        "!";
-
-}
-
-
-
-// ==========================================
-// LOCATION DATA
-// ==========================================
-
-const locationData = {
-
-    "Andhra Pradesh": {
-        "Alluri Sitharama Raju": [],
-        "Anakapalli": [],
-        "Anantapur": [],
-        "Annamayya": [],
-        "Bapatla": [],
-        "Chittoor": [],
-        "East Godavari": [],
-        "Eluru": [],
-        "Guntur": [],
-        "Kakinada": [],
-        "Konaseema": [],
-        "Krishna": [],
-        "Kurnool": [],
-        "Nandyal": [],
-        "NTR": [],
-        "Palnadu": [],
-        "Parvathipuram Manyam": [],
-        "Prakasam": [],
-        "Sri Potti Sriramulu Nellore": [],
-        "Sri Sathya Sai": [],
-        "Srikakulam": [],
-        "Tirupati": [],
-        "Visakhapatnam": [],
-        "Vizianagaram": [],
-        "West Godavari": [],
-        "YSR Kadapa": []
-    },
-
-
-    "Arunachal Pradesh": {
-        "Anjaw": [],
-        "Changlang": [],
-        "Dibang Valley": [],
-        "East Kameng": [],
-        "East Siang": [],
-        "Kamle": [],
-        "Kra Daadi": [],
-        "Kurung Kumey": [],
-        "Lepa Rada": [],
-        "Lohit": [],
-        "Longding": [],
-        "Lower Dibang Valley": [],
-        "Lower Siang": [],
-        "Lower Subansiri": [],
-        "Namsai": [],
-        "Pakke Kessang": [],
-        "Papum Pare": [],
-        "Shi Yomi": [],
-        "Siang": [],
-        "Tawang": [],
-        "Tirap": [],
-        "Upper Siang": [],
-        "Upper Subansiri": [],
-        "West Kameng": [],
-        "West Siang": []
-    },
-
-
-    "Assam": {
-        "Baksa": [],
-        "Barpeta": [],
-        "Biswanath": [],
-        "Bongaigaon": [],
-        "Cachar": [],
-        "Charaideo": [],
-        "Chirang": [],
-        "Darrang": [],
-        "Dhemaji": [],
-        "Dhubri": [],
-        "Dibrugarh": [],
-        "Dima Hasao": [],
-        "Goalpara": [],
-        "Golaghat": [],
-        "Hailakandi": [],
-        "Hojai": [],
-        "Jorhat": [],
-        "Kamrup": [],
-        "Kamrup Metropolitan": [],
-        "Karbi Anglong": [],
-        "Karimganj": [],
-        "Kokrajhar": [],
-        "Lakhimpur": [],
-        "Majuli": [],
-        "Morigaon": [],
-        "Nagaon": [],
-        "Nalbari": [],
-        "Sivasagar": [],
-        "Sonitpur": [],
-        "South Salmara-Mankachar": [],
-        "Tinsukia": [],
-        "Udalguri": [],
-        "West Karbi Anglong": []
-    },
-
-
-    "Bihar": {
-        "Araria": [],
-        "Arwal": [],
-        "Aurangabad": [],
-        "Banka": [],
-        "Begusarai": [],
-        "Bhagalpur": [],
-        "Bhojpur": [],
-        "Buxar": [],
-        "Darbhanga": [],
-        "East Champaran": [],
-        "Gaya": [],
-        "Gopalganj": [],
-        "Jamui": [],
-        "Jehanabad": [],
-        "Kaimur": [],
-        "Katihar": [],
-        "Khagaria": [],
-        "Kishanganj": [],
-        "Lakhisarai": [],
-        "Madhepura": [],
-        "Madhubani": [],
-        "Munger": [],
-        "Muzaffarpur": [],
-        "Nalanda": [],
-        "Nawada": [],
-        "Patna": [],
-        "Purnia": [],
-        "Rohtas": [],
-        "Saharsa": [],
-        "Samastipur": [],
-        "Saran": [],
-        "Sheikhpura": [],
-        "Sheohar": [],
-        "Sitamarhi": [],
-        "Siwan": [],
-        "Supaul": [],
-        "Vaishali": [],
-        "West Champaran": []
-    },
-
-
-    "Chhattisgarh": {
-        "Balod": [],
-        "Baloda Bazar": [],
-        "Balrampur-Ramanujganj": [],
-        "Bastar": [],
-        "Bemetara": [],
-        "Bijapur": [],
-        "Bilaspur": [],
-        "Dantewada": [],
-        "Dhamtari": [],
-        "Durg": [],
-        "Gariaband": [],
-        "Gaurela-Pendra-Marwahi": [],
-        "Janjgir-Champa": [],
-        "Jashpur": [],
-        "Kabirdham": [],
-        "Kanker": [],
-        "Kondagaon": [],
-        "Korba": [],
-        "Korea": [],
-        "Mahasamund": [],
-        "Manendragarh-Chirmiri-Bharatpur": [],
-        "Mohla-Manpur-Ambagarh Chowki": [],
-        "Mungeli": [],
-        "Narayanpur": [],
-        "Raigarh": [],
-        "Raipur": [],
-        "Rajnandgaon": [],
-        "Sukma": [],
-        "Surajpur": [],
-        "Surguja": []
-    },
-
-
-    "Goa": {
-        "North Goa": [],
-        "South Goa": []
-    },
-
-
-    "Gujarat": {
-        "Ahmedabad": [],
-        "Amreli": [],
-        "Anand": [],
-        "Aravalli": [],
-        "Banaskantha": [],
-        "Bharuch": [],
-        "Bhavnagar": [],
-        "Botad": [],
-        "Chhota Udaipur": [],
-        "Dahod": [],
-        "Dang": [],
-        "Devbhoomi Dwarka": [],
-        "Gandhinagar": [],
-        "Gir Somnath": [],
-        "Jamnagar": [],
-        "Junagadh": [],
-        "Kheda": [],
-        "Kutch": [],
-        "Mahisagar": [],
-        "Mehsana": [],
-        "Morbi": [],
-        "Narmada": [],
-        "Navsari": [],
-        "Panchmahal": [],
-        "Patan": [],
-        "Porbandar": [],
-        "Rajkot": [],
-        "Sabarkantha": [],
-        "Surat": [],
-        "Surendranagar": [],
-        "Tapi": [],
-        "Vadodara": [],
-        "Valsad": []
-    },
-
-
-    "Haryana": {
-        "Ambala": [],
-        "Bhiwani": [],
-        "Charkhi Dadri": [],
-        "Faridabad": [],
-        "Fatehabad": [],
-        "Gurugram": [],
-        "Hisar": [],
-        "Jhajjar": [],
-        "Jind": [],
-        "Kaithal": [],
-        "Karnal": [],
-        "Kurukshetra": [],
-        "Mahendragarh": [],
-        "Nuh": [],
-        "Palwal": [],
-        "Panchkula": [],
-        "Panipat": [],
-        "Rewari": [],
-        "Rohtak": [],
-        "Sirsa": [],
-        "Sonipat": [],
-        "Yamunanagar": []
-    },
-
-
-    "Himachal Pradesh": {
-        "Bilaspur": [],
-        "Chamba": [],
-        "Hamirpur": [],
-        "Kangra": [],
-        "Kinnaur": [],
-        "Kullu": [],
-        "Lahaul and Spiti": [],
-        "Mandi": [],
-        "Shimla": [],
-        "Sirmaur": [],
-        "Solan": [],
-        "Una": []
-    },
-
-
-    "Jharkhand": {
-        "Bokaro": [],
-        "Chatra": [],
-        "Deoghar": [],
-        "Dhanbad": [],
-        "Dumka": [],
-        "East Singhbhum": [],
-        "Garhwa": [],
-        "Giridih": [],
-        "Godda": [],
-        "Gumla": [],
-        "Hazaribagh": [],
-        "Jamtara": [],
-        "Khunti": [],
-        "Koderma": [],
-        "Latehar": [],
-        "Lohardaga": [],
-        "Pakur": [],
-        "Palamu": [],
-        "Ramgarh": [],
-        "Ranchi": [],
-        "Sahebganj": [],
-        "Seraikela Kharsawan": [],
-        "Simdega": [],
-        "West Singhbhum": []
-    },
-
-
-    "Karnataka": {
-        "Bagalkot": [],
-        "Ballari": [],
-        "Belagavi": [],
-        "Bengaluru Rural": [],
-        "Bengaluru Urban": [],
-        "Bidar": [],
-        "Chamarajanagar": [],
-        "Chikkaballapur": [],
-        "Chikkamagaluru": [],
-        "Chitradurga": [],
-        "Dakshina Kannada": [],
-        "Davanagere": [],
-        "Dharwad": [],
-        "Gadag": [],
-        "Hassan": [],
-        "Haveri": [],
-        "Kalaburagi": [],
-        "Kodagu": [],
-        "Kolar": [],
-        "Koppal": [],
-        "Mandya": [],
-        "Mysuru": [],
-        "Raichur": [],
-        "Ramanagara": [],
-        "Shivamogga": [],
-        "Tumakuru": [],
-        "Udupi": [],
-        "Uttara Kannada": [],
-        "Vijayanagara": [],
-        "Vijayapura": [],
-        "Yadgir": []
-    },
-
-
-    "Kerala": {
-        "Alappuzha": [],
-        "Ernakulam": [],
-        "Idukki": [],
-        "Kannur": [],
-        "Kasaragod": [],
-        "Kollam": [],
-        "Kottayam": [],
-        "Kozhikode": [],
-        "Malappuram": [],
-        "Palakkad": [],
-        "Pathanamthitta": [],
-        "Thiruvananthapuram": [],
-        "Thrissur": [],
-        "Wayanad": []
-    },
-
-
-    "Madhya Pradesh": {
-        "Agar Malwa": [],
-        "Alirajpur": [],
-        "Anuppur": [],
-        "Ashoknagar": [],
-        "Balaghat": [],
-        "Barwani": [],
-        "Betul": [],
-        "Bhind": [],
-        "Bhopal": [],
-        "Burhanpur": [],
-        "Chhatarpur": [],
-        "Chhindwara": [],
-        "Damoh": [],
-        "Datia": [],
-        "Dewas": [],
-        "Dhar": [],
-        "Dindori": [],
-        "Guna": [],
-        "Gwalior": [],
-        "Harda": [],
-        "Indore": [],
-        "Jabalpur": [],
-        "Jhabua": [],
-        "Katni": [],
-        "Khandwa": [],
-        "Khargone": [],
-        "Mandla": [],
-        "Mandsaur": [],
-        "Morena": [],
-        "Narmadapuram": [],
-        "Narsinghpur": [],
-        "Neemuch": [],
-        "Niwari": [],
-        "Panna": [],
-        "Raisen": [],
-        "Rajgarh": [],
-        "Ratlam": [],
-        "Rewa": [],
-        "Sagar": [],
-        "Satna": [],
-        "Sehore": [],
-        "Seoni": [],
-        "Shahdol": [],
-        "Shajapur": [],
-        "Sheopur": [],
-        "Shivpuri": [],
-        "Sidhi": [],
-        "Singrauli": [],
-        "Tikamgarh": [],
-        "Ujjain": [],
-        "Umaria": [],
-        "Vidisha": []
-    },
-
-
-    "Maharashtra": {
-        "Ahmednagar": [],
-        "Akola": [],
-        "Amravati": [],
-        "Aurangabad": [],
-        "Beed": [],
-        "Bhandara": [],
-        "Buldhana": [],
-        "Chandrapur": [],
-        "Dhule": [],
-        "Gadchiroli": [],
-        "Gondia": [],
-        "Hingoli": [],
-        "Jalgaon": [],
-        "Jalna": [],
-        "Kolhapur": [],
-        "Latur": [],
-        "Mumbai City": [],
-        "Mumbai Suburban": [],
-        "Nagpur": [],
-        "Nanded": [],
-        "Nandurbar": [],
-        "Nashik": [],
-        "Osmanabad": [],
-        "Palghar": [],
-        "Parbhani": [],
-        "Pune": [],
-        "Raigad": [],
-        "Ratnagiri": [],
-        "Sangli": [],
-        "Satara": [],
-        "Sindhudurg": [],
-        "Solapur": [],
-        "Thane": [],
-        "Wardha": [],
-        "Washim": [],
-        "Yavatmal": []
-    },
-
-
-    "Odisha": {
-        "Angul": [],
-        "Balangir": [],
-        "Balasore": [],
-        "Bargarh": [],
-        "Bhadrak": [],
-        "Boudh": [],
-        "Cuttack": [],
-        "Deogarh": [],
-        "Dhenkanal": [],
-        "Gajapati": [],
-        "Ganjam": [],
-        "Jagatsinghpur": [],
-        "Jajpur": [],
-        "Jharsuguda": [],
-        "Kalahandi": [],
-        "Kandhamal": [],
-        "Kendrapara": [],
-        "Kendujhar": [],
-        "Khordha": [],
-        "Koraput": [],
-        "Malkangiri": [],
-        "Mayurbhanj": [],
-        "Nabarangpur": [],
-        "Nayagarh": [],
-        "Nuapada": [],
-        "Puri": [],
-        "Rayagada": [],
-        "Sambalpur": [],
-        "Subarnapur": [],
-        "Sundargarh": []
-    },
-
-
-    "Punjab": {
-        "Amritsar": [],
-        "Barnala": [],
-        "Bathinda": [],
-        "Faridkot": [],
-        "Fatehgarh Sahib": [],
-        "Fazilka": [],
-        "Ferozepur": [],
-        "Gurdaspur": [],
-        "Hoshiarpur": [],
-        "Jalandhar": [],
-        "Kapurthala": [],
-        "Ludhiana": [],
-        "Malerkotla": [],
-        "Mansa": [],
-        "Moga": [],
-        "Pathankot": [],
-        "Patiala": [],
-        "Rupnagar": [],
-        "Sahibzada Ajit Singh Nagar": [],
-        "Sangrur": [],
-        "Shahid Bhagat Singh Nagar": [],
-        "Sri Muktsar Sahib": [],
-        "Tarn Taran": []
-    },
-
-
-    "Rajasthan": {
-        "Ajmer": [],
-        "Alwar": [],
-        "Banswara": [],
-        "Baran": [],
-        "Barmer": [],
-        "Bharatpur": [],
-        "Bhilwara": [],
-        "Bikaner": [],
-        "Bundi": [],
-        "Chittorgarh": [],
-        "Churu": [],
-        "Dausa": [],
-        "Dholpur": [],
-        "Dungarpur": [],
-        "Hanumangarh": [],
-        "Jaipur": [],
-        "Jaisalmer": [],
-        "Jalore": [],
-        "Jhalawar": [],
-        "Jhunjhunu": [],
-        "Jodhpur": [],
-        "Karauli": [],
-        "Kota": [],
-        "Nagaur": [],
-        "Pali": [],
-        "Pratapgarh": [],
-        "Rajsamand": [],
-        "Sawai Madhopur": [],
-        "Sikar": [],
-        "Sirohi": [],
-        "Sri Ganganagar": [],
-        "Tonk": [],
-        "Udaipur": []
-    },
-
-
-    "Tamil Nadu": {
-
-        "Ariyalur": [],
-        "Chengalpattu": [],
-        "Chennai": [],
-        "Coimbatore": [],
-        "Cuddalore": [],
-        "Dharmapuri": [],
-        "Dindigul": [],
-        "Erode": [],
-        "Kallakurichi": [],
-        "Kancheepuram": [],
-        "Karur": [],
-        "Krishnagiri": [],
-        "Madurai": [],
-        "Mayiladuthurai": [],
-        "Nagapattinam": [],
-        "Namakkal": [],
-        "Nilgiris": [],
-        "Perambalur": [],
-        "Pudukkottai": [],
-        "Ramanathapuram": [],
-        "Ranipet": [],
-        "Salem": [],
-        "Sivaganga": [],
-        "Tenkasi": [],
-        "Thanjavur": [],
-        "Theni": [],
-        "Thoothukudi": [],
-        "Tiruchirappalli": [],
-        "Tirunelveli": [],
-        "Tirupathur": [],
-        "Tiruppur": [],
-        "Tiruvallur": [],
-        "Tiruvannamalai": [],
-        "Tiruvarur": [],
-        "Vellore": [],
-        "Viluppuram": [],
-        "Virudhunagar": []
-
-    },
-
-
-    "Telangana": {
-        "Adilabad": [],
-        "Bhadradri Kothagudem": [],
-        "Hyderabad": [],
-        "Jagtial": [],
-        "Jangaon": [],
-        "Jayashankar Bhupalpally": [],
-        "Jogulamba Gadwal": [],
-        "Kamareddy": [],
-        "Karimnagar": [],
-        "Khammam": [],
-        "Komaram Bheem": [],
-        "Mahabubabad": [],
-        "Mahbubnagar": [],
-        "Mancherial": [],
-        "Medak": [],
-        "Medchal-Malkajgiri": [],
-        "Mulugu": [],
-        "Nagarkurnool": [],
-        "Nalgonda": [],
-        "Narayanpet": [],
-        "Nirmal": [],
-        "Nizamabad": [],
-        "Peddapalli": [],
-        "Rajanna Sircilla": [],
-        "Rangareddy": [],
-        "Sangareddy": [],
-        "Siddipet": [],
-        "Suryapet": [],
-        "Vikarabad": [],
-        "Wanaparthy": [],
-        "Warangal": [],
-        "Yadadri Bhuvanagiri": []
-    },
-
-
-    "Uttar Pradesh": {
-        "Agra": [],
-        "Aligarh": [],
-        "Ambedkar Nagar": [],
-        "Amethi": [],
-        "Amroha": [],
-        "Auraiya": [],
-        "Ayodhya": [],
-        "Azamgarh": [],
-        "Baghpat": [],
-        "Bahraich": [],
-        "Ballia": [],
-        "Balrampur": [],
-        "Banda": [],
-        "Barabanki": [],
-        "Bareilly": [],
-        "Basti": [],
-        "Bhadohi": [],
-        "Bijnor": [],
-        "Budaun": [],
-        "Bulandshahr": [],
-        "Chandauli": [],
-        "Chitrakoot": [],
-        "Deoria": [],
-        "Etah": [],
-        "Etawah": [],
-        "Farrukhabad": [],
-        "Fatehpur": [],
-        "Firozabad": [],
-        "Gautam Buddha Nagar": [],
-        "Ghaziabad": [],
-        "Ghazipur": [],
-        "Gonda": [],
-        "Gorakhpur": [],
-        "Hamirpur": [],
-        "Hapur": [],
-        "Hardoi": [],
-        "Hathras": [],
-        "Jalaun": [],
-        "Jaunpur": [],
-        "Jhansi": [],
-        "Kannauj": [],
-        "Kanpur Dehat": [],
-        "Kanpur Nagar": [],
-        "Kasganj": [],
-        "Kaushambi": [],
-        "Kushinagar": [],
-        "Lakhimpur Kheri": [],
-        "Lalitpur": [],
-        "Lucknow": [],
-        "Maharajganj": [],
-        "Mahoba": [],
-        "Mainpuri": [],
-        "Mathura": [],
-        "Mau": [],
-        "Meerut": [],
-        "Mirzapur": [],
-        "Moradabad": [],
-        "Muzaffarnagar": [],
-        "Pilibhit": [],
-        "Pratapgarh": [],
-        "Prayagraj": [],
-        "Raebareli": [],
-        "Rampur": [],
-        "Saharanpur": [],
-        "Sambhal": [],
-        "Sant Kabir Nagar": [],
-        "Shahjahanpur": [],
-        "Shamli": [],
-        "Shravasti": [],
-        "Siddharthnagar": [],
-        "Sitapur": [],
-        "Sonbhadra": [],
-        "Sultanpur": [],
-        "Unnao": [],
-        "Varanasi": []
-    },
-
-
-    "Uttarakhand": {
-        "Almora": [],
-        "Bageshwar": [],
-        "Chamoli": [],
-        "Champawat": [],
-        "Dehradun": [],
-        "Haridwar": [],
-        "Nainital": [],
-        "Pauri Garhwal": [],
-        "Pithoragarh": [],
-        "Rudraprayag": [],
-        "Tehri Garhwal": [],
-        "Udham Singh Nagar": [],
-        "Uttarkashi": []
-    },
-
-
-    "West Bengal": {
-        "Alipurduar": [],
-        "Bankura": [],
-        "Birbhum": [],
-        "Cooch Behar": [],
-        "Dakshin Dinajpur": [],
-        "Darjeeling": [],
-        "Hooghly": [],
-        "Howrah": [],
-        "Jalpaiguri": [],
-        "Jhargram": [],
-        "Kalimpong": [],
-        "Kolkata": [],
-        "Malda": [],
-        "Murshidabad": [],
-        "Nadia": [],
-        "North 24 Parganas": [],
-        "Paschim Bardhaman": [],
-        "Paschim Medinipur": [],
-        "Purba Bardhaman": [],
-        "Purba Medinipur": [],
-        "Purulia": [],
-        "South 24 Parganas": [],
-        "Uttar Dinajpur": []
-    },
-
-
-    "Delhi": {
-        "Central Delhi": [],
-        "East Delhi": [],
-        "New Delhi": [],
-        "North Delhi": [],
-        "North East Delhi": [],
-        "North West Delhi": [],
-        "Shahdara": [],
-        "South Delhi": [],
-        "South East Delhi": [],
-        "South West Delhi": [],
-        "West Delhi": []
-    },
-
-
-    "Puducherry": {
-        "Puducherry": [],
-        "Karaikal": [],
-        "Mahe": [],
-        "Yanam": []
-    },
-
-
-    "Chandigarh": {
-        "Chandigarh": []
-    },
-
-
-    "Jammu and Kashmir": {
-        "Anantnag": [],
-        "Bandipora": [],
-        "Baramulla": [],
-        "Budgam": [],
-        "Doda": [],
-        "Ganderbal": [],
-        "Jammu": [],
-        "Kathua": [],
-        "Kishtwar": [],
-        "Kulgam": [],
-        "Kupwara": [],
-        "Poonch": [],
-        "Pulwama": [],
-        "Rajouri": [],
-        "Ramban": [],
-        "Reasi": [],
-        "Samba": [],
-        "Shopian": [],
-        "Srinagar": [],
-        "Udhampur": []
-    },
-
-
-    "Ladakh": {
-        "Leh": [],
-        "Kargil": []
-    },
-
-
-    "Andaman and Nicobar Islands": {
-        "Nicobar": [],
-        "North and Middle Andaman": [],
-        "South Andaman": []
-    },
-
-
-    "Dadra and Nagar Haveli and Daman and Diu": {
-        "Dadra and Nagar Haveli": [],
-        "Daman": [],
-        "Diu": []
-    },
-
-
-    "Lakshadweep": {
-        "Lakshadweep": []
-    },
-
-
-    "Manipur": {
-        "Bishnupur": [],
-        "Chandel": [],
-        "Churachandpur": [],
-        "Imphal East": [],
-        "Imphal West": [],
-        "Jiribam": [],
-        "Kakching": [],
-        "Kamjong": [],
-        "Kangpokpi": [],
-        "Noney": [],
-        "Pherzawl": [],
-        "Senapati": [],
-        "Tamenglong": [],
-        "Tengnoupal": [],
-        "Thoubal": [],
-        "Ukhrul": []
-    },
-
-
-    "Meghalaya": {
-        "East Garo Hills": [],
-        "East Jaintia Hills": [],
-        "East Khasi Hills": [],
-        "North Garo Hills": [],
-        "Ri Bhoi": [],
-        "South Garo Hills": [],
-        "South West Garo Hills": [],
-        "South West Khasi Hills": [],
-        "West Garo Hills": [],
-        "West Jaintia Hills": [],
-        "West Khasi Hills": []
-    },
-
-
-    "Mizoram": {
-        "Aizawl": [],
-        "Champhai": [],
-        "Hnahthial": [],
-        "Khawzawl": [],
-        "Kolasib": [],
-        "Lawngtlai": [],
-        "Lunglei": [],
-        "Mamit": [],
-        "Saiha": [],
-        "Saitual": [],
-        "Serchhip": []
-    },
-
-
-    "Nagaland": {
-        "Chumoukedima": [],
-        "Dimapur": [],
-        "Kiphire": [],
-        "Kohima": [],
-        "Longleng": [],
-        "Mokokchung": [],
-        "Mon": [],
-        "Niuland": [],
-        "Noklak": [],
-        "Peren": [],
-        "Phek": [],
-        "Shamator": [],
-        "Tuensang": [],
-        "Wokha": [],
-        "Zunheboto": []
-    },
-
-
-    "Sikkim": {
-        "Gangtok": [],
-        "Gyalshing": [],
-        "Mangan": [],
-        "Namchi": [],
-        "Pakyong": [],
-        "Soreng": []
-    },
-
-
-    "Tripura": {
-        "Dhalai": [],
-        "Gomati": [],
-        "Khowai": [],
-        "North Tripura": [],
-        "Sepahijala": [],
-        "South Tripura": [],
-        "Unakoti": [],
-        "West Tripura": []
-    }
-
-};
-
-
-
-// ==========================================
-// LOAD STATES
-// ==========================================
-
-function loadStates() {
-
-    const stateSelect =
-        document.getElementById(
-            "stateFilter"
-        );
-
-    const states =
-        Object.keys(locationData)
-        .sort();
-
-    states.forEach(function(state) {
-
-        const option =
-            document.createElement(
-                "option"
-            );
-
-        option.value = state;
-
-        option.textContent = state;
-
-        stateSelect.appendChild(
-            option
-        );
-
-    });
-
-}
-
-
-
-// ==========================================
-// LOAD DISTRICTS
-// ==========================================
-
-function loadDistricts() {
-
-    const state =
-        document.getElementById(
-            "stateFilter"
-        ).value;
-
-    const districtSelect =
-        document.getElementById(
-            "districtFilter"
-        );
-
-    const areaSelect =
-        document.getElementById(
-            "areaFilter"
-        );
-
-
-    districtSelect.innerHTML = `
-        <option value="">
-            Select District
-        </option>
-    `;
-
-    areaSelect.innerHTML = `
-        <option value="">
-            Select Area
-        </option>
-    `;
-
-    areaSelect.disabled = true;
-
-
-    if (!state) {
-
-        districtSelect.disabled = true;
-
-        return;
-
-    }
-
-
-    districtSelect.disabled = false;
-
-
-    const districts =
-        Object.keys(
-            locationData[state]
-        )
-        .sort();
-
-
-    districts.forEach(function(district) {
-
-        const option =
-            document.createElement(
-                "option"
-            );
-
-        option.value =
-            district;
-
-        option.textContent =
-            district;
-
-        districtSelect.appendChild(
-            option
-        );
-
-    });
-
-}
-
-
-
-// ==========================================
-// LOAD AREAS
-// ==========================================
-
-function loadAreas() {
-
-    const state =
-        document.getElementById(
-            "stateFilter"
-        ).value;
-
-    const district =
-        document.getElementById(
-            "districtFilter"
-        ).value;
-
-    const areaSelect =
-        document.getElementById(
-            "areaFilter"
-        );
-
-
-    areaSelect.innerHTML = `
-        <option value="">
-            Select Area
-        </option>
-    `;
-
-
-    if (!district) {
-
-        areaSelect.disabled = true;
-
-        return;
-
-    }
-
-
-    const areas =
-        locationData[state][district];
-
-
-    if (!areas || areas.length === 0) {
-
-        areaSelect.disabled = true;
-
-        return;
-
-    }
-
-
-    areaSelect.disabled = false;
-
-
-    areas.forEach(function(area) {
-
-        const option =
-            document.createElement(
-                "option"
-            );
-
-        option.value = area;
-
-        option.textContent = area;
-
-        areaSelect.appendChild(
-            option
-        );
-
-    });
-
-}
-
-
-
-// ==========================================
-// FILTER REQUESTS
-// ==========================================
-
-async function filterRequests() {
-
-    const state =
-        document.getElementById(
-            "stateFilter"
-        ).value;
-
-    const district =
-        document.getElementById(
-            "districtFilter"
-        ).value;
-
-    const area =
-        document.getElementById(
-            "areaFilter"
-        ).value;
-
-
-    if (!state) {
-
-        alert(
-            "Please select a state."
-        );
-
-        return;
-
-    }
-
-
-    if (!district) {
-
-        alert(
-            "Please select a district."
-        );
-
-        return;
-
-    }
-
-
-    let url =
-        `/requests?state=${encodeURIComponent(
-            state
-        )}&district=${encodeURIComponent(
-            district
-        )}`;
-
-
-    if (area) {
-
-        url +=
-            `&area=${encodeURIComponent(
-                area
-            )}`;
-
-    }
-
-
-    try {
-
-        const response =
-            await fetch(url);
-
-
-        if (!response.ok) {
-
-            throw new Error(
-                "Unable to filter requests"
-            );
-
-        }
-
-
-        const requests =
-            await response.json();
-
-
-        displayRequests(
-            requests
-        );
-
-
-    } catch (error) {
-
-        console.error(error);
-
-        alert(
-            "Unable to filter requests."
-        );
-
-    }
-
-}
-
-
-
-// ==========================================
-// CLEAR FILTER
-// ==========================================
-
-function clearFilter() {
-
-    document.getElementById(
-        "stateFilter"
-    ).value = "";
-
-
-    document.getElementById(
-        "districtFilter"
-    ).innerHTML = `
-        <option value="">
-            Select District
-        </option>
-    `;
-
-
-    document.getElementById(
-        "districtFilter"
-    ).disabled = true;
-
-
-    document.getElementById(
-        "areaFilter"
-    ).innerHTML = `
-        <option value="">
-            Select Area
-        </option>
-    `;
-
-
-    document.getElementById(
-        "areaFilter"
-    ).disabled = true;
-
-
-    loadRequests();
-
-}
-
-
-
-// ==========================================
-// LOAD ALL REQUESTS
-// ==========================================
-
-async function loadRequests() {
-
-    try {
-
-        const response =
-            await fetch(
-                "/requests"
-            );
-
-
-        if (!response.ok) {
-
-            throw new Error(
-                "Unable to load requests"
-            );
-
-        }
-
-
-        const requests =
-            await response.json();
-
-
-        displayRequests(
-            requests
-        );
-
-
-    } catch (error) {
-
-        console.error(error);
-
-        document.getElementById(
-            "requestsContainer"
-        ).innerHTML = `
-            <p>
-                Unable to load requests.
-            </p>
-        `;
-
-    }
-
-}
-
-
-
-// ==========================================
-// DISPLAY REQUESTS
-// ==========================================
-
-function displayRequests(requests) {
-
-    const container =
-        document.getElementById(
-            "requestsContainer"
-        );
-
-
-    container.innerHTML = "";
-
-
-    if (requests.length === 0) {
-
-        container.innerHTML = `
-            <p>
-                No matching requests available.
-            </p>
-        `;
-
-        return;
-
-    }
-
-
-    requests.forEach(function(request) {
-
-        const card =
-            document.createElement(
-                "div"
-            );
-
-
-        card.className =
-            "request-card";
-
-
-        // ==================================
-        // OBJECT REQUEST
-        // ==================================
-
-        if (
-            request.request_type ===
-            "object"
-        ) {
-
-            card.innerHTML = `
-
-                <h3>
-                    Object Delivery
-                </h3>
-
-                <p>
-                    <strong>Object:</strong>
-                    ${request.object_name || ""}
-                </p>
-
-                <p>
-                    <strong>State:</strong>
-                    ${request.object_state || ""}
-                </p>
-
-                <p>
-                    <strong>District:</strong>
-                    ${request.object_district || ""}
-                </p>
-
-                <p>
-                    <strong>Area:</strong>
-                    ${request.object_area || ""}
-                </p>
-
-                <p>
-                    <strong>Vehicle:</strong>
-                    ${formatVehicle(
-                        request.object_vehicle_type
-                    )}
-                </p>
-
-                <p>
-                    <strong>Status:</strong>
-                    ${formatStatus(
-                        request.status
-                    )}
-                </p>
-
-                <button
-                    onclick="acceptRequest(
-                        ${request.id}
-                    )"
-                >
-                    Accept Request
-                </button>
-
-            `;
-
-        }
-
-
-        // ==================================
-        // PICKUP REQUEST
-        // ==================================
-
-        else if (
-            request.request_type ===
-            "pickup"
-        ) {
-
-            card.innerHTML = `
-
-                <h3>
-                    Pickup Request
-                </h3>
-
-                <p>
-                    <strong>Pickup State:</strong>
-                    ${request.pickup_state || ""}
-                </p>
-
-                <p>
-                    <strong>Pickup District:</strong>
-                    ${request.pickup_district || ""}
-                </p>
-
-                <p>
-                    <strong>Pickup Area:</strong>
-                    ${request.pickup_area || ""}
-                </p>
-
-                <p>
-                    <strong>Drop State:</strong>
-                    ${request.drop_state || ""}
-                </p>
-
-                <p>
-                    <strong>Drop District:</strong>
-                    ${request.drop_district || ""}
-                </p>
-
-                <p>
-                    <strong>Drop Area:</strong>
-                    ${request.drop_area || ""}
-                </p>
-
-                <p>
-                    <strong>Vehicle:</strong>
-                    ${formatVehicle(
-                        request.pickup_vehicle_type
-                    )}
-                </p>
-
-                <p>
-                    <strong>Status:</strong>
-                    ${formatStatus(
-                        request.status
-                    )}
-                </p>
-
-                <button
-                    onclick="acceptRequest(
-                        ${request.id}
-                    )"
-                >
-                    Accept Request
-                </button>
-
-            `;
-
-        }
-
-
-        container.appendChild(
-            card
-        );
-
-    });
-
-}
-
-
-
-// ==========================================
-// ACCEPT REQUEST
-// ==========================================
-
-async function acceptRequest(requestId) {
-
-    const confirmAccept =
-        confirm(
-            "Do you want to accept this request?"
-        );
-
-
-    if (!confirmAccept) {
-
-        return;
-
-    }
-
-
-    try {
-
-        const response =
-            await fetch(
-                `/requests/${requestId}/accept`,
-                {
-
-                    method:
-                        "POST",
-
-                    headers: {
-                        "Content-Type":
-                            "application/json"
-                    },
-
-                    body:
-                        JSON.stringify({
-
-                            traveller_id:
-                                Number(
-                                    travellerId
-                                )
-
-                        })
-
+    <head>
+        <meta charset="UTF-8" />
+
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        />
+
+        <title>Traveller Dashboard</title>
+
+        <link rel="stylesheet" href="style.css" />
+
+        <style>
+            .tracking-card {
+                margin-top: 25px;
+                padding: 20px;
+                border-radius: 12px;
+                background: #f5f5f5;
+                border: 1px solid #ddd;
+            }
+
+            .request-card {
+                margin-top: 15px;
+                padding: 18px;
+                border-radius: 10px;
+                background: white;
+                border: 1px solid #ddd;
+            }
+
+            .status {
+                display: inline-block;
+                padding: 6px 12px;
+                border-radius: 20px;
+                font-weight: bold;
+                margin-top: 8px;
+            }
+
+            .status.pending {
+                background: #fff3cd;
+                color: #856404;
+            }
+
+            .status.accepted {
+                background: #d4edda;
+                color: #155724;
+            }
+
+            .status.completed {
+                background: #d1ecf1;
+                color: #0c5460;
+            }
+
+            .status.cancelled {
+                background: #f8d7da;
+                color: #721c24;
+            }
+
+            .whatsapp-button {
+                display: inline-block;
+                margin-top: 12px;
+                padding: 10px 16px;
+                background: #25d366;
+                color: white;
+                text-decoration: none;
+                border-radius: 8px;
+                font-weight: bold;
+            }
+
+            .whatsapp-button:hover {
+                background: #1ebe5d;
+            }
+
+            .refresh-text {
+                font-size: 13px;
+                color: #777;
+                margin-top: 10px;
+            }
+
+            .request-details {
+                line-height: 1.8;
+            }
+
+            .no-request {
+                color: #777;
+                text-align: center;
+                padding: 15px;
+            }
+
+            .payment-section {
+                margin-top: 18px;
+                padding: 15px;
+                border-radius: 8px;
+                background: #f8f9fa;
+                border: 1px solid #ddd;
+            }
+
+            .payment-confirmed {
+                color: #155724;
+                font-weight: bold;
+            }
+
+            .payment-pending {
+                color: #856404;
+                font-weight: bold;
+            }
+
+            .payment-success {
+                color: green;
+                font-weight: bold;
+            }
+
+            .success-message {
+                color: green;
+                font-weight: bold;
+            }
+
+            .error-message {
+                color: red;
+                font-weight: bold;
+            }
+
+            .payment-status-box {
+                margin-top: 12px;
+                padding: 12px;
+                border-radius: 8px;
+                background: #f8f9fa;
+                border: 1px solid #ddd;
+                line-height: 1.8;
+            }
+
+            .request-lock-message {
+                margin-top: 12px;
+                padding: 12px;
+                border-radius: 8px;
+                background: #fff3cd;
+                color: #856404;
+                font-weight: bold;
+            }
+
+            .payment-warning {
+                margin-top: 12px;
+                padding: 12px;
+                border-radius: 8px;
+                background: #fff3cd;
+                color: #856404;
+                font-weight: bold;
+            }
+
+            .payment-confirmed-box {
+                margin-top: 12px;
+                padding: 12px;
+                border-radius: 8px;
+                background: #d4edda;
+                color: #155724;
+                font-weight: bold;
+            }
+
+            .payment-button {
+                margin-top: 12px;
+                padding: 10px 16px;
+                background: #111;
+                color: white;
+                border: none;
+                border-radius: 7px;
+                font-size: 15px;
+                cursor: pointer;
+                width: 100%;
+            }
+
+            .payment-button:hover {
+                background: #333;
+            }
+
+            .payment-button:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+            }
+
+            .action-button {
+                width: 100%;
+                margin-top: 12px;
+                padding: 10px 16px;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: bold;
+                font-size: 15px;
+            }
+
+            .action-button:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+            }
+
+            .complete-button {
+                background: #111;
+                color: white;
+            }
+
+            .complete-button:hover {
+                background: #333;
+            }
+
+            .lock-message {
+                margin-top: 12px;
+                padding: 12px;
+                border-radius: 8px;
+                background: #fff3cd;
+                color: #856404;
+                font-weight: bold;
+            }
+
+            .filter-section {
+                margin-top: 25px;
+                padding: 20px;
+                border-radius: 12px;
+                background: #f5f5f5;
+                border: 1px solid #ddd;
+            }
+
+            .filter-section h2 {
+                margin-top: 0;
+            }
+
+            .filter-buttons {
+                display: flex;
+                gap: 10px;
+            }
+
+            .filter-buttons button {
+                width: 50%;
+            }
+
+            .clear-filter-button {
+                background: #666;
+            }
+
+            .clear-filter-button:hover {
+                background: #444;
+            }
+
+            .section-title {
+                margin-top: 25px;
+                margin-bottom: 10px;
+            }
+
+            @media (max-width: 450px) {
+                .filter-buttons {
+                    flex-direction: column;
                 }
-            );
+
+                .filter-buttons button {
+                    width: 100%;
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+
+        <div class="container">
+
+            <div class="card">
+
+                <!-- ========================================= -->
+                <!-- TRAVELLER DASHBOARD -->
+                <!-- ========================================= -->
+
+                <h1>Traveller Dashboard</h1>
+
+                <div id="travellerInfo"></div>
+
+                <!-- ========================================= -->
+                <!-- FIND DELIVERY REQUESTS -->
+                <!-- ========================================= -->
+
+                <div class="filter-section">
+
+                    <h2>Find Delivery Requests</h2>
+
+                    <select
+                        id="stateFilter"
+                        onchange="loadDistricts()"
+                    >
+                        <option value="">
+                            Select State
+                        </option>
+                    </select>
+
+                    <select
+                        id="districtFilter"
+                        onchange="loadAreas()"
+                        disabled
+                    >
+                        <option value="">
+                            Select District
+                        </option>
+                    </select>
+
+                    <select
+                        id="areaFilter"
+                        disabled
+                    >
+                        <option value="">
+                            Select Area
+                        </option>
+                    </select>
+
+                    <div class="filter-buttons">
+
+                        <button
+                            type="button"
+                            onclick="filterRequests()"
+                        >
+                            Filter
+                        </button>
+
+                        <button
+                            type="button"
+                            class="clear-filter-button"
+                            onclick="clearFilter()"
+                        >
+                            Clear Filter
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- ========================================= -->
+                <!-- AVAILABLE REQUESTS -->
+                <!-- ========================================= -->
+
+                <div class="tracking-card">
+
+                    <h2>Available Requests</h2>
+
+                    <div id="requestsContainer">
+                        Loading requests...
+                    </div>
+
+                </div>
+
+                <!-- ========================================= -->
+                <!-- MY ACCEPTED REQUESTS -->
+                <!-- ========================================= -->
+
+                <div class="tracking-card">
+
+                    <h2>My Accepted Requests</h2>
+
+                    <div id="myRequestsContainer">
+                        Loading...
+                    </div>
+
+                    <p class="refresh-text">
+                        Request status is checked automatically.
+                    </p>
+
+                </div>
+
+                <br />
+
+                <!-- ========================================= -->
+                <!-- BACK TO DASHBOARD -->
+                <!-- ========================================= -->
+
+                <button
+                    type="button"
+                    onclick="goBackToDashboard()"
+                >
+                    Back to Dashboard
+                </button>
+
+                <!-- ========================================= -->
+                <!-- LOGOUT -->
+                <!-- ========================================= -->
+
+                <button
+                    type="button"
+                    class="logout-button"
+                    onclick="logout()"
+                >
+                    Logout
+                </button>
+
+            </div>
+
+        </div>
 
 
-        const result =
-            await response.json();
+        <script>
+
+            // ==========================================
+            // LOGIN DETAILS
+            // ==========================================
+
+            const travellerId =
+                localStorage.getItem("userId");
+
+            const travellerName =
+                localStorage.getItem("userName");
 
 
-        if (response.ok) {
+            if (!travellerId) {
 
-            alert(
-                "Request accepted successfully!"
-            );
+                alert("Please login first.");
 
-
-            loadRequests();
-
-            loadMyRequests();
-
-        }
-
-        else {
-
-            alert(
-                result.detail ||
-                "Unable to accept request."
-            );
-
-        }
-
-
-    } catch (error) {
-
-        console.error(
-            "Accept request error:",
-            error
-        );
-
-        alert(
-            "Unable to connect to server."
-        );
-
-    }
-
-}
-
-
-
-// ==========================================
-// MY ACCEPTED REQUESTS
-// ==========================================
-
-async function loadMyRequests() {
-
-    const container =
-        document.getElementById(
-            "myRequestsContainer"
-        );
-
-
-    try {
-
-        const response =
-            await fetch(
-                `/requests/traveller/${travellerId}`
-            );
-
-
-        if (!response.ok) {
-
-            throw new Error(
-                "Unable to load my requests"
-            );
-
-        }
-
-
-        const requests =
-            await response.json();
-
-
-        container.innerHTML = "";
-
-
-        if (requests.length === 0) {
-
-            container.innerHTML = `
-                <p>
-                    No accepted requests yet.
-                </p>
-            `;
-
-            return;
-
-        }
-
-
-        requests.forEach(function(request) {
-
-            const card =
-                document.createElement(
-                    "div"
-                );
-
-
-            card.className =
-                "request-card";
-
-
-            card.innerHTML = `
-
-                <h3>
-                    Request #${request.id}
-                </h3>
-
-                <p>
-                    <strong>Customer:</strong>
-                    ${request.customer_name || ""}
-                </p>
-
-                <p>
-                    <strong>Status:</strong>
-                    ${formatStatus(
-                        request.status
-                    )}
-                </p>
-
-            `;
-
-
-            if (
-                request.status ===
-                "accepted"
-            ) {
-
-                const button =
-                    document.createElement(
-                        "button"
-                    );
-
-
-                button.textContent =
-                    "Contact Customer on WhatsApp";
-
-
-                button.onclick =
-                    function() {
-
-                        openWhatsApp(
-                            request.id
-                        );
-
-                    };
-
-
-                card.appendChild(
-                    button
-                );
-
+                window.location.href = "login.html";
             }
 
 
-            container.appendChild(
-                card
-            );
-
-        });
-
-
-    } catch (error) {
-
-        console.error(
-            "My requests error:",
-            error
-        );
-
-        container.innerHTML = `
-            <p>
-                Unable to load accepted requests.
-            </p>
-        `;
-
-    }
-
-}
-
-
-
-// ==========================================
-// WHATSAPP
-// ==========================================
-
-async function openWhatsApp(requestId) {
-
-    try {
-
-        const response =
-            await fetch(
-                `/requests/${requestId}/contact?user_id=${travellerId}`
-            );
-
-
-        const result =
-            await response.json();
-
-
-        if (!response.ok) {
-
-            alert(
-                result.detail ||
-                "Unable to get contact details."
-            );
-
-            return;
-
-        }
-
-
-        // ======================================
-        // IMPORTANT FIX
-        // Backend returns:
-        //
-        // {
-        //     "name": "...",
-        //     "mobile": "..."
-        // }
-        //
-        // So use result.mobile
-        // NOT result.customer.mobile
-        // ======================================
-
-        let mobile =
-            result.mobile;
-
-
-        if (!mobile) {
-
-            alert(
-                "Customer mobile number not available."
-            );
-
-            return;
-
-        }
-
-
-        // Remove +, spaces, -, brackets etc.
-        mobile =
-            mobile.replace(
-                /\D/g,
-                ""
-            );
-
-
-        // ======================================
-        // INDIAN MOBILE NUMBER
-        // ======================================
-
-        if (
-            mobile.length === 10
-        ) {
-
-            mobile =
-                "91" + mobile;
-
-        }
-
-
-        // ======================================
-        // VALIDATE NUMBER
-        // ======================================
-
-        if (
-            mobile.length < 11
-        ) {
-
-            alert(
-                "Invalid customer mobile number."
-            );
-
-            return;
-
-        }
-
-
-        // ======================================
-        // OPEN WHATSAPP
-        // ======================================
-
-        window.open(
-            `https://wa.me/${mobile}`,
-            "_blank"
-        );
-
-
-    } catch (error) {
-
-        console.error(
-            "WhatsApp error:",
-            error
-        );
-
-
-        alert(
-            "Unable to connect to server."
-        );
-
-    }
-
-}
-
-
-
-// ==========================================
-// VEHICLE
-// ==========================================
-
-function formatVehicle(vehicle) {
-
-    if (
-        vehicle === "bike"
-    ) {
-
-        return "Bike";
-
-    }
-
-
-    if (
-        vehicle === "car"
-    ) {
-
-        return "Car";
-
-    }
-
-
-    if (
-        vehicle === "small_truck"
-    ) {
-
-        return "Small Truck";
-
-    }
-
-
-    if (
-        vehicle === "walkable"
-    ) {
-
-        return "Walkable";
-
-    }
-
-
-    return vehicle || "";
-
-}
-
-
-
-// ==========================================
-// STATUS
-// ==========================================
-
-function formatStatus(status) {
-
-    if (
-        status === "pending"
-    ) {
-
-        return "Pending";
-
-    }
-
-
-    if (
-        status === "accepted"
-    ) {
-
-        return "Accepted";
-
-    }
-
-
-    if (
-        status === "picked_up"
-    ) {
-
-        return "Picked Up";
-
-    }
-
-
-    if (
-        status === "delivered"
-    ) {
-
-        return "Delivered";
-
-    }
-
-
-    if (
-        status === "completed"
-    ) {
-
-        return "Completed";
-
-    }
-
-
-    return status || "";
-
-}
-
-
-
-// ==========================================
-// BACK TO DASHBOARD
-// ==========================================
-
-function goBack() {
-
-    window.location.href =
-        "dashboard.html";
-
-}
-
-
-
-// ==========================================
-// LOGOUT
-// ==========================================
-
-function logout() {
-
-    localStorage.removeItem(
-        "userId"
-    );
-
-    localStorage.removeItem(
-        "userName"
-    );
-
-
-    window.location.href =
-        "login.html";
-
-}
-
-
-
-// ==========================================
-// INITIAL LOAD
-// ==========================================
-
-loadStates();
-
-loadRequests();
-
-loadMyRequests();
-
-
-</script>
-
-
-</body>
-
+            // ==========================================
+            // SHOW TRAVELLER NAME
+            // ==========================================
+
+            document.getElementById("travellerInfo").innerHTML = `
+                <p>
+                    Welcome,
+                    <strong>
+                        ${travellerName || "Traveller"}
+                    </strong>
+                </p>
+            `;
+
+
+            // ==========================================
+            // PAYMENT LOCK STATE
+            // ==========================================
+
+            let paymentBlocked = false;
+
+
+            // ==========================================
+            // LOCATION DATA
+            // ==========================================
+
+            const locationData = {
+
+                "Andhra Pradesh": [
+                    "Alluri Sitharama Raju",
+                    "Anakapalli",
+                    "Anantapur",
+                    "Annamayya",
+                    "Bapatla",
+                    "Chittoor",
+                    "East Godavari",
+                    "Eluru",
+                    "Guntur",
+                    "Kakinada",
+                    "Konaseema",
+                    "Krishna",
+                    "Kurnool",
+                    "Nandyal",
+                    "NTR",
+                    "Palnadu",
+                    "Parvathipuram Manyam",
+                    "Prakasam",
+                    "Sri Potti Sriramulu Nellore",
+                    "Sri Sathya Sai",
+                    "Srikakulam",
+                    "Tirupati",
+                    "Visakhapatnam",
+                    "Vizianagaram",
+                    "West Godavari",
+                    "YSR Kadapa"
+                ],
+
+                "Arunachal Pradesh": [
+                    "Anjaw",
+                    "Changlang",
+                    "Dibang Valley",
+                    "East Kameng",
+                    "East Siang",
+                    "Kamle",
+                    "Kra Daadi",
+                    "Kurung Kumey",
+                    "Lepa Rada",
+                    "Lohit",
+                    "Longding",
+                    "Lower Dibang Valley",
+                    "Lower Siang",
+                    "Lower Subansiri",
+                    "Namsai",
+                    "Pakke Kessang",
+                    "Papum Pare",
+                    "Shi Yomi",
+                    "Siang",
+                    "Tawang",
+                    "Tirap",
+                    "Upper Siang",
+                    "Upper Subansiri",
+                    "West Kameng",
+                    "West Siang"
+                ],
+
+                Assam: [
+                    "Baksa",
+                    "Barpeta",
+                    "Biswanath",
+                    "Bongaigaon",
+                    "Cachar",
+                    "Charaideo",
+                    "Chirang",
+                    "Darrang",
+                    "Dhemaji",
+                    "Dhubri",
+                    "Dibrugarh",
+                    "Dima Hasao",
+                    "Goalpara",
+                    "Golaghat",
+                    "Hailakandi",
+                    "Hojai",
+                    "Jorhat",
+                    "Kamrup",
+                    "Kamrup Metropolitan",
+                    "Karbi Anglong",
+                    "Karimganj",
+                    "Kokrajhar",
+                    "Lakhimpur",
+                    "Majuli",
+                    "Morigaon",
+                    "Nagaon",
+                    "Nalbari",
+                    "Sivasagar",
+                    "Sonitpur",
+                    "South Salmara-Mankachar",
+                    "Tinsukia",
+                    "Udalguri",
+                    "West Karbi Anglong"
+                ],
+
+                Bihar: [
+                    "Araria",
+                    "Arwal",
+                    "Aurangabad",
+                    "Banka",
+                    "Begusarai",
+                    "Bhagalpur",
+                    "Bhojpur",
+                    "Buxar",
+                    "Darbhanga",
+                    "East Champaran",
+                    "Gaya",
+                    "Gopalganj",
+                    "Jamui",
+                    "Jehanabad",
+                    "Kaimur",
+                    "Katihar",
+                    "Khagaria",
+                    "Kishanganj",
+                    "Lakhisarai",
+                    "Madhepura",
+                    "Madhubani",
+                    "Munger",
+                    "Muzaffarpur",
+                    "Nalanda",
+                    "Nawada",
+                    "Patna",
+                    "Purnia",
+                    "Rohtas",
+                    "Saharsa",
+                    "Samastipur",
+                    "Saran",
+                    "Sheikhpura",
+                    "Sheohar",
+                    "Sitamarhi",
+                    "Siwan",
+                    "Supaul",
+                    "Vaishali",
+                    "West Champaran"
+                ],
+
+                Chhattisgarh: [
+                    "Balod",
+                    "Baloda Bazar",
+                    "Balrampur-Ramanujganj",
+                    "Bastar",
+                    "Bemetara",
+                    "Bijapur",
+                    "Bilaspur",
+                    "Dantewada",
+                    "Dhamtari",
+                    "Durg",
+                    "Gariaband",
+                    "Gaurela-Pendra-Marwahi",
+                    "Janjgir-Champa",
+                    "Jashpur",
+                    "Kabirdham",
+                    "Kanker",
+                    "Kondagaon",
+                    "Korba",
+                    "Korea",
+                    "Mahasamund",
+                    "Manendragarh-Chirmiri-Bharatpur",
+                    "Mohla-Manpur-Ambagarh Chowki",
+                    "Mungeli",
+                    "Narayanpur",
+                    "Raigarh",
+                    "Raipur",
+                    "Rajnandgaon",
+                    "Sukma",
+                    "Surajpur",
+                    "Surguja"
+                ],
+
+                Goa: [
+                    "North Goa",
+                    "South Goa"
+                ],
+
+                Gujarat: [
+                    "Ahmedabad",
+                    "Amreli",
+                    "Anand",
+                    "Aravalli",
+                    "Banaskantha",
+                    "Bharuch",
+                    "Bhavnagar",
+                    "Botad",
+                    "Chhota Udaipur",
+                    "Dahod",
+                    "Dang",
+                    "Devbhoomi Dwarka",
+                    "Gandhinagar",
+                    "Gir Somnath",
+                    "Jamnagar",
+                    "Junagadh",
+                    "Kheda",
+                    "Kutch",
+                    "Mahisagar",
+                    "Mehsana",
+                    "Morbi",
+                    "Narmada",
+                    "Navsari",
+                    "Panchmahal",
+                    "Patan",
+                    "Porbandar",
+                    "Rajkot",
+                    "Sabarkantha",
+                    "Surat",
+                    "Surendranagar",
+                    "Tapi",
+                    "Vadodara",
+                    "Valsad"
+                ],
+
+                Haryana: [
+                    "Ambala",
+                    "Bhiwani",
+                    "Charkhi Dadri",
+                    "Faridabad",
+                    "Fatehabad",
+                    "Gurugram",
+                    "Hisar",
+                    "Jhajjar",
+                    "Jind",
+                    "Kaithal",
+                    "Karnal",
+                    "Kurukshetra",
+                    "Mahendragarh",
+                    "Nuh",
+                    "Palwal",
+                    "Panchkula",
+                    "Panipat",
+                    "Rewari",
+                    "Rohtak",
+                    "Sirsa",
+                    "Sonipat",
+                    "Yamunanagar"
+                ],
+
+                "Himachal Pradesh": [
+                    "Bilaspur",
+                    "Chamba",
+                    "Hamirpur",
+                    "Kangra",
+                    "Kinnaur",
+                    "Kullu",
+                    "Lahaul and Spiti",
+                    "Mandi",
+                    "Shimla",
+                    "Sirmaur",
+                    "Solan",
+                    "Una"
+                ],
+
+                Jharkhand: [
+                    "Bokaro",
+                    "Chatra",
+                    "Deoghar",
+                    "Dhanbad",
+                    "Dumka",
+                    "East Singhbhum",
+                    "Garhwa",
+                    "Giridih",
+                    "Godda",
+                    "Gumla",
+                    "Hazaribagh",
+                    "Jamtara",
+                    "Khunti",
+                    "Koderma",
+                    "Latehar",
+                    "Lohardaga",
+                    "Pakur",
+                    "Palamu",
+                    "Ramgarh",
+                    "Ranchi",
+                    "Sahebganj",
+                    "Seraikela Kharsawan",
+                    "Simdega",
+                    "West Singhbhum"
+                ],
+
+                Karnataka: [
+                    "Bagalkot",
+                    "Ballari",
+                    "Belagavi",
+                    "Bengaluru Rural",
+                    "Bengaluru Urban",
+                    "Bidar",
+                    "Chamarajanagar",
+                    "Chikkaballapur",
+                    "Chikkamagaluru",
+                    "Chitradurga",
+                    "Dakshina Kannada",
+                    "Davanagere",
+                    "Dharwad",
+                    "Gadag",
+                    "Hassan",
+                    "Haveri",
+                    "Kalaburagi",
+                    "Kodagu",
+                    "Kolar",
+                    "Koppal",
+                    "Mandya",
+                    "Mysuru",
+                    "Raichur",
+                    "Ramanagara",
+                    "Shivamogga",
+                    "Tumakuru",
+                    "Udupi",
+                    "Uttara Kannada",
+                    "Vijayanagara",
+                    "Vijayapura",
+                    "Yadgir"
+                ],
+
+                Kerala: [
+                    "Alappuzha",
+                    "Ernakulam",
+                    "Idukki",
+                    "Kannur",
+                    "Kasaragod",
+                    "Kollam",
+                    "Kottayam",
+                    "Kozhikode",
+                    "Malappuram",
+                    "Palakkad",
+                    "Pathanamthitta",
+                    "Thiruvananthapuram",
+                    "Thrissur",
+                    "Wayanad"
+                ],
+
+                "Madhya Pradesh": [
+                    "Agar Malwa",
+                    "Alirajpur",
+                    "Anuppur",
+                    "Ashoknagar",
+                    "Balaghat",
+                    "Barwani",
+                    "Betul",
+                    "Bhind",
+                    "Bhopal",
+                    "Burhanpur",
+                    "Chhatarpur",
+                    "Chhindwara",
+                    "Damoh",
+                    "Datia",
+                    "Dewas",
+                    "Dhar",
+                    "Dindori",
+                    "Guna",
+                    "Gwalior",
+                    "Harda",
+                    "Indore",
+                    "Jabalpur",
+                    "Jhabua",
+                    "Katni",
+                    "Khandwa",
+                    "Khargone",
+                    "Mandla",
+                    "Mandsaur",
+                    "Morena",
+                    "Narmadapuram",
+                    "Narsinghpur",
+                    "Neemuch",
+                    "Niwari",
+                    "Panna",
+                    "Raisen",
+                    "Rajgarh",
+                    "Ratlam",
+                    "Rewa",
+                    "Sagar",
+                    "Satna",
+                    "Sehore",
+                    "Seoni",
+                    "Shahdol",
+                    "Shajapur",
+                    "Sheopur",
+                    "Shivpuri",
+                    "Sidhi",
+                    "Singrauli",
+                    "Tikamgarh",
+                    "Ujjain",
+                    "Umaria",
+                    "Vidisha"
+                ],
+
+                Maharashtra: [
+                    "Ahmednagar",
+                    "Akola",
+                    "Amravati",
+                    "Aurangabad",
+                    "Beed",
+                    "Bhandara",
+                    "Buldhana",
+                    "Chandrapur",
+                    "Dhule",
+                    "Gadchiroli",
+                    "Gondia",
+                    "Hingoli",
+                    "Jalgaon",
+                    "Jalna",
+                    "Kolhapur",
+                    "Latur",
+                    "Mumbai City",
+                    "Mumbai Suburban",
+                    "Nagpur",
+                    "Nanded",
+                    "Nandurbar",
+                    "Nashik",
+                    "Osmanabad",
+                    "Palghar",
+                    "Parbhani",
+                    "Pune",
+                    "Raigad",
+                    "Ratnagiri",
+                    "Sangli",
+                    "Satara",
+                    "Sindhudurg",
+                    "Solapur",
+                    "Thane",
+                    "Wardha",
+                    "Washim",
+                    "Yavatmal"
+                ],
+
+                Odisha: [
+                    "Angul",
+                    "Balangir",
+                    "Balasore",
+                    "Bargarh",
+                    "Bhadrak",
+                    "Boudh",
+                    "Cuttack",
+                    "Deogarh",
+                    "Dhenkanal",
+                    "Gajapati",
+                    "Ganjam",
+                    "Jagatsinghpur",
+                    "Jajpur",
+                    "Jharsuguda",
+                    "Kalahandi",
+                    "Kandhamal",
+                    "Kendrapara",
+                    "Kendujhar",
+                    "Khordha",
+                    "Koraput",
+                    "Malkangiri",
+                    "Mayurbhanj",
+                    "Nabarangpur",
+                    "Nayagarh",
+                    "Nuapada",
+                    "Puri",
+                    "Rayagada",
+                    "Sambalpur",
+                    "Subarnapur",
+                    "Sundargarh"
+                ],
+
+                Punjab: [
+                    "Amritsar",
+                    "Barnala",
+                    "Bathinda",
+                    "Faridkot",
+                    "Fatehgarh Sahib",
+                    "Fazilka",
+                    "Ferozepur",
+                    "Gurdaspur",
+                    "Hoshiarpur",
+                    "Jalandhar",
+                    "Kapurthala",
+                    "Ludhiana",
+                    "Malerkotla",
+                    "Mansa",
+                    "Moga",
+                    "Pathankot",
+                    "Patiala",
+                    "Rupnagar",
+                    "Sahibzada Ajit Singh Nagar",
+                    "Sangrur",
+                    "Shahid Bhagat Singh Nagar",
+                    "Sri Muktsar Sahib",
+                    "Tarn Taran"
+                ],
+
+                Rajasthan: [
+                    "Ajmer",
+                    "Alwar",
+                    "Banswara",
+                    "Baran",
+                    "Barmer",
+                    "Bharatpur",
+                    "Bhilwara",
+                    "Bikaner",
+                    "Bundi",
+                    "Chittorgarh",
+                    "Churu",
+                    "Dausa",
+                    "Dholpur",
+                    "Dungarpur",
+                    "Hanumangarh",
+                    "Jaipur",
+                    "Jaisalmer",
+                    "Jalore",
+                    "Jhalawar",
+                    "Jhunjhunu",
+                    "Jodhpur",
+                    "Karauli",
+                    "Kota",
+                    "Nagaur",
+                    "Pali",
+                    "Pratapgarh",
+                    "Rajsamand",
+                    "Sawai Madhopur",
+                    "Sikar",
+                    "Sirohi",
+                    "Sri Ganganagar",
+                    "Tonk",
+                    "Udaipur"
+                ],
+
+                "Tamil Nadu": [
+                    "Ariyalur",
+                    "Chengalpattu",
+                    "Chennai",
+                    "Coimbatore",
+                    "Cuddalore",
+                    "Dharmapuri",
+                    "Dindigul",
+                    "Erode",
+                    "Kallakurichi",
+                    "Kancheepuram",
+                    "Karur",
+                    "Krishnagiri",
+                    "Madurai",
+                    "Mayiladuthurai",
+                    "Nagapattinam",
+                    "Namakkal",
+                    "Nilgiris",
+                    "Perambalur",
+                    "Pudukkottai",
+                    "Ramanathapuram",
+                    "Ranipet",
+                    "Salem",
+                    "Sivaganga",
+                    "Tenkasi",
+                    "Thanjavur",
+                    "Theni",
+                    "Thoothukudi",
+                    "Tiruchirappalli",
+                    "Tirunelveli",
+                    "Tirupathur",
+                    "Tiruppur",
+                    "Tiruvallur",
+                    "Tiruvannamalai",
+                    "Tiruvarur",
+                    "Vellore",
+                    "Viluppuram",
+                    "Virudhunagar"
+                ],
+
+                Telangana: [
+                    "Adilabad",
+                    "Bhadradri Kothagudem",
+                    "Hyderabad",
+                    "Jagtial",
+                    "Jangaon",
+                    "Jayashankar Bhupalpally",
+                    "Jogulamba Gadwal",
+                    "Kamareddy",
+                    "Karimnagar",
+                    "Khammam",
+                    "Komaram Bheem",
+                    "Mahabubabad",
+                    "Mahbubnagar",
+                    "Mancherial",
+                    "Medak",
+                    "Medchal-Malkajgiri",
+                    "Mulugu",
+                    "Nagarkurnool",
+                    "Nalgonda",
+                    "Narayanpet",
+                    "Nirmal",
+                    "Nizamabad",
+                    "Peddapalli",
+                    "Rajanna Sircilla",
+                    "Rangareddy",
+                    "Sangareddy",
+                    "Siddipet",
+                    "Suryapet",
+                    "Vikarabad",
+                    "Wanaparthy",
+                    "Warangal",
+                    "Yadadri Bhuvanagiri"
+                ],
+
+                "Uttar Pradesh": [
+                    "Agra",
+                    "Aligarh",
+                    "Ambedkar Nagar",
+                    "Amethi",
+                    "Amroha",
+                    "Auraiya",
+                    "Ayodhya",
+                    "Azamgarh",
+                    "Baghpat",
+                    "Bahraich",
+                    "Ballia",
+                    "Balrampur",
+                    "Banda",
+                    "Barabanki",
+                    "Bareilly",
+                    "Basti",
+                    "Bhadohi",
+                    "Bijnor",
+                    "Budaun",
+                    "Bulandshahr",
+                    "Chandauli",
+                    "Chitrakoot",
+                    "Deoria",
+                    "Etah",
+                    "Etawah",
+                    "Farrukhabad",
+                    "Fatehpur",
+                    "Firozabad",
+                    "Gautam Buddha Nagar",
+                    "Ghaziabad",
+                    "Ghazipur",
+                    "Gonda",
+                    "Gorakhpur",
+                    "Hamirpur",
+                    "Hapur",
+                    "Hardoi",
+                    "Hathras",
+                    "Jalaun",
+                    "Jaunpur",
+                    "Jhansi",
+                    "Kannauj",
+                    "Kanpur Dehat",
+                    "Kanpur Nagar",
+                    "Kasganj",
+                    "Kaushambi",
+                    "Kushinagar",
+                    "Lakhimpur Kheri",
+                    "Lalitpur",
+                    "Lucknow",
+                    "Maharajganj",
+                    "Mahoba",
+                    "Mainpuri",
+                    "Mathura",
+                    "Mau",
+                    "Meerut",
+                    "Mirzapur",
+                    "Moradabad",
+                    "Muzaffarnagar",
+                    "Pilibhit",
+                    "Pratapgarh",
+                    "Prayagraj",
+                    "Raebareli",
+                    "Rampur",
+                    "Saharanpur",
+                    "Sambhal",
+                    "Sant Kabir Nagar",
+                    "Shahjahanpur",
+                    "Shamli",
+                    "Shravasti",
+                    "Siddharthnagar",
+                    "Sitapur",
+                    "Sonbhadra",
+                    "Sultanpur",
+                    "Unnao",
+                    "Varanasi"
+                ],
+
+                Uttarakhand: [
+                    "Almora",
+                    "Bageshwar",
+                    "Chamoli",
+                    "Champawat",
+                    "Dehradun",
+                    "Haridwar",
+                    "Nainital",
+                    "Pauri Garhwal",
+                    "Pithoragarh",
+                    "Rudraprayag",
+                    "Tehri Garhwal",
+                    "Udham Singh Nagar",
+                    "Uttarkashi"
+                ],
+
+                "West Bengal": [
+                    "Alipurduar",
+                    "Bankura",
+                    "Birbhum",
+                    "Cooch Behar",
+                    "Dakshin Dinajpur",
+                    "Darjeeling",
+                    "Hooghly",
+                    "Howrah",
+                    "Jalpaiguri",
+                    "Jhargram",
+                    "Kalimpong",
+                    "Kolkata",
+                    "Malda",
+                    "Murshidabad",
+                    "Nadia",
+                    "North 24 Parganas",
+                    "Paschim Bardhaman",
+                    "Paschim Medinipur",
+                    "Purba Bardhaman",
+                    "Purba Medinipur",
+                    "Purulia",
+                    "South 24 Parganas",
+                    "Uttar Dinajpur"
+                ],
+
+                Delhi: [
+                    "Central Delhi",
+                    "East Delhi",
+                    "New Delhi",
+                    "North Delhi",
+                    "North East Delhi",
+                    "North West Delhi",
+                    "Shahdara",
+                    "South Delhi",
+                    "South East Delhi",
+                    "South West Delhi",
+                    "West Delhi"
+                ],
+
+                Puducherry: [
+                    "Puducherry",
+                    "Karaikal",
+                    "Mahe",
+                    "Yanam"
+                ],
+
+                Chandigarh: [
+                    "Chandigarh"
+                ],
+
+                "Jammu and Kashmir": [
+                    "Anantnag",
+                    "Bandipora",
+                    "Baramulla",
+                    "Budgam",
+                    "Doda",
+                    "Ganderbal",
+                    "Jammu",
+                    "Kathua",
+                    "Kishtwar",
+                    "Kulgam",
+                    "Kupwara",
+                    "Poonch",
+                    "Pulwama",
+                    "Rajouri",
+                    "Ramban",
+                    "Reasi",
+                    "Samba",
+                    "Shopian",
+                    "Srinagar",
+                    "Udhampur"
+                ],
+
+                Ladakh: [
+                    "Leh",
+                    "Kargil"
+                ],
+
+                "Andaman and Nicobar Islands": [
+                    "Nicobar",
+                    "North and Middle Andaman",
+                    "South Andaman"
+                ],
+
+                "Dadra and Nagar Haveli and Daman and Diu": [
+                    "Dadra and Nagar Haveli",
+                    "Daman",
+                    "Diu"
+                ],
+
+                Lakshadweep: [
+                    "Lakshadweep"
+                ],
+
+                Manipur: [
+                    "Bishnupur",
+                    "Chandel",
+                    "Churachandpur",
+                    "Imphal East",
+                    "Imphal West",
+                    "Jiribam",
+                    "Kakching",
+                    "Kamjong",
+                    "Kangpokpi",
+                    "Noney",
+                    "Pherzawl",
+                    "Senapati",
+                    "Tamenglong",
+                    "Tengnoupal",
+                    "Thoubal",
+                    "Ukhrul"
+                ],
+
+                Meghalaya: [
+                    "East Garo Hills",
+                    "East Jaintia Hills",
+                    "East Khasi Hills",
+                    "North Garo Hills",
+                    "Ri Bhoi",
+                    "South Garo Hills",
+                    "South West Garo Hills",
+                    "South West Khasi Hills",
+                    "West Garo Hills",
+                    "West Jaintia Hills",
+                    "West Khasi Hills"
+                ],
+
+                Mizoram: [
+                    "Aizawl",
+                    "Champhai",
+                    "Hnahthial",
+                    "Khawzawl",
+                    "Kolasib",
+                    "Lawngtlai",
+                    "Lunglei",
+                    "Mamit",
+                    "Saiha",
+                    "Saitual",
+                    "Serchhip"
+                ],
+
+                Nagaland: [
+                    "Chumoukedima",
+                    "Dimapur",
+                    "Kiphire",
+                    "Kohima",
+                    "Longleng",
+                    "Mokokchung",
+                    "Mon",
+                    "Niuland",
+                    "Noklak",
+                    "Peren",
+                    "Phek",
+                    "Shamator",
+                    "Tuensang",
+                    "Wokha",
+                    "Zunheboto"
+                ],
+
+                Sikkim: [
+                    "Gangtok",
+                    "Gyalshing",
+                    "Mangan",
+                    "Namchi",
+                    "Pakyong",
+                    "Soreng"
+                ],
+
+                Tripura: [
+                    "Dhalai",
+                    "Gomati",
+                    "Khowai",
+                    "North Tripura",
+                    "Sepahijala",
+                    "South Tripura",
+                    "Unakoti",
+                    "West Tripura"
+                ]
+            };
+
+
+            // ==========================================
+            // LOAD STATES
+            // ==========================================
+
+            function loadStates() {
+
+                const stateFilter =
+                    document.getElementById("stateFilter");
+
+                stateFilter.innerHTML = `
+                    <option value="">
+                        Select State
+                    </option>
+                `;
+
+                Object.keys(locationData).forEach((state) => {
+
+                    const option =
+                        document.createElement("option");
+
+                    option.value = state;
+
+                    option.textContent = state;
+
+                    stateFilter.appendChild(option);
+                });
+            }
+
+
+            // ==========================================
+            // LOAD DISTRICTS
+            // ==========================================
+
+            function loadDistricts() {
+
+                const state =
+                    document.getElementById("stateFilter").value;
+
+                const districtFilter =
+                    document.getElementById("districtFilter");
+
+                const areaFilter =
+                    document.getElementById("areaFilter");
+
+
+                districtFilter.innerHTML = `
+                    <option value="">
+                        Select District
+                    </option>
+                `;
+
+                areaFilter.innerHTML = `
+                    <option value="">
+                        Select Area
+                    </option>
+                `;
+
+                areaFilter.disabled = true;
+
+
+                if (!state) {
+
+                    districtFilter.disabled = true;
+
+                    return;
+                }
+
+
+                districtFilter.disabled = false;
+
+
+                locationData[state].forEach((district) => {
+
+                    const option =
+                        document.createElement("option");
+
+                    option.value = district;
+
+                    option.textContent = district;
+
+                    districtFilter.appendChild(option);
+                });
+            }
+
+
+            // ==========================================
+            // LOAD AREAS
+            // ==========================================
+
+            function loadAreas() {
+
+                const areaFilter =
+                    document.getElementById("areaFilter");
+
+                areaFilter.innerHTML = `
+                    <option value="">
+                        Select Area
+                    </option>
+                `;
+
+                areaFilter.disabled = false;
+            }
+
+
+            // ==========================================
+            // FILTER REQUESTS
+            // ==========================================
+
+            function filterRequests() {
+
+                const state =
+                    document.getElementById("stateFilter").value;
+
+                const district =
+                    document.getElementById("districtFilter").value;
+
+                const area =
+                    document.getElementById("areaFilter").value;
+
+                loadRequests(
+                    state,
+                    district,
+                    area
+                );
+            }
+
+
+            // ==========================================
+            // CLEAR FILTER
+            // ==========================================
+
+            function clearFilter() {
+
+                document.getElementById(
+                    "stateFilter"
+                ).value = "";
+
+                document.getElementById(
+                    "districtFilter"
+                ).innerHTML = `
+                    <option value="">
+                        Select District
+                    </option>
+                `;
+
+                document.getElementById(
+                    "areaFilter"
+                ).innerHTML = `
+                    <option value="">
+                        Select Area
+                    </option>
+                `;
+
+                document.getElementById(
+                    "districtFilter"
+                ).disabled = true;
+
+                document.getElementById(
+                    "areaFilter"
+                ).disabled = true;
+
+                loadRequests();
+            }
+
+
+            // ==========================================
+            // CHECK PAYMENT STATUS
+            // ==========================================
+
+            function isPaymentConfirmed(request) {
+
+                return (
+                    request.customer_payment_confirmed === true &&
+                    request.traveller_payment_confirmed === true
+                );
+            }
+
+
+            // ==========================================
+            // UPDATE PAYMENT LOCK
+            // ==========================================
+
+            async function updatePaymentLock() {
+
+                try {
+
+                    const response =
+                        await fetch(
+                            `/requests/traveller/${travellerId}`
+                        );
+
+                    if (!response.ok) {
+                        return;
+                    }
+
+                    const requests =
+                        await response.json();
+
+
+                    paymentBlocked =
+                        requests.some((request) => {
+
+                            return (
+                                request.status !== "completed" &&
+                                !isPaymentConfirmed(request)
+                            );
+                        });
+
+                } catch (error) {
+
+                    console.error(
+                        "Payment lock check error:",
+                        error
+                    );
+                }
+            }
+
+
+            // ==========================================
+            // LOAD AVAILABLE REQUESTS
+            // ==========================================
+
+            async function loadRequests(
+                state = "",
+                district = "",
+                area = ""
+            ) {
+
+                try {
+
+                    let url = "/requests";
+
+                    const params =
+                        new URLSearchParams();
+
+
+                    if (state) {
+                        params.append(
+                            "state",
+                            state
+                        );
+                    }
+
+                    if (district) {
+                        params.append(
+                            "district",
+                            district
+                        );
+                    }
+
+                    if (area) {
+                        params.append(
+                            "area",
+                            area
+                        );
+                    }
+
+
+                    if (params.toString()) {
+
+                        url +=
+                            "?" +
+                            params.toString();
+                    }
+
+
+                    const response =
+                        await fetch(url);
+
+
+                    if (!response.ok) {
+
+                        throw new Error(
+                            "Failed to load requests"
+                        );
+                    }
+
+
+                    const requests =
+                        await response.json();
+
+
+                    await updatePaymentLock();
+
+                    displayRequests(requests);
+
+                } catch (error) {
+
+                    console.error(error);
+
+                    document.getElementById(
+                        "requestsContainer"
+                    ).innerHTML = `
+                        <div class="no-request">
+                            Failed to load requests.
+                        </div>
+                    `;
+                }
+            }
+
+
+            // ==========================================
+            // DISPLAY AVAILABLE REQUESTS
+            // ==========================================
+
+            function displayRequests(requests) {
+
+                const container =
+                    document.getElementById(
+                        "requestsContainer"
+                    );
+
+
+                if (!requests.length) {
+
+                    container.innerHTML = `
+                        <div class="no-request">
+                            No requests available.
+                        </div>
+                    `;
+
+                    return;
+                }
+
+
+                container.innerHTML = "";
+
+
+                requests.forEach((request) => {
+
+                    const card =
+                        document.createElement("div");
+
+                    card.className =
+                        "request-card";
+
+
+                    let requestDetails = "";
+
+
+                    if (
+                        request.request_type === "object"
+                    ) {
+
+                        requestDetails = `
+
+                            <div class="request-details">
+
+                                <strong>
+                                    Request Type:
+                                </strong>
+                                Object Delivery
+                                <br>
+
+                                <strong>
+                                    Object:
+                                </strong>
+                                ${request.object_name || "-"}
+                                <br>
+
+                                <strong>
+                                    Location:
+                                </strong>
+                                ${request.object_area || "-"},
+                                ${request.object_district || "-"},
+                                ${request.object_state || "-"}
+                                <br>
+
+                                <strong>
+                                    Vehicle:
+                                </strong>
+                                ${formatVehicle(
+                                    request.object_vehicle_type
+                                )}
+
+                            </div>
+                        `;
+
+                    } else if (
+                        request.request_type === "pickup"
+                    ) {
+
+                        requestDetails = `
+
+                            <div class="request-details">
+
+                                <strong>
+                                    Request Type:
+                                </strong>
+                                Pickup Delivery
+                                <br>
+
+                                <strong>
+                                    Pickup:
+                                </strong>
+                                ${request.pickup_area || "-"},
+                                ${request.pickup_district || "-"},
+                                ${request.pickup_state || "-"}
+                                <br>
+
+                                <strong>
+                                    Drop:
+                                </strong>
+                                ${request.drop_area || "-"},
+                                ${request.drop_district || "-"},
+                                ${request.drop_state || "-"}
+                                <br>
+
+                                <strong>
+                                    Vehicle:
+                                </strong>
+                                ${formatVehicle(
+                                    request.pickup_vehicle_type
+                                )}
+
+                            </div>
+                        `;
+                    }
+
+
+                    let acceptButton = "";
+
+
+                    if (paymentBlocked) {
+
+                        acceptButton = `
+
+                            <button
+                                class="action-button"
+                                disabled
+                            >
+                                Payment Confirmation Pending
+                            </button>
+
+                            <div class="lock-message">
+
+                                Complete the payment
+                                confirmation for your
+                                current request first.
+
+                            </div>
+                        `;
+
+                    } else {
+
+                        acceptButton = `
+
+                            <button
+                                class="action-button"
+                                onclick="acceptRequest(${request.id})"
+                            >
+                                Accept Request
+                            </button>
+                        `;
+                    }
+
+
+                    card.innerHTML = `
+
+                        <h3>
+                            Request #${request.id}
+                        </h3>
+
+                        ${requestDetails}
+
+                        <div style="margin-top:10px;">
+
+                            <strong>
+                                Status:
+                            </strong>
+
+                            <span
+                                class="status ${request.status}"
+                            >
+                                ${formatStatus(request.status)}
+                            </span>
+
+                        </div>
+
+                        ${acceptButton}
+
+                    `;
+
+
+                    container.appendChild(card);
+                });
+            }
+
+
+            // ==========================================
+            // ACCEPT REQUEST
+            // ==========================================
+
+            async function acceptRequest(requestId) {
+
+                await updatePaymentLock();
+
+
+                if (paymentBlocked) {
+
+                    alert(
+                        "Complete the payment confirmation first before accepting another request."
+                    );
+
+                    return;
+                }
+
+
+                if (
+                    !confirm(
+                        "Do you want to accept this request?"
+                    )
+                ) {
+                    return;
+                }
+
+
+                try {
+
+                    const response =
+                        await fetch(
+                            `/requests/${requestId}/accept`,
+                            {
+                                method: "POST",
+
+                                headers: {
+                                    "Content-Type":
+                                        "application/json",
+                                },
+
+                                body: JSON.stringify({
+                                    traveller_id:
+                                        Number(travellerId),
+                                }),
+                            }
+                        );
+
+
+                    const result =
+                        await response.json();
+
+
+                    if (!response.ok) {
+
+                        throw new Error(
+                            result.detail ||
+                            result.message ||
+                            "Failed to accept request"
+                        );
+                    }
+
+
+                    alert(
+                        result.message ||
+                        "Request accepted successfully"
+                    );
+
+
+                    await loadRequests();
+
+                    await loadMyRequests();
+
+                } catch (error) {
+
+                    console.error(error);
+
+                    alert(error.message);
+                }
+            }
+
+
+            // ==========================================
+            // LOAD MY REQUESTS
+            // ==========================================
+
+            async function loadMyRequests() {
+
+                try {
+
+                    const response =
+                        await fetch(
+                            `/requests/traveller/${travellerId}`
+                        );
+
+
+                    if (!response.ok) {
+
+                        throw new Error(
+                            "Failed to load accepted requests"
+                        );
+                    }
+
+
+                    const requests =
+                        await response.json();
+
+
+                    paymentBlocked =
+                        requests.some((request) => {
+
+                            return (
+                                request.status !== "completed" &&
+                                !isPaymentConfirmed(request)
+                            );
+                        });
+
+
+                    displayMyRequests(requests);
+
+
+                    const state =
+                        document.getElementById(
+                            "stateFilter"
+                        ).value;
+
+                    const district =
+                        document.getElementById(
+                            "districtFilter"
+                        ).value;
+
+                    const area =
+                        document.getElementById(
+                            "areaFilter"
+                        ).value;
+
+
+                    await loadRequests(
+                        state,
+                        district,
+                        area
+                    );
+
+                } catch (error) {
+
+                    console.error(error);
+
+                    document.getElementById(
+                        "myRequestsContainer"
+                    ).innerHTML = `
+                        <div class="no-request">
+                            Failed to load your requests.
+                        </div>
+                    `;
+                }
+            }
+
+
+            // ==========================================
+            // DISPLAY MY REQUESTS
+            // ==========================================
+
+            function displayMyRequests(requests) {
+
+                const container =
+                    document.getElementById(
+                        "myRequestsContainer"
+                    );
+
+
+                if (!requests.length) {
+
+                    container.innerHTML = `
+                        <div class="no-request">
+                            You have no accepted requests.
+                        </div>
+                    `;
+
+                    return;
+                }
+
+
+                container.innerHTML = "";
+
+
+                requests.forEach((request) => {
+
+                    const card =
+                        document.createElement("div");
+
+                    card.className =
+                        "request-card";
+
+
+                    const paymentConfirmed =
+                        isPaymentConfirmed(request);
+
+                    const customerPayment =
+                        request.customer_payment_confirmed === true;
+
+                    const travellerPayment =
+                        request.traveller_payment_confirmed === true;
+
+
+                    // =====================================
+                    // PAYMENT STATUS
+                    // =====================================
+
+                    let paymentHTML = `
+
+                        <div class="payment-status-box">
+
+                            <strong>
+                                Payment Status
+                            </strong>
+
+                            <br>
+
+                            <span
+                                class="${
+                                    customerPayment
+                                        ? "payment-success"
+                                        : "payment-pending"
+                                }"
+                            >
+
+                                ${
+                                    customerPayment
+                                        ? "✓ Customer Payment: Success"
+                                        : "⏳ Customer Payment: Pending"
+                                }
+
+                            </span>
+
+                            <br>
+
+                            <span
+                                class="${
+                                    travellerPayment
+                                        ? "payment-success"
+                                        : "payment-pending"
+                                }"
+                            >
+
+                                ${
+                                    travellerPayment
+                                        ? "✓ Traveller Payment: Success"
+                                        : "⏳ Traveller Payment: Pending"
+                                }
+
+                            </span>
+
+                            <br>
+
+                            <span
+                                class="${
+                                    paymentConfirmed
+                                        ? "payment-success"
+                                        : "payment-pending"
+                                }"
+                            >
+
+                                ${
+                                    paymentConfirmed
+                                        ? "✓ Payment Status: SUCCESS"
+                                        : "⏳ Payment Status: Pending"
+                                }
+
+                            </span>
+
+                        </div>
+                    `;
+
+
+                    // =====================================
+                    // PAYMENT BUTTON
+                    // =====================================
+
+                    let paymentButtonHTML = "";
+
+
+                    if (
+                        request.status === "accepted" &&
+                        !travellerPayment
+                    ) {
+
+                        paymentButtonHTML = `
+
+                            <button
+                                type="button"
+                                class="payment-button"
+                                onclick="confirmPaymentReceived(${request.id})"
+                            >
+                                Payment Received
+                            </button>
+
+                        `;
+                    }
+
+
+                    // =====================================
+                    // PAYMENT CONFIRMATION MESSAGE
+                    // =====================================
+
+                    let confirmationHTML = "";
+
+
+                    if (paymentConfirmed) {
+
+                        confirmationHTML = `
+
+                            <div class="payment-confirmed-box">
+
+                                ✓ Payment confirmed by
+                                both Customer and Traveller
+
+                            </div>
+                        `;
+
+                    } else {
+
+                        confirmationHTML = `
+
+                            <div class="payment-warning">
+
+                                ⏳ Complete the payment
+                                confirmation first.
+
+                                <br><br>
+
+                                You can still contact the
+                                customer.
+
+                                <br>
+
+                                You cannot accept another
+                                request until payment is
+                                fully confirmed.
+
+                            </div>
+                        `;
+                    }
+
+
+                    // =====================================
+                    // CONTACT CUSTOMER
+                    // =====================================
+
+                    let contactButtonHTML = "";
+
+
+                    if (
+                        request.status === "accepted"
+                    ) {
+
+                        contactButtonHTML = `
+
+                            <button
+                                type="button"
+                                class="action-button whatsapp-button"
+                                onclick="contactCustomer(${request.id})"
+                            >
+                                Contact Customer / WhatsApp
+                            </button>
+                        `;
+                    }
+
+
+                    // =====================================
+                    // COMPLETE REQUEST
+                    // =====================================
+
+                    let completeButtonHTML = "";
+
+
+                    if (
+                        request.status === "accepted"
+                    ) {
+
+                        if (paymentConfirmed) {
+
+                            completeButtonHTML = `
+
+                                <button
+                                    type="button"
+                                    class="action-button complete-button"
+                                    onclick="completeRequest(${request.id})"
+                                >
+                                    Complete Request
+                                </button>
+
+                            `;
+
+                        } else {
+
+                            completeButtonHTML = `
+
+                                <button
+                                    type="button"
+                                    class="action-button"
+                                    disabled
+                                >
+                                    Complete Request
+                                </button>
+
+                                <div class="lock-message">
+
+                                    Complete the payment
+                                    confirmation first.
+
+                                </div>
+                            `;
+                        }
+                    }
+
+
+                    // =====================================
+                    // CARD
+                    // =====================================
+
+                    card.innerHTML = `
+
+                        <h3>
+                            Request #${request.id}
+                        </h3>
+
+                        <p>
+                            <strong>
+                                Customer:
+                            </strong>
+
+                            ${request.customer_name || "Unknown"}
+                        </p>
+
+                        <div style="margin-top:10px;">
+
+                            <strong>
+                                Status:
+                            </strong>
+
+                            <span
+                                class="status ${request.status}"
+                            >
+                                ${formatStatus(request.status)}
+                            </span>
+
+                        </div>
+
+                        ${paymentHTML}
+
+                        ${paymentButtonHTML}
+
+                        ${confirmationHTML}
+
+                        ${contactButtonHTML}
+
+                        ${completeButtonHTML}
+
+                    `;
+
+
+                    container.appendChild(card);
+                });
+            }
+
+
+            // ==========================================
+            // CONFIRM PAYMENT RECEIVED
+            // ==========================================
+
+            async function confirmPaymentReceived(requestId) {
+
+                if (
+                    !confirm(
+                        "Have you received the payment from the customer?"
+                    )
+                ) {
+                    return;
+                }
+
+
+                try {
+
+                    const response =
+                        await fetch(
+                            `/requests/${requestId}/payment/traveller?user_id=${travellerId}`,
+                            {
+                                method: "POST",
+                            }
+                        );
+
+
+                    const result =
+                        await response.json();
+
+
+                    if (!response.ok) {
+
+                        throw new Error(
+                            result.detail ||
+                            result.message ||
+                            "Payment confirmation failed"
+                        );
+                    }
+
+
+                    alert(
+                        result.message ||
+                        "Payment received confirmation recorded"
+                    );
+
+
+                    await loadMyRequests();
+
+                    await loadRequests();
+
+                } catch (error) {
+
+                    console.error(error);
+
+                    alert(error.message);
+                }
+            }
+
+
+            // ==========================================
+            // CONTACT CUSTOMER
+            // ==========================================
+
+            async function contactCustomer(requestId) {
+
+                try {
+
+                    const response =
+                        await fetch(
+                            `/requests/${requestId}/contact?user_id=${travellerId}`
+                        );
+
+
+                    const result =
+                        await response.json();
+
+
+                    if (!response.ok) {
+
+                        throw new Error(
+                            result.detail ||
+                            result.message ||
+                            "Unable to get customer contact"
+                        );
+                    }
+
+
+                    if (!result.mobile) {
+
+                        throw new Error(
+                            "Customer mobile number is not available"
+                        );
+                    }
+
+
+                    let mobile =
+                        String(result.mobile)
+                            .replace(/\D/g, "");
+
+
+                    if (mobile.length === 10) {
+
+                        mobile =
+                            "91" + mobile;
+
+                    } else if (
+                        mobile.startsWith("0") &&
+                        mobile.length === 11
+                    ) {
+
+                        mobile =
+                            "91" +
+                            mobile.substring(1);
+                    }
+
+
+                    const whatsappURL =
+                        `https://wa.me/${mobile}`;
+
+
+                    window.open(
+                        whatsappURL,
+                        "_blank"
+                    );
+
+                } catch (error) {
+
+                    console.error(error);
+
+                    alert(error.message);
+                }
+            }
+
+
+            // ==========================================
+            // COMPLETE REQUEST
+            // ==========================================
+
+            async function completeRequest(requestId) {
+
+                try {
+
+                    const response =
+                        await fetch(
+                            `/requests/${requestId}/status?user_id=${travellerId}`
+                        );
+
+
+                    const request =
+                        await response.json();
+
+
+                    if (!response.ok) {
+
+                        throw new Error(
+                            request.detail ||
+                            "Unable to verify payment status"
+                        );
+                    }
+
+
+                    if (!isPaymentConfirmed(request)) {
+
+                        alert(
+                            "Complete the payment confirmation first."
+                        );
+
+                        return;
+                    }
+
+
+                    if (
+                        !confirm(
+                            "Are you sure you want to complete this request?"
+                        )
+                    ) {
+                        return;
+                    }
+
+
+                    const completeResponse =
+                        await fetch(
+                            `/requests/${requestId}/complete?user_id=${travellerId}`,
+                            {
+                                method: "POST",
+                            }
+                        );
+
+
+                    const result =
+                        await completeResponse.json();
+
+
+                    if (!completeResponse.ok) {
+
+                        throw new Error(
+                            result.detail ||
+                            result.message ||
+                            "Failed to complete request"
+                        );
+                    }
+
+
+                    alert(
+                        result.message ||
+                        "Request completed successfully"
+                    );
+
+
+                    await loadMyRequests();
+
+                    await loadRequests();
+
+                } catch (error) {
+
+                    console.error(error);
+
+                    alert(error.message);
+                }
+            }
+
+
+            // ==========================================
+            // FORMAT VEHICLE
+            // ==========================================
+
+            function formatVehicle(vehicle) {
+
+                switch (vehicle) {
+
+                    case "bike":
+                        return "Bike";
+
+                    case "car":
+                        return "Car";
+
+                    case "small_truck":
+                        return "Small Truck";
+
+                    case "walkable":
+                        return "Walkable";
+
+                    default:
+                        return vehicle || "-";
+                }
+            }
+
+
+            // ==========================================
+            // FORMAT STATUS
+            // ==========================================
+
+            function formatStatus(status) {
+
+                switch (status) {
+
+                    case "pending":
+                        return "Pending";
+
+                    case "accepted":
+                        return "Accepted";
+
+                    case "completed":
+                        return "Completed";
+
+                    default:
+                        return status || "-";
+                }
+            }
+
+
+            // ==========================================
+            // BACK TO DASHBOARD
+            // ==========================================
+
+            function goBackToDashboard() {
+
+                window.location.href =
+                    "dashboard.html";
+            }
+
+
+            // ==========================================
+            // LOGOUT
+            // ==========================================
+
+            function logout() {
+
+                localStorage.removeItem("userId");
+
+                localStorage.removeItem("userName");
+
+                window.location.href =
+                    "login.html";
+            }
+
+
+            // ==========================================
+            // INITIAL LOAD
+            // ==========================================
+
+            loadStates();
+
+            loadMyRequests();
+
+            loadRequests();
+
+        </script>
+
+    </body>
 </html>

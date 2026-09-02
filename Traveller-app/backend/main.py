@@ -123,6 +123,87 @@ def get_db():
 
 
 # ==========================================
+# PAYMENT HELPER
+# ==========================================
+
+def is_payment_confirmed(delivery_request: DeliveryRequest):
+
+    return (
+        delivery_request.customer_payment_confirmed is True
+        and
+        delivery_request.traveller_payment_confirmed is True
+    )
+
+
+# ==========================================
+# CHECK PENDING PAYMENT FOR CUSTOMER
+# ==========================================
+
+def customer_has_pending_payment(
+    customer_id: int,
+    db: Session
+):
+
+    requests = (
+
+        db.query(DeliveryRequest)
+
+        .filter(
+            DeliveryRequest.customer_id == customer_id
+        )
+
+        .filter(
+            DeliveryRequest.status != "completed"
+        )
+
+        .all()
+
+    )
+
+    for request in requests:
+
+        if not is_payment_confirmed(request):
+
+            return True
+
+    return False
+
+
+# ==========================================
+# CHECK PENDING PAYMENT FOR TRAVELLER
+# ==========================================
+
+def traveller_has_pending_payment(
+    traveller_id: int,
+    db: Session
+):
+
+    requests = (
+
+        db.query(DeliveryRequest)
+
+        .filter(
+            DeliveryRequest.traveller_id == traveller_id
+        )
+
+        .filter(
+            DeliveryRequest.status != "completed"
+        )
+
+        .all()
+
+    )
+
+    for request in requests:
+
+        if not is_payment_confirmed(request):
+
+            return True
+
+    return False
+
+
+# ==========================================
 # HOME
 # ==========================================
 
@@ -130,7 +211,10 @@ def get_db():
 def home():
 
     return {
-        "message": "Traveller App is running!"
+
+        "message":
+            "Traveller App is running!"
+
     }
 
 
@@ -145,11 +229,16 @@ def signup(
 ):
 
     existing_user = (
+
         db.query(User)
+
         .filter(
-            User.mobile_number == data.mobile_number
+            User.mobile_number
+            == data.mobile_number
         )
+
         .first()
+
     )
 
     if existing_user:
@@ -164,9 +253,13 @@ def signup(
     )
 
     new_user = User(
+
         name=data.name,
+
         mobile_number=data.mobile_number,
+
         password_hash=hashed_password
+
     )
 
     db.add(new_user)
@@ -176,8 +269,13 @@ def signup(
     db.refresh(new_user)
 
     return {
-        "message": "Account created successfully",
-        "user_id": new_user.id
+
+        "message":
+            "Account created successfully",
+
+        "user_id":
+            new_user.id
+
     }
 
 
@@ -192,11 +290,16 @@ def login(
 ):
 
     user = (
+
         db.query(User)
+
         .filter(
-            User.mobile_number == data.mobile_number
+            User.mobile_number
+            == data.mobile_number
         )
+
         .first()
+
     )
 
     if not user:
@@ -217,9 +320,16 @@ def login(
         )
 
     return {
-        "message": "Login successful",
-        "user_id": user.id,
-        "name": user.name
+
+        "message":
+            "Login successful",
+
+        "user_id":
+            user.id,
+
+        "name":
+            user.name
+
     }
 
 
@@ -238,9 +348,15 @@ def create_request(
     # ======================================
 
     customer = (
+
         db.query(User)
-        .filter(User.id == data.customer_id)
+
+        .filter(
+            User.id == data.customer_id
+        )
+
         .first()
+
     )
 
     if not customer:
@@ -248,6 +364,20 @@ def create_request(
         raise HTTPException(
             status_code=404,
             detail="Customer not found"
+        )
+
+    # ======================================
+    # PAYMENT LOCK
+    # ======================================
+
+    if customer_has_pending_payment(
+        data.customer_id,
+        db
+    ):
+
+        raise HTTPException(
+            status_code=400,
+            detail="Complete the payment confirmation first before creating another request."
         )
 
     # ======================================
@@ -428,7 +558,15 @@ def create_request(
 
         # STATUS
 
-        status="pending"
+        status="pending",
+
+        # PAYMENT
+
+        customer_payment_confirmed=False,
+
+        traveller_payment_confirmed=False,
+
+        payment_status="pending"
 
     )
 
@@ -440,13 +578,26 @@ def create_request(
 
     return {
 
-        "message": "Request created successfully",
+        "message":
+            "Request created successfully",
 
-        "request_id": new_request.id,
+        "request_id":
+            new_request.id,
 
-        "customer_id": new_request.customer_id,
+        "customer_id":
+            new_request.customer_id,
 
-        "status": new_request.status
+        "status":
+            new_request.status,
+
+        "customer_payment_confirmed":
+            new_request.customer_payment_confirmed,
+
+        "traveller_payment_confirmed":
+            new_request.traveller_payment_confirmed,
+
+        "payment_status":
+            new_request.payment_status
 
     }
 
@@ -469,10 +620,13 @@ def get_requests(
 ):
 
     query = (
+
         db.query(DeliveryRequest)
+
         .filter(
             DeliveryRequest.status == "pending"
         )
+
     )
 
     # ======================================
@@ -485,11 +639,17 @@ def get_requests(
 
             (
 
-                (DeliveryRequest.request_type == "object")
+                (
+                    DeliveryRequest.request_type
+                    == "object"
+                )
 
                 &
 
-                (DeliveryRequest.object_state == state)
+                (
+                    DeliveryRequest.object_state
+                    == state
+                )
 
             )
 
@@ -497,11 +657,17 @@ def get_requests(
 
             (
 
-                (DeliveryRequest.request_type == "pickup")
+                (
+                    DeliveryRequest.request_type
+                    == "pickup"
+                )
 
                 &
 
-                (DeliveryRequest.pickup_state == state)
+                (
+                    DeliveryRequest.pickup_state
+                    == state
+                )
 
             )
 
@@ -517,7 +683,10 @@ def get_requests(
 
             (
 
-                (DeliveryRequest.request_type == "object")
+                (
+                    DeliveryRequest.request_type
+                    == "object"
+                )
 
                 &
 
@@ -532,7 +701,10 @@ def get_requests(
 
             (
 
-                (DeliveryRequest.request_type == "pickup")
+                (
+                    DeliveryRequest.request_type
+                    == "pickup"
+                )
 
                 &
 
@@ -555,7 +727,10 @@ def get_requests(
 
             (
 
-                (DeliveryRequest.request_type == "object")
+                (
+                    DeliveryRequest.request_type
+                    == "object"
+                )
 
                 &
 
@@ -570,7 +745,10 @@ def get_requests(
 
             (
 
-                (DeliveryRequest.request_type == "pickup")
+                (
+                    DeliveryRequest.request_type
+                    == "pickup"
+                )
 
                 &
 
@@ -608,11 +786,15 @@ def accept_request(
     # ======================================
 
     traveller = (
+
         db.query(User)
+
         .filter(
             User.id == data.traveller_id
         )
+
         .first()
+
     )
 
     if not traveller:
@@ -623,15 +805,33 @@ def accept_request(
         )
 
     # ======================================
+    # PAYMENT LOCK
+    # ======================================
+
+    if traveller_has_pending_payment(
+        data.traveller_id,
+        db
+    ):
+
+        raise HTTPException(
+            status_code=400,
+            detail="Complete the payment confirmation first before accepting another request."
+        )
+
+    # ======================================
     # FIND REQUEST
     # ======================================
 
     delivery_request = (
+
         db.query(DeliveryRequest)
+
         .filter(
             DeliveryRequest.id == request_id
         )
+
         .first()
+
     )
 
     if not delivery_request:
@@ -662,6 +862,14 @@ def accept_request(
 
     delivery_request.status = "accepted"
 
+    # Payment starts as pending
+
+    delivery_request.customer_payment_confirmed = False
+
+    delivery_request.traveller_payment_confirmed = False
+
+    delivery_request.payment_status = "pending"
+
     db.commit()
 
     db.refresh(delivery_request)
@@ -678,7 +886,16 @@ def accept_request(
             delivery_request.traveller_id,
 
         "status":
-            delivery_request.status
+            delivery_request.status,
+
+        "customer_payment_confirmed":
+            delivery_request.customer_payment_confirmed,
+
+        "traveller_payment_confirmed":
+            delivery_request.traveller_payment_confirmed,
+
+        "payment_status":
+            delivery_request.payment_status
 
     }
 
@@ -750,11 +967,263 @@ def get_traveller_requests(
             "customer_mobile":
                 customer.mobile_number
                 if customer
-                else None
+                else None,
+
+            "customer_payment_confirmed":
+                request.customer_payment_confirmed,
+
+            "traveller_payment_confirmed":
+                request.traveller_payment_confirmed,
+
+            "payment_status":
+                request.payment_status,
+
+            "payment_fully_confirmed":
+                is_payment_confirmed(request)
 
         })
 
     return result
+
+
+# ==========================================
+# TRAVELLER PAYMENT CONFIRMATION
+# ==========================================
+
+@app.post(
+    "/requests/{request_id}/traveller-payment"
+)
+@app.post(
+    "/requests/{request_id}/payment/traveller"
+)
+def traveller_payment_received(
+
+    request_id: int,
+
+    user_id: int,
+
+    db: Session = Depends(get_db)
+
+):
+
+    # ======================================
+    # FIND REQUEST
+    # ======================================
+
+    delivery_request = (
+
+        db.query(DeliveryRequest)
+
+        .filter(
+            DeliveryRequest.id
+            == request_id
+        )
+
+        .first()
+
+    )
+
+    if not delivery_request:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Request not found"
+        )
+
+    # ======================================
+    # CHECK TRAVELLER
+    # ======================================
+
+    if (
+        delivery_request.traveller_id
+        != user_id
+    ):
+
+        raise HTTPException(
+            status_code=403,
+            detail="Only the assigned traveller can confirm payment"
+        )
+
+    # ======================================
+    # CHECK REQUEST STATUS
+    # ======================================
+
+    if delivery_request.status != "accepted":
+
+        raise HTTPException(
+            status_code=400,
+            detail="Request is not active"
+        )
+
+    # ======================================
+    # CONFIRM TRAVELLER PAYMENT
+    # ======================================
+
+    delivery_request.traveller_payment_confirmed = True
+
+    # ======================================
+    # CHECK BOTH PAYMENTS
+    # ======================================
+
+    if (
+        delivery_request.customer_payment_confirmed
+        and
+        delivery_request.traveller_payment_confirmed
+    ):
+
+        delivery_request.payment_status = "confirmed"
+
+    else:
+
+        delivery_request.payment_status = "pending"
+
+    db.commit()
+
+    db.refresh(delivery_request)
+
+    return {
+
+        "message":
+            "Payment received confirmation recorded",
+
+        "request_id":
+            delivery_request.id,
+
+        "traveller_payment_confirmed":
+            delivery_request.traveller_payment_confirmed,
+
+        "customer_payment_confirmed":
+            delivery_request.customer_payment_confirmed,
+
+        "payment_status":
+            delivery_request.payment_status,
+
+        "payment_fully_confirmed":
+            is_payment_confirmed(
+                delivery_request
+            )
+
+    }
+
+
+# ==========================================
+# CUSTOMER PAYMENT CONFIRMATION
+# ==========================================
+
+@app.post(
+    "/requests/{request_id}/customer-payment"
+)
+@app.post(
+    "/requests/{request_id}/payment/customer"
+)
+def customer_payment_sent(
+
+    request_id: int,
+
+    user_id: int,
+
+    db: Session = Depends(get_db)
+
+):
+
+    # ======================================
+    # FIND REQUEST
+    # ======================================
+
+    delivery_request = (
+
+        db.query(DeliveryRequest)
+
+        .filter(
+            DeliveryRequest.id
+            == request_id
+        )
+
+        .first()
+
+    )
+
+    if not delivery_request:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Request not found"
+        )
+
+    # ======================================
+    # CHECK CUSTOMER
+    # ======================================
+
+    if (
+        delivery_request.customer_id
+        != user_id
+    ):
+
+        raise HTTPException(
+            status_code=403,
+            detail="Only the customer can confirm payment"
+        )
+
+    # ======================================
+    # CHECK REQUEST STATUS
+    # ======================================
+
+    if delivery_request.status != "accepted":
+
+        raise HTTPException(
+            status_code=400,
+            detail="Request is not active"
+        )
+
+    # ======================================
+    # CONFIRM CUSTOMER PAYMENT
+    # ======================================
+
+    delivery_request.customer_payment_confirmed = True
+
+    # ======================================
+    # CHECK BOTH PAYMENTS
+    # ======================================
+
+    if (
+        delivery_request.customer_payment_confirmed
+        and
+        delivery_request.traveller_payment_confirmed
+    ):
+
+        delivery_request.payment_status = "confirmed"
+
+    else:
+
+        delivery_request.payment_status = "pending"
+
+    db.commit()
+
+    db.refresh(delivery_request)
+
+    return {
+
+        "message":
+            "Customer payment confirmation recorded",
+
+        "request_id":
+            delivery_request.id,
+
+        "customer_payment_confirmed":
+            delivery_request.customer_payment_confirmed,
+
+        "traveller_payment_confirmed":
+            delivery_request.traveller_payment_confirmed,
+
+        "payment_status":
+            delivery_request.payment_status,
+
+        "payment_fully_confirmed":
+            is_payment_confirmed(
+                delivery_request
+            )
+
+    }
 
 
 # ==========================================
@@ -920,7 +1389,21 @@ def get_customer_requests(
                 request.drop_area,
 
             "pickup_vehicle_type":
-                request.pickup_vehicle_type
+                request.pickup_vehicle_type,
+
+            # PAYMENT
+
+            "customer_payment_confirmed":
+                request.customer_payment_confirmed,
+
+            "traveller_payment_confirmed":
+                request.traveller_payment_confirmed,
+
+            "payment_status":
+                request.payment_status,
+
+            "payment_fully_confirmed":
+                is_payment_confirmed(request)
 
         }
 
@@ -1016,7 +1499,9 @@ def get_request_status(
 
         if traveller:
 
-            traveller_name = traveller.name
+            traveller_name = (
+                traveller.name
+            )
 
             traveller_mobile = (
                 traveller.mobile_number
@@ -1040,7 +1525,21 @@ def get_request_status(
             traveller_name,
 
         "traveller_mobile":
-            traveller_mobile
+            traveller_mobile,
+
+        "customer_payment_confirmed":
+            delivery_request.customer_payment_confirmed,
+
+        "traveller_payment_confirmed":
+            delivery_request.traveller_payment_confirmed,
+
+        "payment_status":
+            delivery_request.payment_status,
+
+        "payment_fully_confirmed":
+            is_payment_confirmed(
+                delivery_request
+            )
 
     }
 
@@ -1101,13 +1600,19 @@ def get_contact(
     # CHECK USER
     # ======================================
 
-    if user_id == delivery_request.customer_id:
+    if (
+        user_id
+        == delivery_request.customer_id
+    ):
 
         contact_user_id = (
             delivery_request.traveller_id
         )
 
-    elif user_id == delivery_request.traveller_id:
+    elif (
+        user_id
+        == delivery_request.traveller_id
+    ):
 
         contact_user_id = (
             delivery_request.customer_id
@@ -1232,6 +1737,19 @@ def complete_request(
         )
 
     # ======================================
+    # PAYMENT MUST BE COMPLETED
+    # ======================================
+
+    if not is_payment_confirmed(
+        delivery_request
+    ):
+
+        raise HTTPException(
+            status_code=400,
+            detail="Complete the payment confirmation first."
+        )
+
+    # ======================================
     # COMPLETE
     # ======================================
 
@@ -1260,10 +1778,14 @@ def complete_request(
 # ==========================================
 
 app.mount(
+
     "/website",
+
     StaticFiles(
         directory="frontend",
         html=True
     ),
+
     name="website"
+
 )
