@@ -126,12 +126,175 @@ def get_db():
 # PAYMENT HELPER
 # ==========================================
 
-def is_payment_confirmed(delivery_request: DeliveryRequest):
+def is_payment_confirmed(
+    delivery_request: DeliveryRequest
+):
 
     return (
         delivery_request.customer_payment_confirmed is True
         and
         delivery_request.traveller_payment_confirmed is True
+    )
+
+
+# ==========================================
+# GLOBAL LOCK
+# ==========================================
+#
+# A user is considered LOCKED when the user
+# is connected to any request which is not
+# completed.
+#
+# This applies to BOTH:
+#
+# 1. Customer
+# 2. Traveller
+#
+# Pending request  -> LOCK
+# Accepted request -> LOCK
+# Payment pending  -> LOCK
+# Payment confirmed but not completed -> LOCK
+# Completed        -> UNLOCK
+#
+# ==========================================
+
+def user_has_active_request(
+    user_id: int,
+    db: Session
+):
+
+    active_request = (
+
+        db.query(DeliveryRequest)
+
+        .filter(
+
+            (
+                DeliveryRequest.customer_id
+                == user_id
+            )
+
+            |
+
+            (
+                DeliveryRequest.traveller_id
+                == user_id
+            )
+
+        )
+
+        .filter(
+
+            DeliveryRequest.status
+            != "completed"
+
+        )
+
+        .first()
+
+    )
+
+    return active_request
+
+
+# ==========================================
+# GLOBAL LOCK CHECK
+# ==========================================
+
+def check_global_request_lock(
+    user_id: int,
+    db: Session
+):
+
+    active_request = user_has_active_request(
+        user_id,
+        db
+    )
+
+    if not active_request:
+
+        return
+
+    # ======================================
+    # PENDING REQUEST
+    # ======================================
+
+    if active_request.status == "pending":
+
+        raise HTTPException(
+
+            status_code=400,
+
+            detail=(
+                "You already have an active "
+                "pending request. Complete "
+                "this request before creating "
+                "or accepting another request."
+            )
+
+        )
+
+    # ======================================
+    # ACCEPTED REQUEST
+    # ======================================
+
+    if active_request.status == "accepted":
+
+        # ----------------------------------
+        # BOTH PAYMENT CONFIRMED
+        # ----------------------------------
+
+        if is_payment_confirmed(
+            active_request
+        ):
+
+            raise HTTPException(
+
+                status_code=400,
+
+                detail=(
+                    "Your current request is "
+                    "ready to be completed. "
+                    "Complete the current "
+                    "request before creating "
+                    "or accepting another request."
+                )
+
+            )
+
+        # ----------------------------------
+        # PAYMENT STILL PENDING
+        # ----------------------------------
+
+        raise HTTPException(
+
+            status_code=400,
+
+            detail=(
+                "You already have an active "
+                "request. Both sides must "
+                "complete payment confirmation "
+                "and the current request must "
+                "be completed before creating "
+                "or accepting another request."
+            )
+
+        )
+
+    # ======================================
+    # ANY OTHER ACTIVE STATUS
+    # ======================================
+
+    raise HTTPException(
+
+        status_code=400,
+
+        detail=(
+            "You already have an active "
+            "request. Complete it before "
+            "creating or accepting another request."
+        )
+
     )
 
 
@@ -149,11 +312,13 @@ def customer_has_pending_payment(
         db.query(DeliveryRequest)
 
         .filter(
-            DeliveryRequest.customer_id == customer_id
+            DeliveryRequest.customer_id
+            == customer_id
         )
 
         .filter(
-            DeliveryRequest.status != "completed"
+            DeliveryRequest.status
+            != "completed"
         )
 
         .all()
@@ -162,7 +327,9 @@ def customer_has_pending_payment(
 
     for request in requests:
 
-        if not is_payment_confirmed(request):
+        if not is_payment_confirmed(
+            request
+        ):
 
             return True
 
@@ -183,11 +350,13 @@ def traveller_has_pending_payment(
         db.query(DeliveryRequest)
 
         .filter(
-            DeliveryRequest.traveller_id == traveller_id
+            DeliveryRequest.traveller_id
+            == traveller_id
         )
 
         .filter(
-            DeliveryRequest.status != "completed"
+            DeliveryRequest.status
+            != "completed"
         )
 
         .all()
@@ -196,7 +365,9 @@ def traveller_has_pending_payment(
 
     for request in requests:
 
-        if not is_payment_confirmed(request):
+        if not is_payment_confirmed(
+            request
+        ):
 
             return True
 
@@ -224,8 +395,11 @@ def home():
 
 @app.post("/signup")
 def signup(
+
     data: SignupRequest,
+
     db: Session = Depends(get_db)
+
 ):
 
     existing_user = (
@@ -233,8 +407,10 @@ def signup(
         db.query(User)
 
         .filter(
+
             User.mobile_number
             == data.mobile_number
+
         )
 
         .first()
@@ -244,12 +420,17 @@ def signup(
     if existing_user:
 
         raise HTTPException(
+
             status_code=400,
+
             detail="Mobile number already registered"
+
         )
 
     hashed_password = password_hash.hash(
+
         data.password
+
     )
 
     new_user = User(
@@ -285,8 +466,11 @@ def signup(
 
 @app.post("/login")
 def login(
+
     data: LoginRequest,
+
     db: Session = Depends(get_db)
+
 ):
 
     user = (
@@ -294,8 +478,10 @@ def login(
         db.query(User)
 
         .filter(
+
             User.mobile_number
             == data.mobile_number
+
         )
 
         .first()
@@ -305,18 +491,27 @@ def login(
     if not user:
 
         raise HTTPException(
+
             status_code=401,
+
             detail="Invalid mobile number or password"
+
         )
 
     if not password_hash.verify(
+
         data.password,
+
         user.password_hash
+
     ):
 
         raise HTTPException(
+
             status_code=401,
+
             detail="Invalid mobile number or password"
+
         )
 
     return {
@@ -339,12 +534,15 @@ def login(
 
 @app.post("/requests")
 def create_request(
+
     data: DeliveryRequestCreate,
+
     db: Session = Depends(get_db)
+
 ):
 
     # ======================================
-    # CHECK CUSTOMER
+    # CHECK USER
     # ======================================
 
     customer = (
@@ -352,7 +550,10 @@ def create_request(
         db.query(User)
 
         .filter(
-            User.id == data.customer_id
+
+            User.id
+            == data.customer_id
+
         )
 
         .first()
@@ -362,22 +563,53 @@ def create_request(
     if not customer:
 
         raise HTTPException(
+
             status_code=404,
+
             detail="Customer not found"
+
         )
+
+    # ======================================
+    # GLOBAL LOCK
+    # ======================================
+    #
+    # This blocks creating another request
+    # if the user already has any request
+    # which is not completed.
+    #
+    # ======================================
+
+    check_global_request_lock(
+
+        data.customer_id,
+
+        db
+
+    )
 
     # ======================================
     # PAYMENT LOCK
     # ======================================
 
     if customer_has_pending_payment(
+
         data.customer_id,
+
         db
+
     ):
 
         raise HTTPException(
+
             status_code=400,
-            detail="Complete the payment confirmation first before creating another request."
+
+            detail=(
+                "Complete the payment "
+                "confirmation first before "
+                "creating another request."
+            )
+
         )
 
     # ======================================
@@ -385,13 +617,19 @@ def create_request(
     # ======================================
 
     if data.request_type not in [
+
         "object",
+
         "pickup"
+
     ]:
 
         raise HTTPException(
+
             status_code=400,
+
             detail="Invalid request type"
+
         )
 
     # ======================================
@@ -403,48 +641,71 @@ def create_request(
         if not data.object_name:
 
             raise HTTPException(
+
                 status_code=400,
+
                 detail="Object name is required"
+
             )
 
         if not data.object_state:
 
             raise HTTPException(
+
                 status_code=400,
+
                 detail="State is required"
+
             )
 
         if not data.object_district:
 
             raise HTTPException(
+
                 status_code=400,
+
                 detail="District is required"
+
             )
 
         if not data.object_area:
 
             raise HTTPException(
+
                 status_code=400,
+
                 detail="Area is required"
+
             )
 
         if not data.object_vehicle_type:
 
             raise HTTPException(
+
                 status_code=400,
+
                 detail="Vehicle type is required"
+
             )
 
         if data.object_vehicle_type not in [
+
             "bike",
+
             "car",
+
             "small_truck",
+
             "walkable"
+
         ]:
 
             raise HTTPException(
+
                 status_code=400,
+
                 detail="Invalid vehicle type"
+
             )
 
     # ======================================
@@ -456,62 +717,91 @@ def create_request(
         if not data.pickup_state:
 
             raise HTTPException(
+
                 status_code=400,
+
                 detail="Pickup state is required"
+
             )
 
         if not data.pickup_district:
 
             raise HTTPException(
+
                 status_code=400,
+
                 detail="Pickup district is required"
+
             )
 
         if not data.pickup_area:
 
             raise HTTPException(
+
                 status_code=400,
+
                 detail="Pickup area is required"
+
             )
 
         if not data.drop_state:
 
             raise HTTPException(
+
                 status_code=400,
+
                 detail="Drop state is required"
+
             )
 
         if not data.drop_district:
 
             raise HTTPException(
+
                 status_code=400,
+
                 detail="Drop district is required"
+
             )
 
         if not data.drop_area:
 
             raise HTTPException(
+
                 status_code=400,
+
                 detail="Drop area is required"
+
             )
 
         if not data.pickup_vehicle_type:
 
             raise HTTPException(
+
                 status_code=400,
+
                 detail="Vehicle type is required"
+
             )
 
         if data.pickup_vehicle_type not in [
+
             "bike",
+
             "car",
+
             "small_truck",
+
             "walkable"
+
         ]:
 
             raise HTTPException(
+
                 status_code=400,
+
                 detail="Invalid vehicle type"
+
             )
 
     # ======================================
@@ -624,7 +914,10 @@ def get_requests(
         db.query(DeliveryRequest)
 
         .filter(
-            DeliveryRequest.status == "pending"
+
+            DeliveryRequest.status
+            == "pending"
+
         )
 
     )
@@ -640,15 +933,19 @@ def get_requests(
             (
 
                 (
+
                     DeliveryRequest.request_type
                     == "object"
+
                 )
 
                 &
 
                 (
+
                     DeliveryRequest.object_state
                     == state
+
                 )
 
             )
@@ -658,15 +955,19 @@ def get_requests(
             (
 
                 (
+
                     DeliveryRequest.request_type
                     == "pickup"
+
                 )
 
                 &
 
                 (
+
                     DeliveryRequest.pickup_state
                     == state
+
                 )
 
             )
@@ -684,15 +985,19 @@ def get_requests(
             (
 
                 (
+
                     DeliveryRequest.request_type
                     == "object"
+
                 )
 
                 &
 
                 (
+
                     DeliveryRequest.object_district
                     == district
+
                 )
 
             )
@@ -702,15 +1007,19 @@ def get_requests(
             (
 
                 (
+
                     DeliveryRequest.request_type
                     == "pickup"
+
                 )
 
                 &
 
                 (
+
                     DeliveryRequest.pickup_district
                     == district
+
                 )
 
             )
@@ -728,15 +1037,19 @@ def get_requests(
             (
 
                 (
+
                     DeliveryRequest.request_type
                     == "object"
+
                 )
 
                 &
 
                 (
+
                     DeliveryRequest.object_area
                     == area
+
                 )
 
             )
@@ -746,15 +1059,19 @@ def get_requests(
             (
 
                 (
+
                     DeliveryRequest.request_type
                     == "pickup"
+
                 )
 
                 &
 
                 (
+
                     DeliveryRequest.pickup_area
                     == area
+
                 )
 
             )
@@ -790,7 +1107,10 @@ def accept_request(
         db.query(User)
 
         .filter(
-            User.id == data.traveller_id
+
+            User.id
+            == data.traveller_id
+
         )
 
         .first()
@@ -800,22 +1120,53 @@ def accept_request(
     if not traveller:
 
         raise HTTPException(
+
             status_code=404,
+
             detail="Traveller not found"
+
         )
+
+    # ======================================
+    # GLOBAL LOCK
+    # ======================================
+    #
+    # Traveller cannot accept another
+    # request while already having an
+    # active request.
+    #
+    # ======================================
+
+    check_global_request_lock(
+
+        data.traveller_id,
+
+        db
+
+    )
 
     # ======================================
     # PAYMENT LOCK
     # ======================================
 
     if traveller_has_pending_payment(
+
         data.traveller_id,
+
         db
+
     ):
 
         raise HTTPException(
+
             status_code=400,
-            detail="Complete the payment confirmation first before accepting another request."
+
+            detail=(
+                "Complete the payment "
+                "confirmation first before "
+                "accepting another request."
+            )
+
         )
 
     # ======================================
@@ -827,7 +1178,10 @@ def accept_request(
         db.query(DeliveryRequest)
 
         .filter(
-            DeliveryRequest.id == request_id
+
+            DeliveryRequest.id
+            == request_id
+
         )
 
         .first()
@@ -837,8 +1191,11 @@ def accept_request(
     if not delivery_request:
 
         raise HTTPException(
+
             status_code=404,
+
             detail="Request not found"
+
         )
 
     # ======================================
@@ -848,8 +1205,30 @@ def accept_request(
     if delivery_request.status != "pending":
 
         raise HTTPException(
+
             status_code=400,
+
             detail="Request has already been accepted"
+
+        )
+
+    # ======================================
+    # PREVENT SELF ACCEPT
+    # ======================================
+
+    if (
+
+        delivery_request.customer_id
+        == data.traveller_id
+
+    ):
+
+        raise HTTPException(
+
+            status_code=400,
+
+            detail="You cannot accept your own request"
+
         )
 
     # ======================================
@@ -857,7 +1236,9 @@ def accept_request(
     # ======================================
 
     delivery_request.traveller_id = (
+
         data.traveller_id
+
     )
 
     delivery_request.status = "accepted"
@@ -920,8 +1301,10 @@ def get_traveller_requests(
         db.query(DeliveryRequest)
 
         .filter(
+
             DeliveryRequest.traveller_id
             == traveller_id
+
         )
 
         .all()
@@ -937,8 +1320,10 @@ def get_traveller_requests(
             db.query(User)
 
             .filter(
+
                 User.id
                 == request.customer_id
+
             )
 
             .first()
@@ -1015,8 +1400,10 @@ def traveller_payment_received(
         db.query(DeliveryRequest)
 
         .filter(
+
             DeliveryRequest.id
             == request_id
+
         )
 
         .first()
@@ -1026,8 +1413,11 @@ def traveller_payment_received(
     if not delivery_request:
 
         raise HTTPException(
+
             status_code=404,
+
             detail="Request not found"
+
         )
 
     # ======================================
@@ -1035,13 +1425,21 @@ def traveller_payment_received(
     # ======================================
 
     if (
+
         delivery_request.traveller_id
         != user_id
+
     ):
 
         raise HTTPException(
+
             status_code=403,
-            detail="Only the assigned traveller can confirm payment"
+
+            detail=(
+                "Only the assigned traveller "
+                "can confirm payment"
+            )
+
         )
 
     # ======================================
@@ -1051,8 +1449,11 @@ def traveller_payment_received(
     if delivery_request.status != "accepted":
 
         raise HTTPException(
+
             status_code=400,
+
             detail="Request is not active"
+
         )
 
     # ======================================
@@ -1066,9 +1467,13 @@ def traveller_payment_received(
     # ======================================
 
     if (
+
         delivery_request.customer_payment_confirmed
+
         and
+
         delivery_request.traveller_payment_confirmed
+
     ):
 
         delivery_request.payment_status = "confirmed"
@@ -1135,8 +1540,10 @@ def customer_payment_sent(
         db.query(DeliveryRequest)
 
         .filter(
+
             DeliveryRequest.id
             == request_id
+
         )
 
         .first()
@@ -1146,8 +1553,11 @@ def customer_payment_sent(
     if not delivery_request:
 
         raise HTTPException(
+
             status_code=404,
+
             detail="Request not found"
+
         )
 
     # ======================================
@@ -1155,13 +1565,21 @@ def customer_payment_sent(
     # ======================================
 
     if (
+
         delivery_request.customer_id
         != user_id
+
     ):
 
         raise HTTPException(
+
             status_code=403,
-            detail="Only the customer can confirm payment"
+
+            detail=(
+                "Only the customer can "
+                "confirm payment"
+            )
+
         )
 
     # ======================================
@@ -1171,8 +1589,11 @@ def customer_payment_sent(
     if delivery_request.status != "accepted":
 
         raise HTTPException(
+
             status_code=400,
+
             detail="Request is not active"
+
         )
 
     # ======================================
@@ -1186,9 +1607,13 @@ def customer_payment_sent(
     # ======================================
 
     if (
+
         delivery_request.customer_payment_confirmed
+
         and
+
         delivery_request.traveller_payment_confirmed
+
     ):
 
         delivery_request.payment_status = "confirmed"
@@ -1250,7 +1675,10 @@ def get_customer_requests(
         db.query(User)
 
         .filter(
-            User.id == customer_id
+
+            User.id
+            == customer_id
+
         )
 
         .first()
@@ -1260,8 +1688,11 @@ def get_customer_requests(
     if not customer:
 
         raise HTTPException(
+
             status_code=404,
+
             detail="Customer not found"
+
         )
 
     # ======================================
@@ -1273,12 +1704,16 @@ def get_customer_requests(
         db.query(DeliveryRequest)
 
         .filter(
+
             DeliveryRequest.customer_id
             == customer_id
+
         )
 
         .order_by(
+
             DeliveryRequest.id.desc()
+
         )
 
         .all()
@@ -1304,8 +1739,10 @@ def get_customer_requests(
                 db.query(User)
 
                 .filter(
+
                     User.id
                     == request.traveller_id
+
                 )
 
                 .first()
@@ -1315,11 +1752,15 @@ def get_customer_requests(
             if traveller:
 
                 traveller_name = (
+
                     traveller.name
+
                 )
 
                 traveller_mobile = (
+
                     traveller.mobile_number
+
                 )
 
         # ==================================
@@ -1438,8 +1879,10 @@ def get_request_status(
         db.query(DeliveryRequest)
 
         .filter(
+
             DeliveryRequest.id
             == request_id
+
         )
 
         .first()
@@ -1449,8 +1892,11 @@ def get_request_status(
     if not delivery_request:
 
         raise HTTPException(
+
             status_code=404,
+
             detail="Request not found"
+
         )
 
     # ======================================
@@ -1470,8 +1916,11 @@ def get_request_status(
     ):
 
         raise HTTPException(
+
             status_code=403,
+
             detail="You are not part of this request"
+
         )
 
     # ======================================
@@ -1489,8 +1938,10 @@ def get_request_status(
             db.query(User)
 
             .filter(
+
                 User.id
                 == delivery_request.traveller_id
+
             )
 
             .first()
@@ -1500,11 +1951,15 @@ def get_request_status(
         if traveller:
 
             traveller_name = (
+
                 traveller.name
+
             )
 
             traveller_mobile = (
+
                 traveller.mobile_number
+
             )
 
     return {
@@ -1570,8 +2025,10 @@ def get_contact(
         db.query(DeliveryRequest)
 
         .filter(
+
             DeliveryRequest.id
             == request_id
+
         )
 
         .first()
@@ -1581,8 +2038,11 @@ def get_contact(
     if not delivery_request:
 
         raise HTTPException(
+
             status_code=404,
+
             detail="Request not found"
+
         )
 
     # ======================================
@@ -1592,8 +2052,11 @@ def get_contact(
     if delivery_request.status != "accepted":
 
         raise HTTPException(
+
             status_code=400,
+
             detail="Request is not accepted yet"
+
         )
 
     # ======================================
@@ -1601,28 +2064,39 @@ def get_contact(
     # ======================================
 
     if (
+
         user_id
         == delivery_request.customer_id
+
     ):
 
         contact_user_id = (
+
             delivery_request.traveller_id
+
         )
 
     elif (
+
         user_id
         == delivery_request.traveller_id
+
     ):
 
         contact_user_id = (
+
             delivery_request.customer_id
+
         )
 
     else:
 
         raise HTTPException(
+
             status_code=403,
+
             detail="You are not part of this request"
+
         )
 
     # ======================================
@@ -1632,8 +2106,11 @@ def get_contact(
     if not contact_user_id:
 
         raise HTTPException(
+
             status_code=400,
+
             detail="Contact is not available yet"
+
         )
 
     # ======================================
@@ -1645,7 +2122,10 @@ def get_contact(
         db.query(User)
 
         .filter(
-            User.id == contact_user_id
+
+            User.id
+            == contact_user_id
+
         )
 
         .first()
@@ -1655,8 +2135,11 @@ def get_contact(
     if not contact_user:
 
         raise HTTPException(
+
             status_code=404,
+
             detail="Contact user not found"
+
         )
 
     # ======================================
@@ -1696,8 +2179,10 @@ def complete_request(
         db.query(DeliveryRequest)
 
         .filter(
+
             DeliveryRequest.id
             == request_id
+
         )
 
         .first()
@@ -1707,8 +2192,11 @@ def complete_request(
     if not delivery_request:
 
         raise HTTPException(
+
             status_code=404,
+
             detail="Request not found"
+
         )
 
     # ======================================
@@ -1716,13 +2204,21 @@ def complete_request(
     # ======================================
 
     if (
+
         delivery_request.traveller_id
         != user_id
+
     ):
 
         raise HTTPException(
+
             status_code=403,
-            detail="Only the assigned traveller can complete this request"
+
+            detail=(
+                "Only the assigned traveller "
+                "can complete this request"
+            )
+
         )
 
     # ======================================
@@ -1732,8 +2228,11 @@ def complete_request(
     if delivery_request.status != "accepted":
 
         raise HTTPException(
+
             status_code=400,
+
             detail="Request is not active"
+
         )
 
     # ======================================
@@ -1741,12 +2240,20 @@ def complete_request(
     # ======================================
 
     if not is_payment_confirmed(
+
         delivery_request
+
     ):
 
         raise HTTPException(
+
             status_code=400,
-            detail="Complete the payment confirmation first."
+
+            detail=(
+                "Complete the payment "
+                "confirmation first."
+            )
+
         )
 
     # ======================================
@@ -1782,8 +2289,11 @@ app.mount(
     "/website",
 
     StaticFiles(
+
         directory="frontend",
+
         html=True
+
     ),
 
     name="website"
