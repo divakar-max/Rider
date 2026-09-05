@@ -3,10 +3,7 @@
     <head>
         <meta charset="UTF-8" />
 
-        <meta
-            name="viewport"
-            content="width=device-width, initial-scale=1.0"
-        />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
         <title>Traveller Dashboard</title>
 
@@ -246,6 +243,127 @@
                 margin-bottom: 10px;
             }
 
+            /* ==========================================
+               DISTANCE & PRICING
+            ========================================== */
+
+            .pricing-section {
+                margin-top: 18px;
+                padding: 16px;
+                border-radius: 10px;
+                background: #f8f9fa;
+                border: 1px solid #ddd;
+            }
+
+            .pricing-section h4 {
+                margin-top: 0;
+                margin-bottom: 12px;
+            }
+
+            .distance-input {
+                width: 100%;
+                box-sizing: border-box;
+                padding: 11px 12px;
+                border: 1px solid #ccc;
+                border-radius: 7px;
+                font-size: 15px;
+                margin-top: 6px;
+            }
+
+            .distance-input:disabled {
+                background: #e9ecef;
+                cursor: not-allowed;
+            }
+
+            .pricing-preview {
+                margin-top: 14px;
+                padding: 14px;
+                border-radius: 8px;
+                background: white;
+                border: 1px solid #ddd;
+            }
+
+            .price-row {
+                display: flex;
+                justify-content: space-between;
+                gap: 15px;
+                padding: 8px 0;
+                border-bottom: 1px solid #eee;
+            }
+
+            .price-row:last-child {
+                border-bottom: none;
+            }
+
+            .price-label {
+                font-weight: 600;
+            }
+
+            .price-value {
+                font-weight: bold;
+                text-align: right;
+            }
+
+            .finalize-button {
+                width: 100%;
+                margin-top: 12px;
+                padding: 11px 16px;
+                background: #111;
+                color: white;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: bold;
+                font-size: 15px;
+            }
+
+            .finalize-button:hover {
+                background: #333;
+            }
+
+            .finalize-button:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+            }
+
+            .calculate-message {
+                margin-top: 8px;
+                font-size: 13px;
+                color: #777;
+            }
+
+            .finalized-box {
+                margin-top: 12px;
+                padding: 12px;
+                border-radius: 8px;
+                background: #d4edda;
+                color: #155724;
+                font-weight: bold;
+            }
+
+            .pricing-waiting {
+                margin-top: 12px;
+                padding: 12px;
+                border-radius: 8px;
+                background: #fff3cd;
+                color: #856404;
+                font-weight: bold;
+            }
+
+            .pricing-error {
+                margin-top: 8px;
+                color: #b00020;
+                font-size: 13px;
+                font-weight: bold;
+            }
+
+            .pricing-note {
+                margin-top: 8px;
+                font-size: 13px;
+                color: #666;
+                line-height: 1.5;
+            }
+
             @media (max-width: 450px) {
                 .filter-buttons {
                     flex-direction: column;
@@ -254,20 +372,17 @@
                 .filter-buttons button {
                     width: 100%;
                 }
+
+                .price-row {
+                    font-size: 14px;
+                }
             }
         </style>
     </head>
 
     <body>
-
         <div class="container">
-
             <div class="card">
-
-                <!-- ========================================= -->
-                <!-- TRAVELLER DASHBOARD -->
-                <!-- ========================================= -->
-
                 <h1>Traveller Dashboard</h1>
 
                 <div id="travellerInfo"></div>
@@ -277,56 +392,25 @@
                 <!-- ========================================= -->
 
                 <div class="filter-section">
-
                     <h2>Find Delivery Requests</h2>
 
-                    <select
-                        id="stateFilter"
-                        onchange="loadDistricts()"
-                    >
-                        <option value="">
-                            Select State
-                        </option>
+                    <select id="stateFilter" onchange="loadDistricts()">
+                        <option value="">Select State</option>
                     </select>
 
-                    <select
-                        id="districtFilter"
-                        onchange="loadAreas()"
-                        disabled
-                    >
-                        <option value="">
-                            Select District
-                        </option>
+                    <select id="districtFilter" onchange="loadAreas()" disabled>
+                        <option value="">Select District</option>
                     </select>
 
-                    <select
-                        id="areaFilter"
-                        disabled
-                    >
-                        <option value="">
-                            Select Area
-                        </option>
+                    <select id="areaFilter" disabled>
+                        <option value="">Select Area</option>
                     </select>
 
                     <div class="filter-buttons">
+                        <button type="button" onclick="filterRequests()">Filter</button>
 
-                        <button
-                            type="button"
-                            onclick="filterRequests()"
-                        >
-                            Filter
-                        </button>
-
-                        <button
-                            type="button"
-                            class="clear-filter-button"
-                            onclick="clearFilter()"
-                        >
-                            Clear Filter
-                        </button>
-
+                        <button type="button" class="clear-filter-button" onclick="clearFilter()">Clear Filter</button>
                     </div>
-
                 </div>
 
                 <!-- ========================================= -->
@@ -334,13 +418,9 @@
                 <!-- ========================================= -->
 
                 <div class="tracking-card">
-
                     <h2>Available Requests</h2>
 
-                    <div id="requestsContainer">
-                        Loading requests...
-                    </div>
-
+                    <div id="requestsContainer">Loading requests...</div>
                 </div>
 
                 <!-- ========================================= -->
@@ -348,69 +428,38 @@
                 <!-- ========================================= -->
 
                 <div class="tracking-card">
-
                     <h2>My Accepted Requests</h2>
 
-                    <div id="myRequestsContainer">
-                        Loading...
-                    </div>
+                    <div id="myRequestsContainer">Loading...</div>
 
                     <p class="refresh-text">
-                        Request status is checked automatically.
+                        Available requests are checked automatically. Your accepted request is not refreshed
+                        automatically so that your distance input remains unchanged.
                     </p>
-
                 </div>
 
                 <br />
 
-                <!-- ========================================= -->
-                <!-- BACK TO DASHBOARD -->
-                <!-- ========================================= -->
+                <button type="button" onclick="goBackToDashboard()">Back to Dashboard</button>
 
-                <button
-                    type="button"
-                    onclick="goBackToDashboard()"
-                >
-                    Back to Dashboard
-                </button>
-
-                <!-- ========================================= -->
-                <!-- LOGOUT -->
-                <!-- ========================================= -->
-
-                <button
-                    type="button"
-                    class="logout-button"
-                    onclick="logout()"
-                >
-                    Logout
-                </button>
-
+                <button type="button" class="logout-button" onclick="logout()">Logout</button>
             </div>
-
         </div>
 
-
         <script>
-
             // ==========================================
             // LOGIN DETAILS
             // ==========================================
 
-            const travellerId =
-                localStorage.getItem("userId");
+            const travellerId = localStorage.getItem("userId");
 
-            const travellerName =
-                localStorage.getItem("userName");
-
+            const travellerName = localStorage.getItem("userName");
 
             if (!travellerId) {
-
                 alert("Please login first.");
 
                 window.location.href = "login.html";
             }
-
 
             // ==========================================
             // SHOW TRAVELLER NAME
@@ -425,20 +474,41 @@
                 </p>
             `;
 
-
             // ==========================================
             // PAYMENT LOCK STATE
             // ==========================================
 
             let paymentBlocked = false;
 
+            // ==========================================
+            // PRICING DRAFT STATE
+            // ==========================================
+
+            /*
+             * This is only temporary browser state.
+             *
+             * It is NOT stored in the database.
+             *
+             * Most importantly:
+             *
+             * We no longer refresh/rebuild the accepted
+             * request card every 5 seconds.
+             *
+             * Therefore the distance input will NOT be
+             * destroyed while the traveller is typing.
+             */
+
+            const distanceDrafts = {};
+
+            let pricingTimers = {};
+
+            let pricingRequestVersions = {};
 
             // ==========================================
             // LOCATION DATA
             // ==========================================
 
             const locationData = {
-
                 "Andhra Pradesh": [
                     "Alluri Sitharama Raju",
                     "Anakapalli",
@@ -465,7 +535,7 @@
                     "Visakhapatnam",
                     "Vizianagaram",
                     "West Godavari",
-                    "YSR Kadapa"
+                    "YSR Kadapa",
                 ],
 
                 "Arunachal Pradesh": [
@@ -493,7 +563,7 @@
                     "Upper Siang",
                     "Upper Subansiri",
                     "West Kameng",
-                    "West Siang"
+                    "West Siang",
                 ],
 
                 Assam: [
@@ -529,7 +599,7 @@
                     "South Salmara-Mankachar",
                     "Tinsukia",
                     "Udalguri",
-                    "West Karbi Anglong"
+                    "West Karbi Anglong",
                 ],
 
                 Bihar: [
@@ -570,7 +640,7 @@
                     "Siwan",
                     "Supaul",
                     "Vaishali",
-                    "West Champaran"
+                    "West Champaran",
                 ],
 
                 Chhattisgarh: [
@@ -603,13 +673,10 @@
                     "Rajnandgaon",
                     "Sukma",
                     "Surajpur",
-                    "Surguja"
+                    "Surguja",
                 ],
 
-                Goa: [
-                    "North Goa",
-                    "South Goa"
-                ],
+                Goa: ["North Goa", "South Goa"],
 
                 Gujarat: [
                     "Ahmedabad",
@@ -644,7 +711,7 @@
                     "Surendranagar",
                     "Tapi",
                     "Vadodara",
-                    "Valsad"
+                    "Valsad",
                 ],
 
                 Haryana: [
@@ -669,7 +736,7 @@
                     "Rohtak",
                     "Sirsa",
                     "Sonipat",
-                    "Yamunanagar"
+                    "Yamunanagar",
                 ],
 
                 "Himachal Pradesh": [
@@ -684,7 +751,7 @@
                     "Shimla",
                     "Sirmaur",
                     "Solan",
-                    "Una"
+                    "Una",
                 ],
 
                 Jharkhand: [
@@ -711,7 +778,7 @@
                     "Sahebganj",
                     "Seraikela Kharsawan",
                     "Simdega",
-                    "West Singhbhum"
+                    "West Singhbhum",
                 ],
 
                 Karnataka: [
@@ -745,7 +812,7 @@
                     "Uttara Kannada",
                     "Vijayanagara",
                     "Vijayapura",
-                    "Yadgir"
+                    "Yadgir",
                 ],
 
                 Kerala: [
@@ -762,7 +829,7 @@
                     "Pathanamthitta",
                     "Thiruvananthapuram",
                     "Thrissur",
-                    "Wayanad"
+                    "Wayanad",
                 ],
 
                 "Madhya Pradesh": [
@@ -817,7 +884,7 @@
                     "Tikamgarh",
                     "Ujjain",
                     "Umaria",
-                    "Vidisha"
+                    "Vidisha",
                 ],
 
                 Maharashtra: [
@@ -856,7 +923,7 @@
                     "Thane",
                     "Wardha",
                     "Washim",
-                    "Yavatmal"
+                    "Yavatmal",
                 ],
 
                 Odisha: [
@@ -889,7 +956,7 @@
                     "Rayagada",
                     "Sambalpur",
                     "Subarnapur",
-                    "Sundargarh"
+                    "Sundargarh",
                 ],
 
                 Punjab: [
@@ -915,7 +982,7 @@
                     "Sangrur",
                     "Shahid Bhagat Singh Nagar",
                     "Sri Muktsar Sahib",
-                    "Tarn Taran"
+                    "Tarn Taran",
                 ],
 
                 Rajasthan: [
@@ -951,7 +1018,7 @@
                     "Sirohi",
                     "Sri Ganganagar",
                     "Tonk",
-                    "Udaipur"
+                    "Udaipur",
                 ],
 
                 "Tamil Nadu": [
@@ -991,7 +1058,7 @@
                     "Tiruvarur",
                     "Vellore",
                     "Viluppuram",
-                    "Virudhunagar"
+                    "Virudhunagar",
                 ],
 
                 Telangana: [
@@ -1026,7 +1093,7 @@
                     "Vikarabad",
                     "Wanaparthy",
                     "Warangal",
-                    "Yadadri Bhuvanagiri"
+                    "Yadadri Bhuvanagiri",
                 ],
 
                 "Uttar Pradesh": [
@@ -1104,7 +1171,7 @@
                     "Sonbhadra",
                     "Sultanpur",
                     "Unnao",
-                    "Varanasi"
+                    "Varanasi",
                 ],
 
                 Uttarakhand: [
@@ -1120,7 +1187,7 @@
                     "Rudraprayag",
                     "Tehri Garhwal",
                     "Udham Singh Nagar",
-                    "Uttarkashi"
+                    "Uttarkashi",
                 ],
 
                 "West Bengal": [
@@ -1146,7 +1213,7 @@
                     "Purba Medinipur",
                     "Purulia",
                     "South 24 Parganas",
-                    "Uttar Dinajpur"
+                    "Uttar Dinajpur",
                 ],
 
                 Delhi: [
@@ -1160,19 +1227,12 @@
                     "South Delhi",
                     "South East Delhi",
                     "South West Delhi",
-                    "West Delhi"
+                    "West Delhi",
                 ],
 
-                Puducherry: [
-                    "Puducherry",
-                    "Karaikal",
-                    "Mahe",
-                    "Yanam"
-                ],
+                Puducherry: ["Puducherry", "Karaikal", "Mahe", "Yanam"],
 
-                Chandigarh: [
-                    "Chandigarh"
-                ],
+                Chandigarh: ["Chandigarh"],
 
                 "Jammu and Kashmir": [
                     "Anantnag",
@@ -1194,29 +1254,16 @@
                     "Samba",
                     "Shopian",
                     "Srinagar",
-                    "Udhampur"
+                    "Udhampur",
                 ],
 
-                Ladakh: [
-                    "Leh",
-                    "Kargil"
-                ],
+                Ladakh: ["Leh", "Kargil"],
 
-                "Andaman and Nicobar Islands": [
-                    "Nicobar",
-                    "North and Middle Andaman",
-                    "South Andaman"
-                ],
+                "Andaman and Nicobar Islands": ["Nicobar", "North and Middle Andaman", "South Andaman"],
 
-                "Dadra and Nagar Haveli and Daman and Diu": [
-                    "Dadra and Nagar Haveli",
-                    "Daman",
-                    "Diu"
-                ],
+                "Dadra and Nagar Haveli and Daman and Diu": ["Dadra and Nagar Haveli", "Daman", "Diu"],
 
-                Lakshadweep: [
-                    "Lakshadweep"
-                ],
+                Lakshadweep: ["Lakshadweep"],
 
                 Manipur: [
                     "Bishnupur",
@@ -1234,7 +1281,7 @@
                     "Tamenglong",
                     "Tengnoupal",
                     "Thoubal",
-                    "Ukhrul"
+                    "Ukhrul",
                 ],
 
                 Meghalaya: [
@@ -1248,7 +1295,7 @@
                     "South West Khasi Hills",
                     "West Garo Hills",
                     "West Jaintia Hills",
-                    "West Khasi Hills"
+                    "West Khasi Hills",
                 ],
 
                 Mizoram: [
@@ -1262,7 +1309,7 @@
                     "Mamit",
                     "Saiha",
                     "Saitual",
-                    "Serchhip"
+                    "Serchhip",
                 ],
 
                 Nagaland: [
@@ -1280,17 +1327,10 @@
                     "Shamator",
                     "Tuensang",
                     "Wokha",
-                    "Zunheboto"
+                    "Zunheboto",
                 ],
 
-                Sikkim: [
-                    "Gangtok",
-                    "Gyalshing",
-                    "Mangan",
-                    "Namchi",
-                    "Pakyong",
-                    "Soreng"
-                ],
+                Sikkim: ["Gangtok", "Gyalshing", "Mangan", "Namchi", "Pakyong", "Soreng"],
 
                 Tripura: [
                     "Dhalai",
@@ -1300,19 +1340,16 @@
                     "Sepahijala",
                     "South Tripura",
                     "Unakoti",
-                    "West Tripura"
-                ]
+                    "West Tripura",
+                ],
             };
-
 
             // ==========================================
             // LOAD STATES
             // ==========================================
 
             function loadStates() {
-
-                const stateFilter =
-                    document.getElementById("stateFilter");
+                const stateFilter = document.getElementById("stateFilter");
 
                 stateFilter.innerHTML = `
                     <option value="">
@@ -1321,9 +1358,7 @@
                 `;
 
                 Object.keys(locationData).forEach((state) => {
-
-                    const option =
-                        document.createElement("option");
+                    const option = document.createElement("option");
 
                     option.value = state;
 
@@ -1333,22 +1368,16 @@
                 });
             }
 
-
             // ==========================================
             // LOAD DISTRICTS
             // ==========================================
 
             function loadDistricts() {
+                const state = document.getElementById("stateFilter").value;
 
-                const state =
-                    document.getElementById("stateFilter").value;
+                const districtFilter = document.getElementById("districtFilter");
 
-                const districtFilter =
-                    document.getElementById("districtFilter");
-
-                const areaFilter =
-                    document.getElementById("areaFilter");
-
+                const areaFilter = document.getElementById("areaFilter");
 
                 districtFilter.innerHTML = `
                     <option value="">
@@ -1364,22 +1393,16 @@
 
                 areaFilter.disabled = true;
 
-
                 if (!state) {
-
                     districtFilter.disabled = true;
 
                     return;
                 }
 
-
                 districtFilter.disabled = false;
 
-
                 locationData[state].forEach((district) => {
-
-                    const option =
-                        document.createElement("option");
+                    const option = document.createElement("option");
 
                     option.value = district;
 
@@ -1389,15 +1412,12 @@
                 });
             }
 
-
             // ==========================================
             // LOAD AREAS
             // ==========================================
 
             function loadAreas() {
-
-                const areaFilter =
-                    document.getElementById("areaFilter");
+                const areaFilter = document.getElementById("areaFilter");
 
                 areaFilter.innerHTML = `
                     <option value="">
@@ -1408,196 +1428,117 @@
                 areaFilter.disabled = false;
             }
 
-
             // ==========================================
             // FILTER REQUESTS
             // ==========================================
 
             function filterRequests() {
+                const state = document.getElementById("stateFilter").value;
 
-                const state =
-                    document.getElementById("stateFilter").value;
+                const district = document.getElementById("districtFilter").value;
 
-                const district =
-                    document.getElementById("districtFilter").value;
+                const area = document.getElementById("areaFilter").value;
 
-                const area =
-                    document.getElementById("areaFilter").value;
-
-                loadRequests(
-                    state,
-                    district,
-                    area
-                );
+                loadRequests(state, district, area);
             }
-
 
             // ==========================================
             // CLEAR FILTER
             // ==========================================
 
             function clearFilter() {
+                document.getElementById("stateFilter").value = "";
 
-                document.getElementById(
-                    "stateFilter"
-                ).value = "";
-
-                document.getElementById(
-                    "districtFilter"
-                ).innerHTML = `
+                document.getElementById("districtFilter").innerHTML = `
                     <option value="">
                         Select District
                     </option>
                 `;
 
-                document.getElementById(
-                    "areaFilter"
-                ).innerHTML = `
+                document.getElementById("areaFilter").innerHTML = `
                     <option value="">
                         Select Area
                     </option>
                 `;
 
-                document.getElementById(
-                    "districtFilter"
-                ).disabled = true;
+                document.getElementById("districtFilter").disabled = true;
 
-                document.getElementById(
-                    "areaFilter"
-                ).disabled = true;
+                document.getElementById("areaFilter").disabled = true;
 
                 loadRequests();
             }
-
 
             // ==========================================
             // CHECK PAYMENT STATUS
             // ==========================================
 
             function isPaymentConfirmed(request) {
-
-                return (
-                    request.customer_payment_confirmed === true &&
-                    request.traveller_payment_confirmed === true
-                );
+                return request.customer_payment_confirmed === true && request.traveller_payment_confirmed === true;
             }
-
 
             // ==========================================
             // UPDATE PAYMENT LOCK
             // ==========================================
 
             async function updatePaymentLock() {
-
                 try {
-
-                    const response =
-                        await fetch(
-                            `/requests/traveller/${travellerId}`
-                        );
+                    const response = await fetch(`/requests/traveller/${travellerId}`);
 
                     if (!response.ok) {
                         return;
                     }
 
-                    const requests =
-                        await response.json();
+                    const requests = await response.json();
 
-
-                    paymentBlocked =
-                        requests.some((request) => {
-
-                            return (
-                                request.status !== "completed" &&
-                                !isPaymentConfirmed(request)
-                            );
-                        });
-
+                    paymentBlocked = requests.some((request) => {
+                        return request.status !== "completed" && !isPaymentConfirmed(request);
+                    });
                 } catch (error) {
-
-                    console.error(
-                        "Payment lock check error:",
-                        error
-                    );
+                    console.error("Payment lock check error:", error);
                 }
             }
-
 
             // ==========================================
             // LOAD AVAILABLE REQUESTS
             // ==========================================
 
-            async function loadRequests(
-                state = "",
-                district = "",
-                area = ""
-            ) {
-
+            async function loadRequests(state = "", district = "", area = "") {
                 try {
-
                     let url = "/requests";
 
-                    const params =
-                        new URLSearchParams();
-
+                    const params = new URLSearchParams();
 
                     if (state) {
-                        params.append(
-                            "state",
-                            state
-                        );
+                        params.append("state", state);
                     }
 
                     if (district) {
-                        params.append(
-                            "district",
-                            district
-                        );
+                        params.append("district", district);
                     }
 
                     if (area) {
-                        params.append(
-                            "area",
-                            area
-                        );
+                        params.append("area", area);
                     }
-
 
                     if (params.toString()) {
-
-                        url +=
-                            "?" +
-                            params.toString();
+                        url += "?" + params.toString();
                     }
 
-
-                    const response =
-                        await fetch(url);
-
+                    const response = await fetch(url);
 
                     if (!response.ok) {
-
-                        throw new Error(
-                            "Failed to load requests"
-                        );
+                        throw new Error("Failed to load requests");
                     }
 
-
-                    const requests =
-                        await response.json();
-
+                    const requests = await response.json();
 
                     await updatePaymentLock();
 
                     displayRequests(requests);
-
                 } catch (error) {
-
                     console.error(error);
 
-                    document.getElementById(
-                        "requestsContainer"
-                    ).innerHTML = `
+                    document.getElementById("requestsContainer").innerHTML = `
                         <div class="no-request">
                             Failed to load requests.
                         </div>
@@ -1605,21 +1546,14 @@
                 }
             }
 
-
             // ==========================================
             // DISPLAY AVAILABLE REQUESTS
             // ==========================================
 
             function displayRequests(requests) {
-
-                const container =
-                    document.getElementById(
-                        "requestsContainer"
-                    );
-
+                const container = document.getElementById("requestsContainer");
 
                 if (!requests.length) {
-
                     container.innerHTML = `
                         <div class="no-request">
                             No requests available.
@@ -1629,26 +1563,16 @@
                     return;
                 }
 
-
                 container.innerHTML = "";
 
-
                 requests.forEach((request) => {
+                    const card = document.createElement("div");
 
-                    const card =
-                        document.createElement("div");
-
-                    card.className =
-                        "request-card";
-
+                    card.className = "request-card";
 
                     let requestDetails = "";
 
-
-                    if (
-                        request.request_type === "object"
-                    ) {
-
+                    if (request.request_type === "object") {
                         requestDetails = `
 
                             <div class="request-details">
@@ -1676,17 +1600,11 @@
                                 <strong>
                                     Vehicle:
                                 </strong>
-                                ${formatVehicle(
-                                    request.object_vehicle_type
-                                )}
+                                ${formatVehicle(request.object_vehicle_type)}
 
                             </div>
                         `;
-
-                    } else if (
-                        request.request_type === "pickup"
-                    ) {
-
+                    } else if (request.request_type === "pickup") {
                         requestDetails = `
 
                             <div class="request-details">
@@ -1716,20 +1634,15 @@
                                 <strong>
                                     Vehicle:
                                 </strong>
-                                ${formatVehicle(
-                                    request.pickup_vehicle_type
-                                )}
+                                ${formatVehicle(request.pickup_vehicle_type)}
 
                             </div>
                         `;
                     }
 
-
                     let acceptButton = "";
 
-
                     if (paymentBlocked) {
-
                         acceptButton = `
 
                             <button
@@ -1747,9 +1660,7 @@
 
                             </div>
                         `;
-
                     } else {
-
                         acceptButton = `
 
                             <button
@@ -1760,7 +1671,6 @@
                             </button>
                         `;
                     }
-
 
                     card.innerHTML = `
 
@@ -1788,162 +1698,81 @@
 
                     `;
 
-
                     container.appendChild(card);
                 });
             }
-
 
             // ==========================================
             // ACCEPT REQUEST
             // ==========================================
 
             async function acceptRequest(requestId) {
-
                 await updatePaymentLock();
 
-
                 if (paymentBlocked) {
-
-                    alert(
-                        "Complete the payment confirmation first before accepting another request."
-                    );
+                    alert("Complete the payment confirmation first before accepting another request.");
 
                     return;
                 }
 
-
-                if (
-                    !confirm(
-                        "Do you want to accept this request?"
-                    )
-                ) {
+                if (!confirm("Do you want to accept this request?")) {
                     return;
                 }
-
 
                 try {
+                    const response = await fetch(`/requests/${requestId}/accept`, {
+                        method: "POST",
 
-                    const response =
-                        await fetch(
-                            `/requests/${requestId}/accept`,
-                            {
-                                method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
 
-                                headers: {
-                                    "Content-Type":
-                                        "application/json",
-                                },
+                        body: JSON.stringify({
+                            traveller_id: Number(travellerId),
+                        }),
+                    });
 
-                                body: JSON.stringify({
-                                    traveller_id:
-                                        Number(travellerId),
-                                }),
-                            }
-                        );
-
-
-                    const result =
-                        await response.json();
-
+                    const result = await response.json();
 
                     if (!response.ok) {
-
-                        throw new Error(
-                            result.detail ||
-                            result.message ||
-                            "Failed to accept request"
-                        );
+                        throw new Error(result.detail || result.message || "Failed to accept request");
                     }
 
-
-                    alert(
-                        result.message ||
-                        "Request accepted successfully"
-                    );
-
+                    alert(result.message || "Request accepted successfully");
 
                     await loadRequests();
 
                     await loadMyRequests();
-
                 } catch (error) {
-
                     console.error(error);
 
                     alert(error.message);
                 }
             }
 
-
             // ==========================================
             // LOAD MY REQUESTS
             // ==========================================
 
             async function loadMyRequests() {
-
                 try {
-
-                    const response =
-                        await fetch(
-                            `/requests/traveller/${travellerId}`
-                        );
-
+                    const response = await fetch(`/requests/traveller/${travellerId}`);
 
                     if (!response.ok) {
-
-                        throw new Error(
-                            "Failed to load accepted requests"
-                        );
+                        throw new Error("Failed to load accepted requests");
                     }
 
+                    const requests = await response.json();
 
-                    const requests =
-                        await response.json();
-
-
-                    paymentBlocked =
-                        requests.some((request) => {
-
-                            return (
-                                request.status !== "completed" &&
-                                !isPaymentConfirmed(request)
-                            );
-                        });
-
+                    paymentBlocked = requests.some((request) => {
+                        return request.status !== "completed" && !isPaymentConfirmed(request);
+                    });
 
                     displayMyRequests(requests);
-
-
-                    const state =
-                        document.getElementById(
-                            "stateFilter"
-                        ).value;
-
-                    const district =
-                        document.getElementById(
-                            "districtFilter"
-                        ).value;
-
-                    const area =
-                        document.getElementById(
-                            "areaFilter"
-                        ).value;
-
-
-                    await loadRequests(
-                        state,
-                        district,
-                        area
-                    );
-
                 } catch (error) {
-
                     console.error(error);
 
-                    document.getElementById(
-                        "myRequestsContainer"
-                    ).innerHTML = `
+                    document.getElementById("myRequestsContainer").innerHTML = `
                         <div class="no-request">
                             Failed to load your requests.
                         </div>
@@ -1951,21 +1780,14 @@
                 }
             }
 
-
             // ==========================================
             // DISPLAY MY REQUESTS
             // ==========================================
 
             function displayMyRequests(requests) {
-
-                const container =
-                    document.getElementById(
-                        "myRequestsContainer"
-                    );
-
+                const container = document.getElementById("myRequestsContainer");
 
                 if (!requests.length) {
-
                     container.innerHTML = `
                         <div class="no-request">
                             You have no accepted requests.
@@ -1975,28 +1797,28 @@
                     return;
                 }
 
-
                 container.innerHTML = "";
 
-
                 requests.forEach((request) => {
+                    const card = document.createElement("div");
 
-                    const card =
-                        document.createElement("div");
+                    card.className = "request-card";
 
-                    card.className =
-                        "request-card";
+                    const paymentConfirmed = isPaymentConfirmed(request);
 
+                    const customerPayment = request.customer_payment_confirmed === true;
 
-                    const paymentConfirmed =
-                        isPaymentConfirmed(request);
+                    const travellerPayment = request.traveller_payment_confirmed === true;
 
-                    const customerPayment =
-                        request.customer_payment_confirmed === true;
+                    const distanceFinalized = request.distance_finalized === true;
 
-                    const travellerPayment =
-                        request.traveller_payment_confirmed === true;
+                    if (distanceFinalized) {
+                        delete distanceDrafts[request.id];
 
+                        clearTimeout(pricingTimers[request.id]);
+
+                        pricingRequestVersions[request.id] = (pricingRequestVersions[request.id] || 0) + 1;
+                    }
 
                     // =====================================
                     // PAYMENT STATUS
@@ -2013,73 +1835,63 @@
                             <br>
 
                             <span
-                                class="${
-                                    customerPayment
-                                        ? "payment-success"
-                                        : "payment-pending"
-                                }"
+                                class="${customerPayment ? "payment-success" : "payment-pending"}"
                             >
 
-                                ${
-                                    customerPayment
-                                        ? "✓ Customer Payment: Success"
-                                        : "⏳ Customer Payment: Pending"
-                                }
+                                ${customerPayment ? "✓ Customer Payment: Success" : "⏳ Customer Payment: Pending"}
 
                             </span>
 
                             <br>
 
                             <span
-                                class="${
-                                    travellerPayment
-                                        ? "payment-success"
-                                        : "payment-pending"
-                                }"
+                                class="${travellerPayment ? "payment-success" : "payment-pending"}"
                             >
 
-                                ${
-                                    travellerPayment
-                                        ? "✓ Traveller Payment: Success"
-                                        : "⏳ Traveller Payment: Pending"
-                                }
+                                ${travellerPayment ? "✓ Traveller Payment: Success" : "⏳ Traveller Payment: Pending"}
 
                             </span>
 
                             <br>
 
                             <span
-                                class="${
-                                    paymentConfirmed
-                                        ? "payment-success"
-                                        : "payment-pending"
-                                }"
+                                class="${paymentConfirmed ? "payment-success" : "payment-pending"}"
                             >
 
-                                ${
-                                    paymentConfirmed
-                                        ? "✓ Payment Status: SUCCESS"
-                                        : "⏳ Payment Status: Pending"
-                                }
+                                ${paymentConfirmed ? "✓ Payment Status: SUCCESS" : "⏳ Payment Status: Pending"}
 
                             </span>
 
                         </div>
                     `;
 
+                    // =====================================
+                    // DISTANCE & PRICING
+                    // =====================================
+
+                    let pricingHTML = "";
+
+                    if (request.status === "accepted") {
+                        pricingHTML = createPricingHTML(request);
+                    }
 
                     // =====================================
                     // PAYMENT BUTTON
                     // =====================================
 
+                    /*
+                     * IMPORTANT:
+                     *
+                     * Payment does NOT depend on distance
+                     * finalization anymore.
+                     *
+                     * Traveller can confirm payment even if
+                     * distance is still not finalized.
+                     */
+
                     let paymentButtonHTML = "";
 
-
-                    if (
-                        request.status === "accepted" &&
-                        !travellerPayment
-                    ) {
-
+                    if (request.status === "accepted" && !travellerPayment) {
                         paymentButtonHTML = `
 
                             <button
@@ -2093,16 +1905,13 @@
                         `;
                     }
 
-
                     // =====================================
                     // PAYMENT CONFIRMATION MESSAGE
                     // =====================================
 
                     let confirmationHTML = "";
 
-
                     if (paymentConfirmed) {
-
                         confirmationHTML = `
 
                             <div class="payment-confirmed-box">
@@ -2112,9 +1921,7 @@
 
                             </div>
                         `;
-
                     } else {
-
                         confirmationHTML = `
 
                             <div class="payment-warning">
@@ -2137,18 +1944,13 @@
                         `;
                     }
 
-
                     // =====================================
                     // CONTACT CUSTOMER
                     // =====================================
 
                     let contactButtonHTML = "";
 
-
-                    if (
-                        request.status === "accepted"
-                    ) {
-
+                    if (request.status === "accepted") {
                         contactButtonHTML = `
 
                             <button
@@ -2161,20 +1963,23 @@
                         `;
                     }
 
-
                     // =====================================
                     // COMPLETE REQUEST
                     // =====================================
 
+                    /*
+                     * IMPORTANT:
+                     *
+                     * Completion does NOT depend on
+                     * distance_finalized anymore.
+                     *
+                     * Only BOTH payments are required.
+                     */
+
                     let completeButtonHTML = "";
 
-
-                    if (
-                        request.status === "accepted"
-                    ) {
-
+                    if (request.status === "accepted") {
                         if (paymentConfirmed) {
-
                             completeButtonHTML = `
 
                                 <button
@@ -2186,9 +1991,7 @@
                                 </button>
 
                             `;
-
                         } else {
-
                             completeButtonHTML = `
 
                                 <button
@@ -2208,7 +2011,6 @@
                             `;
                         }
                     }
-
 
                     // =====================================
                     // CARD
@@ -2242,6 +2044,8 @@
 
                         </div>
 
+                        ${pricingHTML}
+
                         ${paymentHTML}
 
                         ${paymentButtonHTML}
@@ -2254,242 +2058,641 @@
 
                     `;
 
-
                     container.appendChild(card);
                 });
             }
 
+            // ==========================================
+            // CREATE PRICING HTML
+            // ==========================================
+
+            function createPricingHTML(request) {
+                const distanceFinalized = request.distance_finalized === true;
+
+                if (distanceFinalized) {
+                    return `
+
+                        <div class="pricing-section">
+
+                            <h4>
+                                Distance & Pricing
+                            </h4>
+
+                            <div class="finalized-box">
+
+                                ✓ Distance Finalized
+
+                            </div>
+
+                            <div class="pricing-preview">
+
+                                <div class="price-row">
+
+                                    <span class="price-label">
+                                        Distance
+                                    </span>
+
+                                    <span class="price-value">
+                                        ${formatNumber(request.distance_km)} km
+                                    </span>
+
+                                </div>
+
+                                <div class="price-row">
+
+                                    <span class="price-label">
+                                        Customer Pays
+                                    </span>
+
+                                    <span class="price-value">
+                                        ₹${formatMoney(request.delivery_amount)}
+                                    </span>
+
+                                </div>
+
+                                <div class="price-row">
+
+                                    <span class="price-label">
+                                        Platform Fee
+                                    </span>
+
+                                    <span class="price-value">
+                                        ₹${formatMoney(request.platform_amount)}
+                                    </span>
+
+                                </div>
+
+                                <div class="price-row">
+
+                                    <span class="price-label">
+                                        Traveller Gets
+                                    </span>
+
+                                    <span class="price-value">
+                                        ₹${formatMoney(request.traveller_amount)}
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                            <div class="pricing-note">
+
+                                This distance and pricing are
+                                finalized and cannot be changed.
+
+                            </div>
+
+                        </div>
+                    `;
+                }
+
+                const draftDistance = distanceDrafts[request.id] !== undefined ? distanceDrafts[request.id] : "";
+
+                const safeDraftDistance = String(draftDistance)
+                    .replace(/&/g, "&amp;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;");
+
+                return `
+
+                    <div class="pricing-section">
+
+                        <h4>
+                            Distance & Pricing
+                        </h4>
+
+                        <label>
+                            <strong>
+                                Enter Delivery Distance
+                            </strong>
+                        </label>
+
+                        <input
+                            type="number"
+                            id="distance-${request.id}"
+                            class="distance-input"
+                            min="0.01"
+                            step="0.01"
+                            placeholder="Enter distance in KM"
+                            value="${safeDraftDistance}"
+                            oninput="handleDistanceInput(${request.id})"
+                        />
+
+                        <div
+                            id="pricing-preview-${request.id}"
+                            class="pricing-preview"
+                        >
+
+                            ${
+                                draftDistance !== ""
+                                    ? `
+                                        <div class="pricing-waiting">
+                                            Calculating price...
+                                        </div>
+                                      `
+                                    : `
+                                        <div class="pricing-waiting">
+                                            Enter the distance to calculate
+                                            the delivery price.
+                                        </div>
+                                      `
+                            }
+
+                        </div>
+
+                        <div
+                            id="pricing-error-${request.id}"
+                            class="pricing-error"
+                        ></div>
+
+                        <button
+                            type="button"
+                            id="finalize-button-${request.id}"
+                            class="finalize-button"
+                            onclick="finalizeDistance(${request.id})"
+                            disabled
+                        >
+                            Finalize Distance
+                        </button>
+
+                        <div class="pricing-note">
+
+                            The price shown while entering the
+                            distance is only a preview.
+
+                            <br>
+
+                            Only the traveller can click
+                            <strong>Finalize Distance</strong>.
+
+                            <br>
+
+                            Once finalized, the distance and pricing
+                            cannot be changed.
+
+                        </div>
+
+                    </div>
+                `;
+            }
+
+            // ==========================================
+            // HANDLE DISTANCE INPUT
+            // ==========================================
+
+            function handleDistanceInput(requestId) {
+                const input = document.getElementById(`distance-${requestId}`);
+
+                if (!input) {
+                    return;
+                }
+
+                distanceDrafts[requestId] = input.value;
+
+                calculateDynamicPrice(requestId);
+            }
+
+            // ==========================================
+            // CALCULATE DYNAMIC PRICE
+            // ==========================================
+
+            async function calculateDynamicPrice(requestId) {
+                const input = document.getElementById(`distance-${requestId}`);
+
+                const preview = document.getElementById(`pricing-preview-${requestId}`);
+
+                const errorBox = document.getElementById(`pricing-error-${requestId}`);
+
+                const finalizeButton = document.getElementById(`finalize-button-${requestId}`);
+
+                if (!input || !preview || !errorBox || !finalizeButton) {
+                    return;
+                }
+
+                const rawValue = input.value;
+
+                const distance = parseFloat(rawValue);
+
+                pricingRequestVersions[requestId] = (pricingRequestVersions[requestId] || 0) + 1;
+
+                const currentVersion = pricingRequestVersions[requestId];
+
+                errorBox.textContent = "";
+
+                finalizeButton.disabled = true;
+
+                if (isNaN(distance) || distance <= 0) {
+                    preview.innerHTML = `
+
+                        <div class="pricing-waiting">
+
+                            Enter a valid distance to calculate
+                            the delivery price.
+
+                        </div>
+
+                    `;
+
+                    return;
+                }
+
+                preview.innerHTML = `
+
+                    <div class="pricing-waiting">
+
+                        Calculating price...
+
+                    </div>
+
+                `;
+
+                clearTimeout(pricingTimers[requestId]);
+
+                pricingTimers[requestId] = setTimeout(async () => {
+                    try {
+                        const response = await fetch("/calculate-price", {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type": "application/json",
+                            },
+
+                            body: JSON.stringify({
+                                distance_km: distance,
+                            }),
+                        });
+
+                        const result = await response.json();
+
+                        if (!response.ok) {
+                            throw new Error(result.detail || "Unable to calculate price");
+                        }
+
+                        if (pricingRequestVersions[requestId] !== currentVersion) {
+                            return;
+                        }
+
+                        const currentInput = document.getElementById(`distance-${requestId}`);
+
+                        if (!currentInput || currentInput.value !== rawValue) {
+                            return;
+                        }
+
+                        preview.innerHTML = `
+
+                                    <div class="price-row">
+
+                                        <span class="price-label">
+                                            Distance
+                                        </span>
+
+                                        <span class="price-value">
+                                            ${formatNumber(result.distance_km)} km
+                                        </span>
+
+                                    </div>
+
+                                    <div class="price-row">
+
+                                        <span class="price-label">
+                                            Customer Pays
+                                        </span>
+
+                                        <span class="price-value">
+                                            ₹${formatMoney(result.delivery_amount)}
+                                        </span>
+
+                                    </div>
+
+                                    <div class="price-row">
+
+                                        <span class="price-label">
+                                            Platform Fee
+                                        </span>
+
+                                        <span class="price-value">
+                                            ₹${formatMoney(result.platform_amount)}
+                                        </span>
+
+                                    </div>
+
+                                    <div class="price-row">
+
+                                        <span class="price-label">
+                                            Traveller Gets
+                                        </span>
+
+                                        <span class="price-value">
+                                            ₹${formatMoney(result.traveller_amount)}
+                                        </span>
+
+                                    </div>
+
+                                `;
+
+                        if (pricingRequestVersions[requestId] === currentVersion && currentInput.value === rawValue) {
+                            finalizeButton.disabled = false;
+                        }
+                    } catch (error) {
+                        console.error("Dynamic price error:", error);
+
+                        if (pricingRequestVersions[requestId] !== currentVersion) {
+                            return;
+                        }
+
+                        preview.innerHTML = `
+
+                                    <div class="pricing-waiting">
+
+                                        Unable to calculate price.
+
+                                    </div>
+
+                                `;
+
+                        errorBox.textContent = error.message;
+                    }
+                }, 300);
+            }
+
+            // ==========================================
+            // FINALIZE DISTANCE
+            // ==========================================
+
+            async function finalizeDistance(requestId) {
+                const input = document.getElementById(`distance-${requestId}`);
+
+                const finalizeButton = document.getElementById(`finalize-button-${requestId}`);
+
+                const errorBox = document.getElementById(`pricing-error-${requestId}`);
+
+                if (!input) {
+                    return;
+                }
+
+                /*
+                 * IMPORTANT:
+                 *
+                 * Read directly from the CURRENT input.
+                 *
+                 * Whatever the traveller has typed right now
+                 * will be sent to the backend.
+                 */
+
+                const rawValue = input.value;
+
+                const distance = parseFloat(rawValue);
+
+                if (isNaN(distance) || distance <= 0) {
+                    alert("Please enter a valid distance.");
+
+                    return;
+                }
+
+                distanceDrafts[requestId] = rawValue;
+
+                if (!confirm(`Finalize ${distance} km as the delivery distance?`)) {
+                    return;
+                }
+
+                finalizeButton.disabled = true;
+
+                errorBox.textContent = "";
+
+                try {
+                    const response = await fetch(`/requests/${requestId}/finalize-distance`, {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+
+                        body: JSON.stringify({
+                            user_id: Number(travellerId),
+
+                            distance_km: distance,
+                        }),
+                    });
+
+                    const result = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(result.detail || result.message || "Failed to finalize distance");
+                    }
+
+                    delete distanceDrafts[requestId];
+
+                    clearTimeout(pricingTimers[requestId]);
+
+                    pricingRequestVersions[requestId] = (pricingRequestVersions[requestId] || 0) + 1;
+
+                    alert(result.message || "Distance finalized successfully.");
+
+                    /*
+                     * Reload only after successful finalization.
+                     *
+                     * This is intentional because the traveller
+                     * has finished entering the distance.
+                     */
+
+                    await loadMyRequests();
+
+                    await loadRequests();
+                } catch (error) {
+                    console.error("Finalize distance error:", error);
+
+                    errorBox.textContent = error.message;
+
+                    finalizeButton.disabled = false;
+                }
+            }
+
+            // ==========================================
+            // FORMAT MONEY
+            // ==========================================
+
+            function formatMoney(value) {
+                const number = Number(value);
+
+                if (isNaN(number)) {
+                    return "0.00";
+                }
+
+                return number.toFixed(2);
+            }
+
+            // ==========================================
+            // FORMAT NUMBER
+            // ==========================================
+
+            function formatNumber(value) {
+                const number = Number(value);
+
+                if (isNaN(number)) {
+                    return "0.00";
+                }
+
+                return number.toFixed(2).replace(/\.00$/, "");
+            }
 
             // ==========================================
             // CONFIRM PAYMENT RECEIVED
             // ==========================================
 
             async function confirmPaymentReceived(requestId) {
-
-                if (
-                    !confirm(
-                        "Have you received the payment from the customer?"
-                    )
-                ) {
-                    return;
-                }
-
-
                 try {
+                    // ----------------------------------
+                    // Verify current request
+                    // ----------------------------------
 
-                    const response =
-                        await fetch(
-                            `/requests/${requestId}/payment/traveller?user_id=${travellerId}`,
-                            {
-                                method: "POST",
-                            }
-                        );
+                    const statusResponse = await fetch(`/requests/${requestId}/status?user_id=${travellerId}`);
 
+                    const currentRequest = await statusResponse.json();
 
-                    const result =
-                        await response.json();
-
-
-                    if (!response.ok) {
-
-                        throw new Error(
-                            result.detail ||
-                            result.message ||
-                            "Payment confirmation failed"
-                        );
+                    if (!statusResponse.ok) {
+                        throw new Error(currentRequest.detail || "Unable to verify request status");
                     }
 
+                    /*
+                     * IMPORTANT:
+                     *
+                     * There is NO distance-finalized check here.
+                     *
+                     * Traveller can confirm payment even when
+                     * the distance has not been finalized.
+                     */
 
-                    alert(
-                        result.message ||
-                        "Payment received confirmation recorded"
-                    );
+                    if (!confirm("Have you received the payment from the customer?")) {
+                        return;
+                    }
 
+                    const response = await fetch(`/requests/${requestId}/payment/traveller?user_id=${travellerId}`, {
+                        method: "POST",
+                    });
+
+                    const result = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(result.detail || result.message || "Payment confirmation failed");
+                    }
+
+                    alert(result.message || "Payment received confirmation recorded");
 
                     await loadMyRequests();
 
                     await loadRequests();
-
                 } catch (error) {
-
                     console.error(error);
 
                     alert(error.message);
                 }
             }
-
 
             // ==========================================
             // CONTACT CUSTOMER
             // ==========================================
 
             async function contactCustomer(requestId) {
-
                 try {
+                    const response = await fetch(`/requests/${requestId}/contact?user_id=${travellerId}`);
 
-                    const response =
-                        await fetch(
-                            `/requests/${requestId}/contact?user_id=${travellerId}`
-                        );
-
-
-                    const result =
-                        await response.json();
-
+                    const result = await response.json();
 
                     if (!response.ok) {
-
-                        throw new Error(
-                            result.detail ||
-                            result.message ||
-                            "Unable to get customer contact"
-                        );
+                        throw new Error(result.detail || result.message || "Unable to get customer contact");
                     }
-
 
                     if (!result.mobile) {
-
-                        throw new Error(
-                            "Customer mobile number is not available"
-                        );
+                        throw new Error("Customer mobile number is not available");
                     }
 
-
-                    let mobile =
-                        String(result.mobile)
-                            .replace(/\D/g, "");
-
+                    let mobile = String(result.mobile).replace(/\D/g, "");
 
                     if (mobile.length === 10) {
-
-                        mobile =
-                            "91" + mobile;
-
-                    } else if (
-                        mobile.startsWith("0") &&
-                        mobile.length === 11
-                    ) {
-
-                        mobile =
-                            "91" +
-                            mobile.substring(1);
+                        mobile = "91" + mobile;
+                    } else if (mobile.startsWith("0") && mobile.length === 11) {
+                        mobile = "91" + mobile.substring(1);
                     }
 
+                    const whatsappURL = `https://wa.me/${mobile}`;
 
-                    const whatsappURL =
-                        `https://wa.me/${mobile}`;
-
-
-                    window.open(
-                        whatsappURL,
-                        "_blank"
-                    );
-
+                    window.open(whatsappURL, "_blank");
                 } catch (error) {
-
                     console.error(error);
 
                     alert(error.message);
                 }
             }
-
 
             // ==========================================
             // COMPLETE REQUEST
             // ==========================================
 
             async function completeRequest(requestId) {
-
                 try {
+                    const response = await fetch(`/requests/${requestId}/status?user_id=${travellerId}`);
 
-                    const response =
-                        await fetch(
-                            `/requests/${requestId}/status?user_id=${travellerId}`
-                        );
-
-
-                    const request =
-                        await response.json();
-
+                    const request = await response.json();
 
                     if (!response.ok) {
-
-                        throw new Error(
-                            request.detail ||
-                            "Unable to verify payment status"
-                        );
+                        throw new Error(request.detail || "Unable to verify request status");
                     }
 
+                    /*
+                     * IMPORTANT:
+                     *
+                     * Distance finalization is NOT required
+                     * for completing the request.
+                     */
+
+                    // ----------------------------------
+                    // Both payments required
+                    // ----------------------------------
 
                     if (!isPaymentConfirmed(request)) {
-
-                        alert(
-                            "Complete the payment confirmation first."
-                        );
+                        alert("Complete the payment confirmation first.");
 
                         return;
                     }
 
-
-                    if (
-                        !confirm(
-                            "Are you sure you want to complete this request?"
-                        )
-                    ) {
+                    if (!confirm("Are you sure you want to complete this request?")) {
                         return;
                     }
 
+                    const completeResponse = await fetch(`/requests/${requestId}/complete?user_id=${travellerId}`, {
+                        method: "POST",
+                    });
 
-                    const completeResponse =
-                        await fetch(
-                            `/requests/${requestId}/complete?user_id=${travellerId}`,
-                            {
-                                method: "POST",
-                            }
-                        );
-
-
-                    const result =
-                        await completeResponse.json();
-
+                    const result = await completeResponse.json();
 
                     if (!completeResponse.ok) {
-
-                        throw new Error(
-                            result.detail ||
-                            result.message ||
-                            "Failed to complete request"
-                        );
+                        throw new Error(result.detail || result.message || "Failed to complete request");
                     }
 
+                    delete distanceDrafts[requestId];
 
-                    alert(
-                        result.message ||
-                        "Request completed successfully"
-                    );
+                    clearTimeout(pricingTimers[requestId]);
 
+                    alert(result.message || "Request completed successfully");
 
                     await loadMyRequests();
 
                     await loadRequests();
-
                 } catch (error) {
-
                     console.error(error);
 
                     alert(error.message);
                 }
             }
 
-
             // ==========================================
             // FORMAT VEHICLE
             // ==========================================
 
             function formatVehicle(vehicle) {
-
                 switch (vehicle) {
-
                     case "bike":
                         return "Bike";
 
@@ -2507,15 +2710,12 @@
                 }
             }
 
-
             // ==========================================
             // FORMAT STATUS
             // ==========================================
 
             function formatStatus(status) {
-
                 switch (status) {
-
                     case "pending":
                         return "Pending";
 
@@ -2530,32 +2730,62 @@
                 }
             }
 
-
             // ==========================================
             // BACK TO DASHBOARD
             // ==========================================
 
             function goBackToDashboard() {
-
-                window.location.href =
-                    "dashboard.html";
+                window.location.href = "dashboard.html";
             }
-
 
             // ==========================================
             // LOGOUT
             // ==========================================
 
             function logout() {
-
                 localStorage.removeItem("userId");
 
                 localStorage.removeItem("userName");
 
-                window.location.href =
-                    "login.html";
+                window.location.href = "login.html";
             }
 
+            // ==========================================
+            // AUTO REFRESH AVAILABLE REQUESTS ONLY
+            // ==========================================
+
+            /*
+             * IMPORTANT:
+             *
+             * We DO NOT call loadMyRequests() here.
+             *
+             * loadMyRequests() rebuilds the accepted-request
+             * card and would destroy the distance input.
+             *
+             * Only available requests are refreshed.
+             *
+             * Therefore:
+             *
+             * Traveller types 5
+             * Traveller types 5.5
+             * Traveller types 5.55
+             *
+             * The input remains exactly as typed.
+             */
+
+            setInterval(async function () {
+                try {
+                    const state = document.getElementById("stateFilter").value;
+
+                    const district = document.getElementById("districtFilter").value;
+
+                    const area = document.getElementById("areaFilter").value;
+
+                    await loadRequests(state, district, area);
+                } catch (error) {
+                    console.error("Available request refresh error:", error);
+                }
+            }, 5000);
 
             // ==========================================
             // INITIAL LOAD
@@ -2566,8 +2796,6 @@
             loadMyRequests();
 
             loadRequests();
-
         </script>
-
     </body>
 </html>

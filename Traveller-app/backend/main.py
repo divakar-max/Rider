@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
+from sqlalchemy import inspect, text
 from pydantic import BaseModel
 from pwdlib import PasswordHash
 
@@ -13,6 +14,68 @@ from .models import User, DeliveryRequest
 # ==========================================
 
 Base.metadata.create_all(bind=engine)
+
+
+# ==========================================
+# DATABASE MIGRATION
+# ==========================================
+
+def add_missing_pricing_columns():
+
+    inspector = inspect(engine)
+
+    existing_columns = [
+        column["name"]
+        for column in inspector.get_columns(
+            "delivery_requests"
+        )
+    ]
+
+    columns_to_add = {
+
+        "distance_km":
+            "ALTER TABLE delivery_requests "
+            "ADD COLUMN distance_km FLOAT",
+
+        "delivery_amount":
+            "ALTER TABLE delivery_requests "
+            "ADD COLUMN delivery_amount FLOAT",
+
+        "platform_amount":
+            "ALTER TABLE delivery_requests "
+            "ADD COLUMN platform_amount FLOAT",
+
+        "traveller_amount":
+            "ALTER TABLE delivery_requests "
+            "ADD COLUMN traveller_amount FLOAT",
+
+        "distance_finalized":
+            "ALTER TABLE delivery_requests "
+            "ADD COLUMN distance_finalized BOOLEAN "
+            "DEFAULT 0 NOT NULL",
+
+        # ==================================
+        # CUSTOMER PAID AMOUNT
+        # ==================================
+
+        "customer_paid_amount":
+            "ALTER TABLE delivery_requests "
+            "ADD COLUMN customer_paid_amount FLOAT"
+
+    }
+
+    with engine.begin() as connection:
+
+        for column_name, sql in columns_to_add.items():
+
+            if column_name not in existing_columns:
+
+                connection.execute(
+                    text(sql)
+                )
+
+
+add_missing_pricing_columns()
 
 
 # ==========================================
@@ -106,6 +169,26 @@ class AcceptRequest(BaseModel):
 
 
 # ==========================================
+# PRICE CALCULATOR MODEL
+# ==========================================
+
+class PriceCalculationRequest(BaseModel):
+
+    distance_km: float
+
+
+# ==========================================
+# FINALIZE DISTANCE MODEL
+# ==========================================
+
+class FinalizeDistanceRequest(BaseModel):
+
+    user_id: int
+
+    distance_km: float
+
+
+# ==========================================
 # DATABASE SESSION
 # ==========================================
 
@@ -138,23 +221,146 @@ def is_payment_confirmed(
 
 
 # ==========================================
+# PRICING CALCULATION
+# ==========================================
+#
+# This function ONLY calculates the amount.
+#
+# It does NOT save anything to the database.
+#
+# Pricing:
+#
+# 0 - 3 km
+#     ₹15
+#
+# Above 3 km
+#     ₹15 + ₹4 × additional km
+#
+# Platform:
+#     10%
+#     Minimum ₹3
+#
+# Traveller:
+#     Delivery amount - platform amount
+#
+# ==========================================
+
+def calculate_trip_price(
+    distance_km: float
+):
+
+    # ======================================
+    # VALIDATE DISTANCE
+    # ======================================
+
+    if distance_km <= 0:
+
+        raise HTTPException(
+
+            status_code=400,
+
+            detail="Distance must be greater than 0 km"
+
+        )
+
+    # ======================================
+    # FIRST 3 KM
+    # ======================================
+
+    if distance_km <= 3:
+
+        delivery_amount = 15.00
+
+    # ======================================
+    # ABOVE 3 KM
+    # ======================================
+
+    else:
+
+        additional_distance = (
+            distance_km - 3
+        )
+
+        delivery_amount = (
+            15
+            +
+            (additional_distance * 4)
+        )
+
+    # ======================================
+    # PLATFORM FEE
+    # ======================================
+
+    platform_amount = (
+        delivery_amount * 0.10
+    )
+
+    # Minimum platform fee = ₹3
+
+    if platform_amount < 3:
+
+        platform_amount = 3.00
+
+    # ======================================
+    # TRAVELLER AMOUNT
+    # ======================================
+
+    traveller_amount = (
+        delivery_amount
+        -
+        platform_amount
+    )
+
+    # ======================================
+    # ROUND VALUES
+    # ======================================
+
+    delivery_amount = round(
+        delivery_amount,
+        2
+    )
+
+    platform_amount = round(
+        platform_amount,
+        2
+    )
+
+    traveller_amount = round(
+        traveller_amount,
+        2
+    )
+
+    distance_km = round(
+        distance_km,
+        2
+    )
+
+    return {
+
+        "distance_km":
+            distance_km,
+
+        "delivery_amount":
+            delivery_amount,
+
+        "platform_amount":
+            platform_amount,
+
+        "traveller_amount":
+            traveller_amount
+
+    }
+
+
+# ==========================================
 # GLOBAL LOCK
 # ==========================================
 #
-# A user is considered LOCKED when the user
-# is connected to any request which is not
-# completed.
+# A user is locked only when they are already
+# connected to a request which is not completed.
 #
-# This applies to BOTH:
-#
-# 1. Customer
-# 2. Traveller
-#
-# Pending request  -> LOCK
-# Accepted request -> LOCK
-# Payment pending  -> LOCK
-# Payment confirmed but not completed -> LOCK
-# Completed        -> UNLOCK
+# Distance finalization has NOTHING to do
+# with this lock.
 #
 # ==========================================
 
@@ -240,10 +446,6 @@ def check_global_request_lock(
 
     if active_request.status == "accepted":
 
-        # ----------------------------------
-        # BOTH PAYMENT CONFIRMED
-        # ----------------------------------
-
         if is_payment_confirmed(
             active_request
         ):
@@ -262,10 +464,6 @@ def check_global_request_lock(
 
             )
 
-        # ----------------------------------
-        # PAYMENT STILL PENDING
-        # ----------------------------------
-
         raise HTTPException(
 
             status_code=400,
@@ -282,7 +480,7 @@ def check_global_request_lock(
         )
 
     # ======================================
-    # ANY OTHER ACTIVE STATUS
+    # OTHER ACTIVE STATUS
     # ======================================
 
     raise HTTPException(
@@ -428,9 +626,7 @@ def signup(
         )
 
     hashed_password = password_hash.hash(
-
         data.password
-
     )
 
     new_user = User(
@@ -573,12 +769,6 @@ def create_request(
     # ======================================
     # GLOBAL LOCK
     # ======================================
-    #
-    # This blocks creating another request
-    # if the user already has any request
-    # which is not completed.
-    #
-    # ======================================
 
     check_global_request_lock(
 
@@ -641,71 +831,50 @@ def create_request(
         if not data.object_name:
 
             raise HTTPException(
-
                 status_code=400,
-
                 detail="Object name is required"
-
             )
 
         if not data.object_state:
 
             raise HTTPException(
-
                 status_code=400,
-
                 detail="State is required"
-
             )
 
         if not data.object_district:
 
             raise HTTPException(
-
                 status_code=400,
-
                 detail="District is required"
-
             )
 
         if not data.object_area:
 
             raise HTTPException(
-
                 status_code=400,
-
                 detail="Area is required"
-
             )
 
         if not data.object_vehicle_type:
 
             raise HTTPException(
-
                 status_code=400,
-
                 detail="Vehicle type is required"
-
             )
 
         if data.object_vehicle_type not in [
 
             "bike",
-
             "car",
-
             "small_truck",
-
             "walkable"
 
         ]:
 
             raise HTTPException(
-
                 status_code=400,
-
                 detail="Invalid vehicle type"
-
             )
 
     # ======================================
@@ -717,91 +886,64 @@ def create_request(
         if not data.pickup_state:
 
             raise HTTPException(
-
                 status_code=400,
-
                 detail="Pickup state is required"
-
             )
 
         if not data.pickup_district:
 
             raise HTTPException(
-
                 status_code=400,
-
                 detail="Pickup district is required"
-
             )
 
         if not data.pickup_area:
 
             raise HTTPException(
-
                 status_code=400,
-
                 detail="Pickup area is required"
-
             )
 
         if not data.drop_state:
 
             raise HTTPException(
-
                 status_code=400,
-
                 detail="Drop state is required"
-
             )
 
         if not data.drop_district:
 
             raise HTTPException(
-
                 status_code=400,
-
                 detail="Drop district is required"
-
             )
 
         if not data.drop_area:
 
             raise HTTPException(
-
                 status_code=400,
-
                 detail="Drop area is required"
-
             )
 
         if not data.pickup_vehicle_type:
 
             raise HTTPException(
-
                 status_code=400,
-
                 detail="Vehicle type is required"
-
             )
 
         if data.pickup_vehicle_type not in [
 
             "bike",
-
             "car",
-
             "small_truck",
-
             "walkable"
 
         ]:
 
             raise HTTPException(
-
                 status_code=400,
-
                 detail="Invalid vehicle type"
-
             )
 
     # ======================================
@@ -850,11 +992,25 @@ def create_request(
 
         status="pending",
 
+        # PRICING
+
+        distance_km=None,
+
+        delivery_amount=None,
+
+        platform_amount=None,
+
+        traveller_amount=None,
+
+        distance_finalized=False,
+
         # PAYMENT
 
         customer_payment_confirmed=False,
 
         traveller_payment_confirmed=False,
+
+        customer_paid_amount=None,
 
         payment_status="pending"
 
@@ -880,14 +1036,331 @@ def create_request(
         "status":
             new_request.status,
 
+        "distance_finalized":
+            new_request.distance_finalized,
+
         "customer_payment_confirmed":
             new_request.customer_payment_confirmed,
 
         "traveller_payment_confirmed":
             new_request.traveller_payment_confirmed,
 
+        "customer_paid_amount":
+            new_request.customer_paid_amount,
+
         "payment_status":
             new_request.payment_status
+
+    }
+
+
+# ==========================================
+# DYNAMIC PRICE CALCULATOR
+# ==========================================
+
+@app.post("/calculate-price")
+def calculate_price(
+
+    data: PriceCalculationRequest
+
+):
+
+    return {
+
+        "message":
+            "Price calculated successfully",
+
+        **calculate_trip_price(
+            data.distance_km
+        )
+
+    }
+
+
+# ==========================================
+# FINALIZE DISTANCE
+# ==========================================
+#
+# ONLY THE ASSIGNED TRAVELLER CAN FINALIZE.
+#
+# Customer CANNOT finalize.
+#
+# Finalization is OPTIONAL for continuing
+# the request.
+#
+# ==========================================
+
+@app.post(
+    "/requests/{request_id}/finalize-distance"
+)
+def finalize_distance(
+
+    request_id: int,
+
+    data: FinalizeDistanceRequest,
+
+    db: Session = Depends(get_db)
+
+):
+
+    # ======================================
+    # FIND REQUEST
+    # ======================================
+
+    delivery_request = (
+
+        db.query(DeliveryRequest)
+
+        .filter(
+
+            DeliveryRequest.id
+            == request_id
+
+        )
+
+        .first()
+
+    )
+
+    if not delivery_request:
+
+        raise HTTPException(
+
+            status_code=404,
+
+            detail="Request not found"
+
+        )
+
+    # ======================================
+    # REQUEST MUST BE ACCEPTED
+    # ======================================
+
+    if delivery_request.status != "accepted":
+
+        raise HTTPException(
+
+            status_code=400,
+
+            detail=(
+                "Distance can only be "
+                "finalized after the request "
+                "has been accepted."
+            )
+
+        )
+
+    # ======================================
+    # ONLY ASSIGNED TRAVELLER
+    # ======================================
+
+    if data.user_id != delivery_request.traveller_id:
+
+        raise HTTPException(
+
+            status_code=403,
+
+            detail=(
+                "Only the assigned traveller "
+                "can finalize the distance."
+            )
+
+        )
+
+    # ======================================
+    # CHECK IF ALREADY FINALIZED
+    # ======================================
+
+    if delivery_request.distance_finalized:
+
+        raise HTTPException(
+
+            status_code=400,
+
+            detail=(
+                "Distance has already been "
+                "finalized and cannot be changed."
+            )
+
+        )
+
+    # ======================================
+    # CALCULATE FINAL PRICE
+    # ======================================
+
+    price = calculate_trip_price(
+        data.distance_km
+    )
+
+    # ======================================
+    # SAVE FINALIZED VALUES
+    # ======================================
+
+    delivery_request.distance_km = (
+        price["distance_km"]
+    )
+
+    delivery_request.delivery_amount = (
+        price["delivery_amount"]
+    )
+
+    delivery_request.platform_amount = (
+        price["platform_amount"]
+    )
+
+    delivery_request.traveller_amount = (
+        price["traveller_amount"]
+    )
+
+    delivery_request.distance_finalized = True
+
+    db.commit()
+
+    db.refresh(delivery_request)
+
+    return {
+
+        "message":
+            "Distance and pricing finalized successfully",
+
+        "request_id":
+            delivery_request.id,
+
+        "distance_km":
+            delivery_request.distance_km,
+
+        "delivery_amount":
+            delivery_request.delivery_amount,
+
+        "platform_amount":
+            delivery_request.platform_amount,
+
+        "traveller_amount":
+            delivery_request.traveller_amount,
+
+        "distance_finalized":
+            delivery_request.distance_finalized
+
+    }
+
+
+# ==========================================
+# GET FINALIZED PRICE
+# ==========================================
+
+@app.get(
+    "/requests/{request_id}/price"
+)
+def get_request_price(
+
+    request_id: int,
+
+    user_id: int,
+
+    db: Session = Depends(get_db)
+
+):
+
+    delivery_request = (
+
+        db.query(DeliveryRequest)
+
+        .filter(
+
+            DeliveryRequest.id
+            == request_id
+
+        )
+
+        .first()
+
+    )
+
+    if not delivery_request:
+
+        raise HTTPException(
+
+            status_code=404,
+
+            detail="Request not found"
+
+        )
+
+    # ======================================
+    # SECURITY
+    # ======================================
+
+    if (
+
+        user_id
+        != delivery_request.customer_id
+
+        and
+
+        user_id
+        != delivery_request.traveller_id
+
+    ):
+
+        raise HTTPException(
+
+            status_code=403,
+
+            detail="You are not part of this request"
+
+        )
+
+    # ======================================
+    # NOT FINALIZED
+    # ======================================
+
+    if not delivery_request.distance_finalized:
+
+        return {
+
+            "request_id":
+                delivery_request.id,
+
+            "distance_finalized":
+                False,
+
+            "distance_km":
+                None,
+
+            "delivery_amount":
+                None,
+
+            "platform_amount":
+                None,
+
+            "traveller_amount":
+                None
+
+        }
+
+    # ======================================
+    # RETURN FINALIZED PRICE
+    # ======================================
+
+    return {
+
+        "request_id":
+            delivery_request.id,
+
+        "distance_finalized":
+            True,
+
+        "distance_km":
+            delivery_request.distance_km,
+
+        "delivery_amount":
+            delivery_request.delivery_amount,
+
+        "platform_amount":
+            delivery_request.platform_amount,
+
+        "traveller_amount":
+            delivery_request.traveller_amount
 
     }
 
@@ -1130,12 +1603,6 @@ def accept_request(
     # ======================================
     # GLOBAL LOCK
     # ======================================
-    #
-    # Traveller cannot accept another
-    # request while already having an
-    # active request.
-    #
-    # ======================================
 
     check_global_request_lock(
 
@@ -1236,20 +1703,40 @@ def accept_request(
     # ======================================
 
     delivery_request.traveller_id = (
-
         data.traveller_id
-
     )
 
     delivery_request.status = "accepted"
 
-    # Payment starts as pending
+    # ======================================
+    # RESET PRICING
+    # ======================================
+
+    delivery_request.distance_km = None
+
+    delivery_request.delivery_amount = None
+
+    delivery_request.platform_amount = None
+
+    delivery_request.traveller_amount = None
+
+    delivery_request.distance_finalized = False
+
+    # ======================================
+    # RESET PAYMENT
+    # ======================================
 
     delivery_request.customer_payment_confirmed = False
 
     delivery_request.traveller_payment_confirmed = False
 
     delivery_request.payment_status = "pending"
+
+    # ======================================
+    # RESET CUSTOMER PAID AMOUNT
+    # ======================================
+
+    delivery_request.customer_paid_amount = None
 
     db.commit()
 
@@ -1269,11 +1756,17 @@ def accept_request(
         "status":
             delivery_request.status,
 
+        "distance_finalized":
+            delivery_request.distance_finalized,
+
         "customer_payment_confirmed":
             delivery_request.customer_payment_confirmed,
 
         "traveller_payment_confirmed":
             delivery_request.traveller_payment_confirmed,
+
+        "customer_paid_amount":
+            delivery_request.customer_paid_amount,
 
         "payment_status":
             delivery_request.payment_status
@@ -1354,11 +1847,33 @@ def get_traveller_requests(
                 if customer
                 else None,
 
+            # PRICING
+
+            "distance_km":
+                request.distance_km,
+
+            "delivery_amount":
+                request.delivery_amount,
+
+            "platform_amount":
+                request.platform_amount,
+
+            "traveller_amount":
+                request.traveller_amount,
+
+            "distance_finalized":
+                request.distance_finalized,
+
+            # PAYMENT
+
             "customer_payment_confirmed":
                 request.customer_payment_confirmed,
 
             "traveller_payment_confirmed":
                 request.traveller_payment_confirmed,
+
+            "customer_paid_amount":
+                request.customer_paid_amount,
 
             "payment_status":
                 request.payment_status,
@@ -1500,6 +2015,9 @@ def traveller_payment_received(
         "customer_payment_confirmed":
             delivery_request.customer_payment_confirmed,
 
+        "customer_paid_amount":
+            delivery_request.customer_paid_amount,
+
         "payment_status":
             delivery_request.payment_status,
 
@@ -1640,6 +2158,9 @@ def customer_payment_sent(
         "traveller_payment_confirmed":
             delivery_request.traveller_payment_confirmed,
 
+        "customer_paid_amount":
+            delivery_request.customer_paid_amount,
+
         "payment_status":
             delivery_request.payment_status,
 
@@ -1752,15 +2273,11 @@ def get_customer_requests(
             if traveller:
 
                 traveller_name = (
-
                     traveller.name
-
                 )
 
                 traveller_mobile = (
-
                     traveller.mobile_number
-
                 )
 
         # ==================================
@@ -1832,6 +2349,23 @@ def get_customer_requests(
             "pickup_vehicle_type":
                 request.pickup_vehicle_type,
 
+            # PRICING
+
+            "distance_km":
+                request.distance_km,
+
+            "delivery_amount":
+                request.delivery_amount,
+
+            "platform_amount":
+                request.platform_amount,
+
+            "traveller_amount":
+                request.traveller_amount,
+
+            "distance_finalized":
+                request.distance_finalized,
+
             # PAYMENT
 
             "customer_payment_confirmed":
@@ -1839,6 +2373,11 @@ def get_customer_requests(
 
             "traveller_payment_confirmed":
                 request.traveller_payment_confirmed,
+
+            # CUSTOMER PAID AMOUNT
+
+            "customer_paid_amount":
+                request.customer_paid_amount,
 
             "payment_status":
                 request.payment_status,
@@ -1951,15 +2490,11 @@ def get_request_status(
         if traveller:
 
             traveller_name = (
-
                 traveller.name
-
             )
 
             traveller_mobile = (
-
                 traveller.mobile_number
-
             )
 
     return {
@@ -1982,11 +2517,33 @@ def get_request_status(
         "traveller_mobile":
             traveller_mobile,
 
+        # PRICING
+
+        "distance_km":
+            delivery_request.distance_km,
+
+        "delivery_amount":
+            delivery_request.delivery_amount,
+
+        "platform_amount":
+            delivery_request.platform_amount,
+
+        "traveller_amount":
+            delivery_request.traveller_amount,
+
+        "distance_finalized":
+            delivery_request.distance_finalized,
+
+        # PAYMENT
+
         "customer_payment_confirmed":
             delivery_request.customer_payment_confirmed,
 
         "traveller_payment_confirmed":
             delivery_request.traveller_payment_confirmed,
+
+        "customer_paid_amount":
+            delivery_request.customer_paid_amount,
 
         "payment_status":
             delivery_request.payment_status,
@@ -2071,9 +2628,7 @@ def get_contact(
     ):
 
         contact_user_id = (
-
             delivery_request.traveller_id
-
         )
 
     elif (
@@ -2084,9 +2639,7 @@ def get_contact(
     ):
 
         contact_user_id = (
-
             delivery_request.customer_id
-
         )
 
     else:
@@ -2160,6 +2713,23 @@ def get_contact(
 # ==========================================
 # COMPLETE REQUEST
 # ==========================================
+#
+# IMPORTANT:
+#
+# CUSTOMER NOW COMPLETES THE REQUEST.
+#
+# Before completing:
+#
+# 1. Customer must enter the actual
+#    amount paid.
+#
+# 2. Both customer and traveller
+#    payment confirmations must
+#    be completed.
+#
+# Distance finalization is NOT required.
+#
+# ==========================================
 
 @app.post(
     "/requests/{request_id}/complete"
@@ -2170,9 +2740,15 @@ def complete_request(
 
     user_id: int,
 
+    customer_paid_amount: float,
+
     db: Session = Depends(get_db)
 
 ):
+
+    # ======================================
+    # FIND REQUEST
+    # ======================================
 
     delivery_request = (
 
@@ -2200,12 +2776,12 @@ def complete_request(
         )
 
     # ======================================
-    # ONLY ASSIGNED TRAVELLER
+    # ONLY CUSTOMER CAN COMPLETE
     # ======================================
 
     if (
 
-        delivery_request.traveller_id
+        delivery_request.customer_id
         != user_id
 
     ):
@@ -2215,8 +2791,8 @@ def complete_request(
             status_code=403,
 
             detail=(
-                "Only the assigned traveller "
-                "can complete this request"
+                "Only the customer can "
+                "complete this request."
             )
 
         )
@@ -2236,7 +2812,24 @@ def complete_request(
         )
 
     # ======================================
-    # PAYMENT MUST BE COMPLETED
+    # VALIDATE CUSTOMER PAID AMOUNT
+    # ======================================
+
+    if customer_paid_amount <= 0:
+
+        raise HTTPException(
+
+            status_code=400,
+
+            detail=(
+                "Customer paid amount must "
+                "be greater than 0."
+            )
+
+        )
+
+    # ======================================
+    # PAYMENT MUST BE CONFIRMED
     # ======================================
 
     if not is_payment_confirmed(
@@ -2257,7 +2850,16 @@ def complete_request(
         )
 
     # ======================================
-    # COMPLETE
+    # SAVE CUSTOMER PAID AMOUNT
+    # ======================================
+
+    delivery_request.customer_paid_amount = round(
+        customer_paid_amount,
+        2
+    )
+
+    # ======================================
+    # COMPLETE REQUEST
     # ======================================
 
     delivery_request.status = "completed"
@@ -2275,7 +2877,10 @@ def complete_request(
             delivery_request.id,
 
         "status":
-            delivery_request.status
+            delivery_request.status,
+
+        "customer_paid_amount":
+            delivery_request.customer_paid_amount
 
     }
 

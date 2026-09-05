@@ -100,6 +100,7 @@
 
             .payment-pending {
                 color: #856404;
+                font-weight: bold;
             }
 
             .success-message {
@@ -114,11 +115,6 @@
 
             .payment-success {
                 color: green;
-                font-weight: bold;
-            }
-
-            .payment-pending {
-                color: #856404;
                 font-weight: bold;
             }
 
@@ -144,6 +140,183 @@
                 opacity: 0.6;
                 cursor: not-allowed;
             }
+
+            /* =========================================
+               PRICE CALCULATOR
+            ========================================= */
+
+            .price-calculator {
+                margin-top: 18px;
+                padding: 18px;
+                border-radius: 10px;
+                background: #f8f9fa;
+                border: 1px solid #ddd;
+            }
+
+            .price-calculator h4 {
+                margin-top: 0;
+                margin-bottom: 12px;
+            }
+
+            .distance-input {
+                width: 100%;
+                box-sizing: border-box;
+                padding: 11px;
+                border: 1px solid #ccc;
+                border-radius: 8px;
+                font-size: 16px;
+                margin-bottom: 10px;
+            }
+
+            .calculate-price-button {
+                padding: 10px 16px;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: bold;
+            }
+
+            .calculate-price-button:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+            }
+
+            .price-result {
+                margin-top: 15px;
+                padding: 14px;
+                border-radius: 8px;
+                background: white;
+                border: 1px solid #ddd;
+                line-height: 1.9;
+            }
+
+            .price-row {
+                display: flex;
+                justify-content: space-between;
+                gap: 15px;
+            }
+
+            .price-total {
+                font-size: 18px;
+                font-weight: bold;
+            }
+
+            .price-traveller {
+                color: #155724;
+                font-weight: bold;
+            }
+
+            .price-platform {
+                color: #555;
+            }
+
+            .price-finalized {
+                margin-top: 18px;
+                padding: 15px;
+                border-radius: 8px;
+                background: #d4edda;
+                border: 1px solid #b7dfc1;
+                color: #155724;
+                line-height: 1.9;
+            }
+
+            .price-finalized-title {
+                font-size: 17px;
+                font-weight: bold;
+                margin-bottom: 8px;
+            }
+
+            .calculator-message {
+                margin-top: 10px;
+                font-weight: bold;
+            }
+
+            .calculator-error {
+                color: red;
+            }
+
+            .calculator-success {
+                color: green;
+            }
+
+            .payment-disabled-message {
+                margin-top: 12px;
+                padding: 10px;
+                border-radius: 8px;
+                background: #fff3cd;
+                color: #856404;
+                font-weight: bold;
+            }
+
+            /* =========================================
+               COMPLETE REQUEST
+            ========================================= */
+
+            .complete-section {
+                margin-top: 18px;
+                padding: 18px;
+                border-radius: 10px;
+                background: #f8f9fa;
+                border: 1px solid #ddd;
+            }
+
+            .complete-section h4 {
+                margin-top: 0;
+                margin-bottom: 10px;
+            }
+
+            .actual-paid-input {
+                width: 100%;
+                box-sizing: border-box;
+                padding: 11px;
+                border: 1px solid #ccc;
+                border-radius: 8px;
+                font-size: 16px;
+                margin-top: 8px;
+                margin-bottom: 10px;
+            }
+
+            .complete-request-button {
+                padding: 11px 18px;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: bold;
+            }
+
+            .complete-request-button:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+            }
+
+            .complete-disabled-message {
+                margin-top: 10px;
+                padding: 10px;
+                border-radius: 8px;
+                background: #fff3cd;
+                color: #856404;
+                font-weight: bold;
+                line-height: 1.5;
+            }
+
+            .complete-ready-message {
+                margin-top: 10px;
+                padding: 10px;
+                border-radius: 8px;
+                background: #d4edda;
+                color: #155724;
+                font-weight: bold;
+                line-height: 1.5;
+            }
+
+            .actual-paid-display {
+                margin-top: 12px;
+                padding: 12px;
+                border-radius: 8px;
+                background: white;
+                border: 1px solid #ddd;
+                line-height: 1.8;
+            }
         </style>
     </head>
 
@@ -163,9 +336,19 @@
                 <!-- ========================================= -->
 
                 <div class="request-type-buttons">
-                    <button type="button" onclick="selectRequestType('object')">Object</button>
+                    <button
+                        type="button"
+                        onclick="selectRequestType('object')"
+                    >
+                        Object
+                    </button>
 
-                    <button type="button" onclick="selectRequestType('pickup')">Pickup</button>
+                    <button
+                        type="button"
+                        onclick="selectRequestType('pickup')"
+                    >
+                        Pickup
+                    </button>
                 </div>
 
                 <br />
@@ -182,9 +365,16 @@
                     <div id="objectSection" style="display: none">
                         <h3>Object Request</h3>
 
-                        <input type="text" id="objectName" placeholder="What is the object?" />
+                        <input
+                            type="text"
+                            id="objectName"
+                            placeholder="What is the object?"
+                        />
 
-                        <select id="objectState" onchange="loadObjectDistricts()">
+                        <select
+                            id="objectState"
+                            onchange="loadObjectDistricts()"
+                        >
                             <option value="">Select State</option>
                         </select>
 
@@ -192,32 +382,48 @@
                             <option value="">Select District</option>
                         </select>
 
-                        <input type="text" id="objectArea" placeholder="Enter Area" />
+                        <input
+                            type="text"
+                            id="objectArea"
+                            placeholder="Enter Area"
+                        />
 
                         <h3>Which vehicle is suitable?</h3>
 
                         <div class="vehicle-options">
                             <label>
-                                <input type="radio" name="objectVehicle" value="bike" />
-
+                                <input
+                                    type="radio"
+                                    name="objectVehicle"
+                                    value="bike"
+                                />
                                 Bike
                             </label>
 
                             <label>
-                                <input type="radio" name="objectVehicle" value="car" />
-
+                                <input
+                                    type="radio"
+                                    name="objectVehicle"
+                                    value="car"
+                                />
                                 Car
                             </label>
 
                             <label>
-                                <input type="radio" name="objectVehicle" value="small_truck" />
-
+                                <input
+                                    type="radio"
+                                    name="objectVehicle"
+                                    value="small_truck"
+                                />
                                 Small Truck
                             </label>
 
                             <label>
-                                <input type="radio" name="objectVehicle" value="walkable" />
-
+                                <input
+                                    type="radio"
+                                    name="objectVehicle"
+                                    value="walkable"
+                                />
                                 Walkable
                             </label>
                         </div>
@@ -234,29 +440,47 @@
 
                         <h3>Pickup Location</h3>
 
-                        <select id="pickupState" onchange="loadPickupDistricts()">
+                        <select
+                            id="pickupState"
+                            onchange="loadPickupDistricts()"
+                        >
                             <option value="">Select Pickup State</option>
                         </select>
 
                         <select id="pickupDistrict" disabled>
-                            <option value="">Select Pickup District</option>
+                            <option value="">
+                                Select Pickup District
+                            </option>
                         </select>
 
-                        <input type="text" id="pickupArea" placeholder="Enter Pickup Area" />
+                        <input
+                            type="text"
+                            id="pickupArea"
+                            placeholder="Enter Pickup Area"
+                        />
 
                         <!-- DROP -->
 
                         <h3>Drop Location</h3>
 
-                        <select id="dropState" onchange="loadDropDistricts()">
+                        <select
+                            id="dropState"
+                            onchange="loadDropDistricts()"
+                        >
                             <option value="">Select Drop State</option>
                         </select>
 
                         <select id="dropDistrict" disabled>
-                            <option value="">Select Drop District</option>
+                            <option value="">
+                                Select Drop District
+                            </option>
                         </select>
 
-                        <input type="text" id="dropArea" placeholder="Enter Drop Area" />
+                        <input
+                            type="text"
+                            id="dropArea"
+                            placeholder="Enter Drop Area"
+                        />
 
                         <!-- VEHICLE -->
 
@@ -264,26 +488,38 @@
 
                         <div class="vehicle-options">
                             <label>
-                                <input type="radio" name="pickupVehicle" value="bike" />
-
+                                <input
+                                    type="radio"
+                                    name="pickupVehicle"
+                                    value="bike"
+                                />
                                 Bike
                             </label>
 
                             <label>
-                                <input type="radio" name="pickupVehicle" value="car" />
-
+                                <input
+                                    type="radio"
+                                    name="pickupVehicle"
+                                    value="car"
+                                />
                                 Car
                             </label>
 
                             <label>
-                                <input type="radio" name="pickupVehicle" value="small_truck" />
-
+                                <input
+                                    type="radio"
+                                    name="pickupVehicle"
+                                    value="small_truck"
+                                />
                                 Small Truck
                             </label>
 
                             <label>
-                                <input type="radio" name="pickupVehicle" value="walkable" />
-
+                                <input
+                                    type="radio"
+                                    name="pickupVehicle"
+                                    value="walkable"
+                                />
                                 Walkable
                             </label>
                         </div>
@@ -295,7 +531,12 @@
                     <!-- SEND REQUEST -->
                     <!-- ========================================= -->
 
-                    <button type="submit" id="sendRequestButton">Send Request</button>
+                    <button
+                        type="submit"
+                        id="sendRequestButton"
+                    >
+                        Send Request
+                    </button>
                 </form>
 
                 <p id="message"></p>
@@ -308,10 +549,17 @@
                     <h2>My Requests</h2>
 
                     <div id="myRequests">
-                        <div class="no-request">Loading your requests...</div>
+                        <div class="no-request">
+                            Loading your requests...
+                        </div>
                     </div>
 
-                    <p class="refresh-text">Request status is checked automatically.</p>
+                    <p class="refresh-text">
+                        Request status is checked when you perform an
+                        action. Your entered distance and actual paid
+                        amount will stay unchanged until you change them
+                        or the traveller finalizes the pricing.
+                    </p>
                 </div>
 
                 <br />
@@ -320,7 +568,12 @@
                 <!-- BACK -->
                 <!-- ========================================= -->
 
-                <button type="button" onclick="goBack()">Back to Dashboard</button>
+                <button
+                    type="button"
+                    onclick="goBack()"
+                >
+                    Back to Dashboard
+                </button>
             </div>
         </div>
 
@@ -332,13 +585,30 @@
             let selectedRequestType = "";
 
             // =====================================================
-            // CUSTOMER PAYMENT LOCK
+            // CUSTOMER REQUEST LOCK
             // =====================================================
-            // If the customer has an active request whose payment
-            // is not fully confirmed, another request cannot be created.
-            // Backend also enforces this rule.
-            // =====================================================
+
             let customerPaymentBlocked = false;
+
+            // =====================================================
+            // DISTANCE DRAFTS
+            // =====================================================
+
+            const distanceDrafts = {};
+
+            const pricingTimers = {};
+
+            const pricingRequestVersions = {};
+
+            // =====================================================
+            // CUSTOMER PAID AMOUNT DRAFTS
+            // =====================================================
+            //
+            // Stores the actual paid amount only in the browser
+            // until the customer clicks Complete Request.
+            // =====================================================
+
+            const customerPaidDrafts = {};
 
             // =====================================================
             // LOCATION DATA
@@ -512,7 +782,10 @@
                     "Surguja",
                 ],
 
-                Goa: ["North Goa", "South Goa"],
+                Goa: [
+                    "North Goa",
+                    "South Goa",
+                ],
 
                 Gujarat: [
                     "Ahmedabad",
@@ -856,7 +1129,14 @@
                     "Udaipur",
                 ],
 
-                Sikkim: ["Gangtok", "Mangan", "Namchi", "Pakyong", "Soreng", "Gyalshing"],
+                Sikkim: [
+                    "Gangtok",
+                    "Mangan",
+                    "Namchi",
+                    "Pakyong",
+                    "Soreng",
+                    "Gyalshing",
+                ],
 
                 Telangana: [
                     "Adilabad",
@@ -1090,7 +1370,12 @@
                     "Udhampur",
                 ],
 
-                Puducherry: ["Puducherry", "Karaikal", "Mahe", "Yanam"],
+                Puducherry: [
+                    "Puducherry",
+                    "Karaikal",
+                    "Mahe",
+                    "Yanam",
+                ],
             };
 
             // =====================================================
@@ -1100,9 +1385,7 @@
             function loadStates() {
                 const stateLists = [
                     document.getElementById("objectState"),
-
                     document.getElementById("pickupState"),
-
                     document.getElementById("dropState"),
                 ];
 
@@ -1110,10 +1393,10 @@
 
                 stateLists.forEach(function (select) {
                     states.forEach(function (state) {
-                        const option = document.createElement("option");
+                        const option =
+                            document.createElement("option");
 
                         option.value = state;
-
                         option.textContent = state;
 
                         select.appendChild(option);
@@ -1128,23 +1411,24 @@
             function selectRequestType(type) {
                 selectedRequestType = type;
 
-                const objectSection = document.getElementById("objectSection");
+                const objectSection =
+                    document.getElementById("objectSection");
 
-                const pickupSection = document.getElementById("pickupSection");
+                const pickupSection =
+                    document.getElementById("pickupSection");
 
-                const message = document.getElementById("message");
+                const message =
+                    document.getElementById("message");
 
                 message.textContent = "";
 
                 if (type === "object") {
                     objectSection.style.display = "block";
-
                     pickupSection.style.display = "none";
                 }
 
                 if (type === "pickup") {
                     objectSection.style.display = "none";
-
                     pickupSection.style.display = "block";
                 }
             }
@@ -1154,13 +1438,14 @@
             // =====================================================
 
             function loadObjectDistricts() {
-                const state = document.getElementById("objectState").value;
+                const state =
+                    document.getElementById("objectState").value;
 
-                const districtSelect = document.getElementById("objectDistrict");
+                const districtSelect =
+                    document.getElementById("objectDistrict");
 
-                districtSelect.innerHTML = `<option value="">
-            Select District
-        </option>`;
+                districtSelect.innerHTML =
+                    `<option value="">Select District</option>`;
 
                 districtSelect.disabled = true;
 
@@ -1169,10 +1454,10 @@
                 }
 
                 locationData[state].forEach(function (district) {
-                    const option = document.createElement("option");
+                    const option =
+                        document.createElement("option");
 
                     option.value = district;
-
                     option.textContent = district;
 
                     districtSelect.appendChild(option);
@@ -1186,13 +1471,14 @@
             // =====================================================
 
             function loadPickupDistricts() {
-                const state = document.getElementById("pickupState").value;
+                const state =
+                    document.getElementById("pickupState").value;
 
-                const districtSelect = document.getElementById("pickupDistrict");
+                const districtSelect =
+                    document.getElementById("pickupDistrict");
 
-                districtSelect.innerHTML = `<option value="">
-            Select Pickup District
-        </option>`;
+                districtSelect.innerHTML =
+                    `<option value="">Select Pickup District</option>`;
 
                 districtSelect.disabled = true;
 
@@ -1201,10 +1487,10 @@
                 }
 
                 locationData[state].forEach(function (district) {
-                    const option = document.createElement("option");
+                    const option =
+                        document.createElement("option");
 
                     option.value = district;
-
                     option.textContent = district;
 
                     districtSelect.appendChild(option);
@@ -1218,13 +1504,14 @@
             // =====================================================
 
             function loadDropDistricts() {
-                const state = document.getElementById("dropState").value;
+                const state =
+                    document.getElementById("dropState").value;
 
-                const districtSelect = document.getElementById("dropDistrict");
+                const districtSelect =
+                    document.getElementById("dropDistrict");
 
-                districtSelect.innerHTML = `<option value="">
-            Select Drop District
-        </option>`;
+                districtSelect.innerHTML =
+                    `<option value="">Select Drop District</option>`;
 
                 districtSelect.disabled = true;
 
@@ -1233,10 +1520,10 @@
                 }
 
                 locationData[state].forEach(function (district) {
-                    const option = document.createElement("option");
+                    const option =
+                        document.createElement("option");
 
                     option.value = district;
-
                     option.textContent = district;
 
                     districtSelect.appendChild(option);
@@ -1246,23 +1533,40 @@
             }
 
             // =====================================================
-            // CHECK WHETHER CUSTOMER CAN CREATE A NEW REQUEST
+            // CHECK WHETHER CUSTOMER CAN CREATE
             // =====================================================
-            function updateCreateRequestLock(requests) {
-                customerPaymentBlocked = (requests || []).some(function (request) {
-                    return request.status !== "completed" &&
-                        request.status !== "cancelled" &&
-                        !(request.customer_payment_confirmed === true &&
-                          request.traveller_payment_confirmed === true);
-                });
+            //
+            // IMPORTANT:
+            // Customer remains locked while ANY request is pending
+            // or accepted.
+            //
+            // Payment confirmation does NOT unlock the customer.
+            //
+            // Only completed/cancelled requests are unlocked.
+            // =====================================================
 
-                const button = document.getElementById("sendRequestButton");
+            function updateCreateRequestLock(requests) {
+                customerPaymentBlocked =
+                    (requests || []).some(function (request) {
+                        return (
+                            request.status !== "completed" &&
+                            request.status !== "cancelled"
+                        );
+                    });
+
+                const button =
+                    document.getElementById(
+                        "sendRequestButton"
+                    );
 
                 if (button) {
-                    button.disabled = customerPaymentBlocked;
-                    button.textContent = customerPaymentBlocked
-                        ? "Payment Confirmation Pending"
-                        : "Send Request";
+                    button.disabled =
+                        customerPaymentBlocked;
+
+                    button.textContent =
+                        customerPaymentBlocked
+                            ? "Current Request Active"
+                            : "Send Request";
                 }
             }
 
@@ -1270,185 +1574,834 @@
             // FORM SUBMIT
             // =====================================================
 
-            document.getElementById("requestForm").addEventListener("submit", async function (event) {
-                event.preventDefault();
+            document
+                .getElementById("requestForm")
+                .addEventListener(
+                    "submit",
+                    async function (event) {
+                        event.preventDefault();
 
-                const message = document.getElementById("message");
+                        const message =
+                            document.getElementById(
+                                "message"
+                            );
 
-                if (customerPaymentBlocked) {
-                    message.textContent =
-                        "Complete the payment confirmation for your current request before creating another request.";
-                    message.className = "error-message";
-                    return;
-                }
+                        if (customerPaymentBlocked) {
+                            message.textContent =
+                                "Complete your current request before creating another request.";
 
-                if (!selectedRequestType) {
-                    message.textContent = "Please select Object or Pickup.";
+                            message.className =
+                                "error-message";
 
-                    message.className = "error-message";
+                            return;
+                        }
 
-                    return;
-                }
+                        if (!selectedRequestType) {
+                            message.textContent =
+                                "Please select Object or Pickup.";
 
-                const customerId = localStorage.getItem("userId");
+                            message.className =
+                                "error-message";
 
-                if (!customerId) {
-                    message.textContent = "Please login again.";
+                            return;
+                        }
 
-                    message.className = "error-message";
+                        const customerId =
+                            localStorage.getItem(
+                                "userId"
+                            );
 
-                    return;
-                }
+                        if (!customerId) {
+                            message.textContent =
+                                "Please login again.";
 
-                // =========================================
-                // OBJECT REQUEST
-                // =========================================
+                            message.className =
+                                "error-message";
 
-                if (selectedRequestType === "object") {
-                    const objectName = document.getElementById("objectName").value.trim();
+                            return;
+                        }
 
-                    const objectState = document.getElementById("objectState").value;
+                        // =========================================
+                        // OBJECT REQUEST
+                        // =========================================
 
-                    const objectDistrict = document.getElementById("objectDistrict").value;
+                        if (
+                            selectedRequestType ===
+                            "object"
+                        ) {
+                            const objectName =
+                                document
+                                    .getElementById(
+                                        "objectName"
+                                    )
+                                    .value.trim();
 
-                    const objectArea = document.getElementById("objectArea").value.trim();
+                            const objectState =
+                                document.getElementById(
+                                    "objectState"
+                                ).value;
 
-                    const vehicle = document.querySelector('input[name="objectVehicle"]:checked');
+                            const objectDistrict =
+                                document.getElementById(
+                                    "objectDistrict"
+                                ).value;
 
-                    if (!objectName || !objectState || !objectDistrict || !objectArea || !vehicle) {
-                        message.textContent = "Please fill all object details.";
+                            const objectArea =
+                                document
+                                    .getElementById(
+                                        "objectArea"
+                                    )
+                                    .value.trim();
 
-                        message.className = "error-message";
+                            const vehicle =
+                                document.querySelector(
+                                    'input[name="objectVehicle"]:checked'
+                                );
 
-                        return;
+                            if (
+                                !objectName ||
+                                !objectState ||
+                                !objectDistrict ||
+                                !objectArea ||
+                                !vehicle
+                            ) {
+                                message.textContent =
+                                    "Please fill all object details.";
+
+                                message.className =
+                                    "error-message";
+
+                                return;
+                            }
+
+                            const requestData = {
+                                customer_id:
+                                    Number(customerId),
+
+                                request_type:
+                                    "object",
+
+                                object_name:
+                                    objectName,
+
+                                object_state:
+                                    objectState,
+
+                                object_district:
+                                    objectDistrict,
+
+                                object_area:
+                                    objectArea,
+
+                                object_vehicle_type:
+                                    vehicle.value,
+                            };
+
+                            await sendRequest(
+                                requestData,
+                                message
+                            );
+
+                            return;
+                        }
+
+                        // =========================================
+                        // PICKUP REQUEST
+                        // =========================================
+
+                        if (
+                            selectedRequestType ===
+                            "pickup"
+                        ) {
+                            const pickupState =
+                                document.getElementById(
+                                    "pickupState"
+                                ).value;
+
+                            const pickupDistrict =
+                                document.getElementById(
+                                    "pickupDistrict"
+                                ).value;
+
+                            const pickupArea =
+                                document
+                                    .getElementById(
+                                        "pickupArea"
+                                    )
+                                    .value.trim();
+
+                            const dropState =
+                                document.getElementById(
+                                    "dropState"
+                                ).value;
+
+                            const dropDistrict =
+                                document.getElementById(
+                                    "dropDistrict"
+                                ).value;
+
+                            const dropArea =
+                                document
+                                    .getElementById(
+                                        "dropArea"
+                                    )
+                                    .value.trim();
+
+                            const vehicle =
+                                document.querySelector(
+                                    'input[name="pickupVehicle"]:checked'
+                                );
+
+                            if (
+                                !pickupState ||
+                                !pickupDistrict ||
+                                !pickupArea ||
+                                !dropState ||
+                                !dropDistrict ||
+                                !dropArea ||
+                                !vehicle
+                            ) {
+                                message.textContent =
+                                    "Please fill all pickup and drop details.";
+
+                                message.className =
+                                    "error-message";
+
+                                return;
+                            }
+
+                            const requestData = {
+                                customer_id:
+                                    Number(customerId),
+
+                                request_type:
+                                    "pickup",
+
+                                pickup_state:
+                                    pickupState,
+
+                                pickup_district:
+                                    pickupDistrict,
+
+                                pickup_area:
+                                    pickupArea,
+
+                                drop_state:
+                                    dropState,
+
+                                drop_district:
+                                    dropDistrict,
+
+                                drop_area:
+                                    dropArea,
+
+                                pickup_vehicle_type:
+                                    vehicle.value,
+                            };
+
+                            await sendRequest(
+                                requestData,
+                                message
+                            );
+                        }
                     }
-
-                    const requestData = {
-                        customer_id: Number(customerId),
-
-                        request_type: "object",
-
-                        object_name: objectName,
-
-                        object_state: objectState,
-
-                        object_district: objectDistrict,
-
-                        object_area: objectArea,
-
-                        object_vehicle_type: vehicle.value,
-                    };
-
-                    await sendRequest(requestData, message);
-
-                    return;
-                }
-
-                // =========================================
-                // PICKUP REQUEST
-                // =========================================
-
-                if (selectedRequestType === "pickup") {
-                    const pickupState = document.getElementById("pickupState").value;
-
-                    const pickupDistrict = document.getElementById("pickupDistrict").value;
-
-                    const pickupArea = document.getElementById("pickupArea").value.trim();
-
-                    const dropState = document.getElementById("dropState").value;
-
-                    const dropDistrict = document.getElementById("dropDistrict").value;
-
-                    const dropArea = document.getElementById("dropArea").value.trim();
-
-                    const vehicle = document.querySelector('input[name="pickupVehicle"]:checked');
-
-                    if (
-                        !pickupState ||
-                        !pickupDistrict ||
-                        !pickupArea ||
-                        !dropState ||
-                        !dropDistrict ||
-                        !dropArea ||
-                        !vehicle
-                    ) {
-                        message.textContent = "Please fill all pickup and drop details.";
-
-                        message.className = "error-message";
-
-                        return;
-                    }
-
-                    const requestData = {
-                        customer_id: Number(customerId),
-
-                        request_type: "pickup",
-
-                        pickup_state: pickupState,
-
-                        pickup_district: pickupDistrict,
-
-                        pickup_area: pickupArea,
-
-                        drop_state: dropState,
-
-                        drop_district: dropDistrict,
-
-                        drop_area: dropArea,
-
-                        pickup_vehicle_type: vehicle.value,
-                    };
-
-                    await sendRequest(requestData, message);
-                }
-            });
+                );
 
             // =====================================================
             // SEND REQUEST
             // =====================================================
 
-            async function sendRequest(requestData, message) {
+            async function sendRequest(
+                requestData,
+                message
+            ) {
                 try {
-                    const response = await fetch("/requests", {
-                        method: "POST",
+                    const response =
+                        await fetch(
+                            "/requests",
+                            {
+                                method: "POST",
 
-                        headers: {
-                            "Content-Type": "application/json",
-                        },
+                                headers: {
+                                    "Content-Type":
+                                        "application/json",
+                                },
 
-                        body: JSON.stringify(requestData),
-                    });
+                                body: JSON.stringify(
+                                    requestData
+                                ),
+                            }
+                        );
 
-                    const result = await response.json();
+                    const result =
+                        await response.json();
 
                     if (response.ok) {
-                        message.textContent = "Request sent successfully!";
+                        message.textContent =
+                            "Request sent successfully!";
 
-                        message.className = "success-message";
+                        message.className =
+                            "success-message";
 
-                        document.getElementById("requestForm").reset();
+                        document
+                            .getElementById(
+                                "requestForm"
+                            )
+                            .reset();
 
-                        selectedRequestType = "";
+                        selectedRequestType =
+                            "";
 
-                        document.getElementById("objectSection").style.display = "none";
+                        document.getElementById(
+                            "objectSection"
+                        ).style.display = "none";
 
-                        document.getElementById("pickupSection").style.display = "none";
+                        document.getElementById(
+                            "pickupSection"
+                        ).style.display = "none";
 
-                        // Reload customer requests
-
-                        loadMyRequests();
+                        await loadMyRequests();
                     } else {
-                        message.textContent = result.detail || "Failed to create request.";
+                        message.textContent =
+                            result.detail ||
+                            "Failed to create request.";
 
-                        message.className = "error-message";
+                        message.className =
+                            "error-message";
                     }
                 } catch (error) {
                     console.error(error);
 
-                    message.textContent = "Unable to connect to server.";
+                    message.textContent =
+                        "Unable to connect to server.";
 
-                    message.className = "error-message";
+                    message.className =
+                        "error-message";
                 }
+            }
+
+            // =====================================================
+            // HANDLE DISTANCE INPUT
+            // =====================================================
+
+            function handleDistanceInput(
+                requestId
+            ) {
+                const input =
+                    document.getElementById(
+                        `distance-input-${requestId}`
+                    );
+
+                if (!input) {
+                    return;
+                }
+
+                distanceDrafts[requestId] =
+                    input.value;
+
+                calculatePrice(requestId);
+            }
+
+            // =====================================================
+            // DYNAMIC PRICE CALCULATOR
+            // =====================================================
+
+            async function calculatePrice(
+                requestId
+            ) {
+                const input =
+                    document.getElementById(
+                        `distance-input-${requestId}`
+                    );
+
+                const resultBox =
+                    document.getElementById(
+                        `price-result-${requestId}`
+                    );
+
+                const message =
+                    document.getElementById(
+                        `calculator-message-${requestId}`
+                    );
+
+                if (
+                    !input ||
+                    !resultBox ||
+                    !message
+                ) {
+                    return;
+                }
+
+                const rawValue =
+                    input.value;
+
+                const distance =
+                    parseFloat(rawValue);
+
+                pricingRequestVersions[
+                    requestId
+                ] =
+                    (
+                        pricingRequestVersions[
+                            requestId
+                        ] || 0
+                    ) + 1;
+
+                const version =
+                    pricingRequestVersions[
+                        requestId
+                    ];
+
+                if (
+                    isNaN(distance) ||
+                    distance <= 0
+                ) {
+                    resultBox.style.display =
+                        "none";
+
+                    message.textContent =
+                        "Please enter a valid distance greater than 0 km.";
+
+                    message.className =
+                        "calculator-message calculator-error";
+
+                    clearTimeout(
+                        pricingTimers[
+                            requestId
+                        ]
+                    );
+
+                    return;
+                }
+
+                message.textContent =
+                    "Calculating...";
+
+                message.className =
+                    "calculator-message";
+
+                clearTimeout(
+                    pricingTimers[
+                        requestId
+                    ]
+                );
+
+                pricingTimers[
+                    requestId
+                ] =
+                    setTimeout(
+                        async function () {
+                            try {
+                                const response =
+                                    await fetch(
+                                        "/calculate-price",
+                                        {
+                                            method: "POST",
+
+                                            headers: {
+                                                "Content-Type":
+                                                    "application/json",
+                                            },
+
+                                            body: JSON.stringify(
+                                                {
+                                                    distance_km:
+                                                        distance,
+                                                }
+                                            ),
+                                        }
+                                    );
+
+                                const result =
+                                    await response.json();
+
+                                if (
+                                    pricingRequestVersions[
+                                        requestId
+                                    ] !== version
+                                ) {
+                                    return;
+                                }
+
+                                const currentInput =
+                                    document.getElementById(
+                                        `distance-input-${requestId}`
+                                    );
+
+                                if (
+                                    !currentInput ||
+                                    currentInput.value !==
+                                        rawValue
+                                ) {
+                                    return;
+                                }
+
+                                if (!response.ok) {
+                                    resultBox.style.display =
+                                        "none";
+
+                                    message.textContent =
+                                        result.detail ||
+                                        "Unable to calculate price.";
+
+                                    message.className =
+                                        "calculator-message calculator-error";
+
+                                    return;
+                                }
+
+                                const previewDistance =
+                                    document.getElementById(
+                                        `preview-distance-${requestId}`
+                                    );
+
+                                const previewDelivery =
+                                    document.getElementById(
+                                        `preview-delivery-${requestId}`
+                                    );
+
+                                const previewTraveller =
+                                    document.getElementById(
+                                        `preview-traveller-${requestId}`
+                                    );
+
+                                const previewPlatform =
+                                    document.getElementById(
+                                        `preview-platform-${requestId}`
+                                    );
+
+                                if (
+                                    previewDistance
+                                ) {
+                                    previewDistance.textContent =
+                                        Number(
+                                            result.distance_km
+                                        ).toFixed(2) +
+                                        " km";
+                                }
+
+                                if (
+                                    previewDelivery
+                                ) {
+                                    previewDelivery.textContent =
+                                        "₹" +
+                                        Number(
+                                            result.delivery_amount
+                                        ).toFixed(2);
+                                }
+
+                                if (
+                                    previewTraveller
+                                ) {
+                                    previewTraveller.textContent =
+                                        "₹" +
+                                        Number(
+                                            result.traveller_amount
+                                        ).toFixed(2);
+                                }
+
+                                if (
+                                    previewPlatform
+                                ) {
+                                    previewPlatform.textContent =
+                                        "₹" +
+                                        Number(
+                                            result.platform_amount
+                                        ).toFixed(2);
+                                }
+
+                                resultBox.style.display =
+                                    "block";
+
+                                message.textContent =
+                                    "Price calculated. You can change the distance and calculate again.";
+
+                                message.className =
+                                    "calculator-message calculator-success";
+                            } catch (error) {
+                                if (
+                                    pricingRequestVersions[
+                                        requestId
+                                    ] !== version
+                                ) {
+                                    return;
+                                }
+
+                                const currentInput =
+                                    document.getElementById(
+                                        `distance-input-${requestId}`
+                                    );
+
+                                if (
+                                    !currentInput ||
+                                    currentInput.value !==
+                                        rawValue
+                                ) {
+                                    return;
+                                }
+
+                                console.error(
+                                    "Price calculation error:",
+                                    error
+                                );
+
+                                resultBox.style.display =
+                                    "none";
+
+                                message.textContent =
+                                    "Unable to connect to server.";
+
+                                message.className =
+                                    "calculator-message calculator-error";
+                            }
+                        },
+                        300
+                    );
+            }
+
+            // =====================================================
+            // CREATE PRICE CALCULATOR
+            // =====================================================
+            //
+            // Customer can VIEW and CALCULATE only.
+            //
+            // Customer CANNOT finalize distance.
+            //
+            // Only assigned traveller can finalize.
+            // =====================================================
+
+            function createPriceCalculator(
+                request
+            ) {
+                const requestId =
+                    request.id;
+
+                // =========================================
+                // FINALIZED BY TRAVELLER
+                // =========================================
+
+                if (
+                    request.distance_finalized ===
+                    true
+                ) {
+                    delete distanceDrafts[
+                        requestId
+                    ];
+
+                    clearTimeout(
+                        pricingTimers[
+                            requestId
+                        ]
+                    );
+
+                    return `
+                        <div class="price-finalized">
+
+                            <div class="price-finalized-title">
+                                ✓ Distance & Pricing Finalized
+                            </div>
+
+                            <div>
+                                <strong>Distance:</strong>
+                                ${Number(
+                                    request.distance_km ||
+                                        0
+                                ).toFixed(2)}
+                                km
+                            </div>
+
+                            <div>
+                                <strong>Customer Pays:</strong>
+                                ₹${Number(
+                                    request.delivery_amount ||
+                                        0
+                                ).toFixed(2)}
+                            </div>
+
+                            <div class="price-traveller">
+                                <strong>Traveller Gets:</strong>
+                                ₹${Number(
+                                    request.traveller_amount ||
+                                        0
+                                ).toFixed(2)}
+                            </div>
+
+                            <div class="price-platform">
+                                <strong>Platform Amount:</strong>
+                                ₹${Number(
+                                    request.platform_amount ||
+                                        0
+                                ).toFixed(2)}
+                            </div>
+
+                            <div style="margin-top:8px;">
+                                <strong>
+                                    ✓ Final pricing is locked by the traveller.
+                                </strong>
+                            </div>
+
+                        </div>
+                    `;
+                }
+
+                // =========================================
+                // UNSAVED CUSTOMER DISTANCE
+                // =========================================
+
+                const draftDistance =
+                    distanceDrafts[
+                        requestId
+                    ] !== undefined
+                        ? distanceDrafts[
+                              requestId
+                          ]
+                        : "";
+
+                const safeDraftDistance =
+                    String(
+                        draftDistance
+                    )
+                        .replace(
+                            /&/g,
+                            "&amp;"
+                        )
+                        .replace(
+                            /"/g,
+                            "&quot;"
+                        )
+                        .replace(
+                            /</g,
+                            "&lt;"
+                        )
+                        .replace(
+                            />/g,
+                            "&gt;"
+                        );
+
+                // =========================================
+                // CUSTOMER VIEW-ONLY CALCULATOR
+                // =========================================
+
+                return `
+                    <div class="price-calculator">
+
+                        <h4>
+                            Delivery Price Calculator
+                        </h4>
+
+                        <p>
+                            Enter the delivery distance to
+                            view the estimated price.
+                            This does not save or finalize the distance.
+                        </p>
+
+                        <input
+                            type="number"
+                            id="distance-input-${requestId}"
+                            class="distance-input"
+                            placeholder="Enter distance in km"
+                            min="0.1"
+                            step="0.1"
+                            value="${safeDraftDistance}"
+                            oninput="handleDistanceInput(${requestId})"
+                        />
+
+                        <button
+                            type="button"
+                            class="calculate-price-button"
+                            onclick="calculatePrice(${requestId})"
+                        >
+                            Calculate Price
+                        </button>
+
+                        <div
+                            id="calculator-message-${requestId}"
+                            class="calculator-message"
+                        ></div>
+
+                        <div
+                            id="price-result-${requestId}"
+                            class="price-result"
+                            style="display:none;"
+                        >
+
+                            <div class="price-row">
+
+                                <span>
+                                    Distance
+                                </span>
+
+                                <strong
+                                    id="preview-distance-${requestId}"
+                                >
+                                    -
+                                </strong>
+
+                            </div>
+
+                            <div class="price-row">
+
+                                <span>
+                                    Customer Pays
+                                </span>
+
+                                <strong
+                                    class="price-total"
+                                    id="preview-delivery-${requestId}"
+                                >
+                                    -
+                                </strong>
+
+                            </div>
+
+                            <div class="price-row">
+
+                                <span>
+                                    Traveller Gets
+                                </span>
+
+                                <strong
+                                    class="price-traveller"
+                                    id="preview-traveller-${requestId}"
+                                >
+                                    -
+                                </strong>
+
+                            </div>
+
+                            <div class="price-row">
+
+                                <span>
+                                    Platform Amount
+                                </span>
+
+                                <strong
+                                    class="price-platform"
+                                    id="preview-platform-${requestId}"
+                                >
+                                    -
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                        <div
+                            style="
+                                margin-top:12px;
+                                padding:10px;
+                                border-radius:8px;
+                                background:#fff3cd;
+                                color:#856404;
+                                font-size:14px;
+                            "
+                        >
+                            Final distance and pricing can only be
+                            finalized by the assigned traveller.
+                        </div>
+
+                    </div>
+                `;
             }
 
             // =====================================================
@@ -1456,388 +2409,964 @@
             // =====================================================
 
             async function loadMyRequests() {
-                const customerId = localStorage.getItem("userId");
+                const customerId =
+                    localStorage.getItem(
+                        "userId"
+                    );
 
-                const container = document.getElementById("myRequests");
+                const container =
+                    document.getElementById(
+                        "myRequests"
+                    );
 
                 if (!customerId) {
-                    container.innerHTML = `<div class="no-request">
-                Please login again.
-             </div>`;
+                    container.innerHTML = `
+                        <div class="no-request">
+                            Please login again.
+                        </div>
+                    `;
 
                     return;
                 }
 
                 try {
-                    const response = await fetch(`/requests/customer/${customerId}`);
+                    const response =
+                        await fetch(
+                            `/requests/customer/${customerId}`
+                        );
 
-                    const requests = await response.json();
+                    const requests =
+                        await response.json();
 
                     if (!response.ok) {
-                        container.innerHTML = `<div class="no-request">
-                    Unable to load requests.
-                 </div>`;
+                        container.innerHTML = `
+                            <div class="no-request">
+                                Unable to load requests.
+                            </div>
+                        `;
 
                         return;
                     }
 
-                    // Update the create-request lock from the latest backend state.
-                    updateCreateRequestLock(requests);
+                    updateCreateRequestLock(
+                        requests
+                    );
 
-                    if (!requests || requests.length === 0) {
-                        container.innerHTML = `<div class="no-request">
-                    You haven't created any requests yet.
-                 </div>`;
+                    if (
+                        !requests ||
+                        requests.length === 0
+                    ) {
+                        container.innerHTML = `
+                            <div class="no-request">
+                                You haven't created any requests yet.
+                            </div>
+                        `;
 
                         return;
                     }
 
                     container.innerHTML = "";
 
-                    requests.forEach(function (request) {
-                        const card = document.createElement("div");
+                    requests.forEach(
+                        function (request) {
+                            const card =
+                                document.createElement(
+                                    "div"
+                                );
 
-                        card.className = "request-card";
+                            card.className =
+                                "request-card";
 
-                        let details = "";
+                            let details = "";
 
-                        // =========================================
-                        // OBJECT DETAILS
-                        // =========================================
+                            // =========================================
+                            // OBJECT DETAILS
+                            // =========================================
 
-                        if (request.request_type === "object") {
-                            details = `
+                            if (
+                                request.request_type ===
+                                "object"
+                            ) {
+                                details = `
+                                    <div class="request-details">
 
-                        <div class="request-details">
-
-                            <strong>Type:</strong>
-                            Object
-                            <br>
-
-                            <strong>Object:</strong>
-                            ${escapeHtml(request.object_name || "")}
-                            <br>
-
-                            <strong>Location:</strong>
-                            ${escapeHtml(request.object_area || "")},
-                            ${escapeHtml(request.object_district || "")},
-                            ${escapeHtml(request.object_state || "")}
-                            <br>
-
-                            <strong>Vehicle:</strong>
-                            ${escapeHtml(request.object_vehicle_type || "")}
-
-                        </div>
-
-                    `;
-                        }
-
-                        // =========================================
-                        // PICKUP DETAILS
-                        // =========================================
-
-                        if (request.request_type === "pickup") {
-                            details = `
-
-                        <div class="request-details">
-
-                            <strong>Type:</strong>
-                            Pickup
-                            <br>
-
-                            <strong>Pickup:</strong>
-                            ${escapeHtml(request.pickup_area || "")},
-                            ${escapeHtml(request.pickup_district || "")},
-                            ${escapeHtml(request.pickup_state || "")}
-                            <br>
-
-                            <strong>Drop:</strong>
-                            ${escapeHtml(request.drop_area || "")},
-                            ${escapeHtml(request.drop_district || "")},
-                            ${escapeHtml(request.drop_state || "")}
-                            <br>
-
-                            <strong>Vehicle:</strong>
-                            ${escapeHtml(request.pickup_vehicle_type || "")}
-
-                        </div>
-
-                    `;
-                        }
-
-                        // =========================================
-                        // STATUS
-                        // =========================================
-
-                        const statusClass = request.status || "pending";
-
-                        const statusText = capitalizeFirstLetter(request.status || "pending");
-
-                        let travellerDetails = "";
-
-                        // =========================================
-                        // ACCEPTED
-                        // =========================================
-
-                        if (request.status === "accepted") {
-                            let paymentHtml = "";
-
-                            const customerPaymentConfirmed =
-                                request.customer_payment_confirmed === true;
-
-                            const travellerPaymentConfirmed =
-                                request.traveller_payment_confirmed === true;
-
-                            const paymentFullyConfirmed =
-                                customerPaymentConfirmed &&
-                                travellerPaymentConfirmed;
-
-                            if (paymentFullyConfirmed) {
-                                paymentHtml = `
-                                    <div class="payment-status-box">
-                                        <strong>Payment Status</strong>
+                                        <strong>Type:</strong>
+                                        Object
                                         <br>
-                                        <span class="payment-success">
-                                            ✓ Customer Payment: Success
-                                        </span>
+
+                                        <strong>Object:</strong>
+                                        ${escapeHtml(
+                                            request.object_name ||
+                                                ""
+                                        )}
                                         <br>
-                                        <span class="payment-success">
-                                            ✓ Traveller Payment: Success
-                                        </span>
+
+                                        <strong>Location:</strong>
+                                        ${escapeHtml(
+                                            request.object_area ||
+                                                ""
+                                        )},
+                                        ${escapeHtml(
+                                            request.object_district ||
+                                                ""
+                                        )},
+                                        ${escapeHtml(
+                                            request.object_state ||
+                                                ""
+                                        )}
                                         <br>
-                                        <span class="payment-success">
-                                            ✓ Payment Status: SUCCESS
-                                        </span>
-                                    </div>
-                                `;
-                            } else {
-                                paymentHtml = `
-                                    <div class="payment-status-box">
-                                        <strong>Payment Status</strong>
-                                        <br>
-                                        <span class="${customerPaymentConfirmed ? "payment-success" : "payment-pending"}">
-                                            ${customerPaymentConfirmed ? "✓ Customer Payment: Success" : "⏳ Customer Payment: Pending"}
-                                        </span>
-                                        <br>
-                                        <span class="${travellerPaymentConfirmed ? "payment-success" : "payment-pending"}">
-                                            ${travellerPaymentConfirmed ? "✓ Traveller Payment: Success" : "⏳ Traveller Payment: Pending"}
-                                        </span>
-                                        <br><br>
-                                        <button
-                                            type="button"
-                                            onclick="customerPaymentSent(${request.id})"
-                                            id="customer-payment-button-${request.id}"
-                                            ${customerPaymentConfirmed ? "disabled" : ""}
-                                        >
-                                            ${customerPaymentConfirmed ? "Payment Sent ✓" : "Payment Sent"}
-                                        </button>
+
+                                        <strong>Vehicle:</strong>
+                                        ${escapeHtml(
+                                            request.object_vehicle_type ||
+                                                ""
+                                        )}
+
                                     </div>
                                 `;
                             }
 
-                            travellerDetails = `
+                            // =========================================
+                            // PICKUP DETAILS
+                            // =========================================
 
-                        <div style="margin-top:15px;">
+                            if (
+                                request.request_type ===
+                                "pickup"
+                            ) {
+                                details = `
+                                    <div class="request-details">
 
-                            <strong>
-                                Traveller Accepted Your Request
-                            </strong>
+                                        <strong>Type:</strong>
+                                        Pickup
+                                        <br>
 
-                            <br><br>
+                                        <strong>Pickup:</strong>
+                                        ${escapeHtml(
+                                            request.pickup_area ||
+                                                ""
+                                        )},
+                                        ${escapeHtml(
+                                            request.pickup_district ||
+                                                ""
+                                        )},
+                                        ${escapeHtml(
+                                            request.pickup_state ||
+                                                ""
+                                        )}
+                                        <br>
 
-                            <strong>
-                                Traveller:
-                            </strong>
+                                        <strong>Drop:</strong>
+                                        ${escapeHtml(
+                                            request.drop_area ||
+                                                ""
+                                        )},
+                                        ${escapeHtml(
+                                            request.drop_district ||
+                                                ""
+                                        )},
+                                        ${escapeHtml(
+                                            request.drop_state ||
+                                                ""
+                                        )}
+                                        <br>
 
-                            ${escapeHtml(request.traveller_name || "Traveller")}
+                                        <strong>Vehicle:</strong>
+                                        ${escapeHtml(
+                                            request.pickup_vehicle_type ||
+                                                ""
+                                        )}
 
-                            <br>
+                                    </div>
+                                `;
+                            }
 
-                            <strong>
-                                Mobile:
-                            </strong>
+                            // =========================================
+                            // STATUS
+                            // =========================================
 
-                            ${escapeHtml(request.traveller_mobile || "")}
+                            const statusClass =
+                                request.status ||
+                                "pending";
 
-                            <br>
+                            const statusText =
+                                capitalizeFirstLetter(
+                                    request.status ||
+                                        "pending"
+                                );
 
-                            <a
-                                class="whatsapp-button"
-                                href="${createWhatsAppLink(request.traveller_mobile)}"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
-                                WhatsApp Traveller
-                            </a>
+                            let travellerDetails =
+                                "";
 
-                            ${paymentHtml}
+                            // =========================================
+                            // ACCEPTED
+                            // =========================================
 
-                        </div>
+                            if (
+                                request.status ===
+                                "accepted"
+                            ) {
+                                let paymentHtml =
+                                    "";
 
-                    `;
+                                const customerPaymentConfirmed =
+                                    request.customer_payment_confirmed ===
+                                    true;
+
+                                const travellerPaymentConfirmed =
+                                    request.traveller_payment_confirmed ===
+                                    true;
+
+                                const paymentFullyConfirmed =
+                                    customerPaymentConfirmed &&
+                                    travellerPaymentConfirmed;
+
+                                // =====================================
+                                // PAYMENT STATUS
+                                // =====================================
+
+                                if (
+                                    paymentFullyConfirmed
+                                ) {
+                                    paymentHtml = `
+                                        <div class="payment-status-box">
+
+                                            <strong>
+                                                Payment Status
+                                            </strong>
+
+                                            <br>
+
+                                            <span class="payment-success">
+                                                ✓ Customer Payment: Success
+                                            </span>
+
+                                            <br>
+
+                                            <span class="payment-success">
+                                                ✓ Traveller Payment: Success
+                                            </span>
+
+                                            <br>
+
+                                            <span class="payment-success">
+                                                ✓ Payment Status: SUCCESS
+                                            </span>
+
+                                        </div>
+                                    `;
+                                } else {
+                                    paymentHtml = `
+                                        <div class="payment-status-box">
+
+                                            <strong>
+                                                Payment Status
+                                            </strong>
+
+                                            <br>
+
+                                            <span class="${
+                                                customerPaymentConfirmed
+                                                    ? "payment-success"
+                                                    : "payment-pending"
+                                            }">
+
+                                                ${
+                                                    customerPaymentConfirmed
+                                                        ? "✓ Customer Payment: Success"
+                                                        : "⏳ Customer Payment: Pending"
+                                                }
+
+                                            </span>
+
+                                            <br>
+
+                                            <span class="${
+                                                travellerPaymentConfirmed
+                                                    ? "payment-success"
+                                                    : "payment-pending"
+                                            }">
+
+                                                ${
+                                                    travellerPaymentConfirmed
+                                                        ? "✓ Traveller Payment: Success"
+                                                        : "⏳ Traveller Payment: Pending"
+                                                }
+
+                                            </span>
+
+                                            <br><br>
+
+                                            <button
+                                                type="button"
+                                                onclick="customerPaymentSent(${request.id})"
+                                                id="customer-payment-button-${request.id}"
+                                                ${
+                                                    customerPaymentConfirmed
+                                                        ? "disabled"
+                                                        : ""
+                                                }
+                                            >
+                                                ${
+                                                    customerPaymentConfirmed
+                                                        ? "Payment Sent ✓"
+                                                        : "Payment Sent"
+                                                }
+                                            </button>
+
+                                        </div>
+                                    `;
+                                }
+
+                                // =====================================
+                                // ACTUAL CUSTOMER PAID AMOUNT DRAFT
+                                // =====================================
+
+                                const savedPaidAmount =
+                                    customerPaidDrafts[
+                                        request.id
+                                    ] !== undefined
+                                        ? customerPaidDrafts[
+                                              request.id
+                                          ]
+                                        : "";
+
+                                const safePaidAmount =
+                                    String(
+                                        savedPaidAmount
+                                    )
+                                        .replace(
+                                            /&/g,
+                                            "&amp;"
+                                        )
+                                        .replace(
+                                            /"/g,
+                                            "&quot;"
+                                        )
+                                        .replace(
+                                            /</g,
+                                            "&lt;"
+                                        )
+                                        .replace(
+                                            />/g,
+                                            "&gt;"
+                                        );
+
+                                // =====================================
+                                // COMPLETE REQUEST
+                                // =====================================
+
+                                const completeButtonDisabled =
+                                    !paymentFullyConfirmed;
+
+                                const completeMessage =
+                                    paymentFullyConfirmed
+                                        ? `
+                                            <div class="complete-ready-message">
+                                                ✓ Both payment confirmations are complete.
+                                                Enter the actual amount you paid and complete the request.
+                                            </div>
+                                        `
+                                        : `
+                                            <div class="complete-disabled-message">
+                                                Both customer and traveller payment confirmations
+                                                are required before you can complete this request.
+                                            </div>
+                                        `;
+
+                                const completeHtml = `
+                                    <div class="complete-section">
+
+                                        <h4>
+                                            Complete Request
+                                        </h4>
+
+                                        <p>
+                                            Enter the actual amount you paid
+                                            for this delivery.
+                                        </p>
+
+                                        <label
+                                            for="customer-paid-amount-${request.id}"
+                                        >
+                                            <strong>
+                                                Actual Amount Paid (₹)
+                                            </strong>
+                                        </label>
+
+                                        <input
+                                            type="number"
+                                            id="customer-paid-amount-${request.id}"
+                                            class="actual-paid-input"
+                                            placeholder="Enter actual amount paid"
+                                            min="0.01"
+                                            step="0.01"
+                                            value="${safePaidAmount}"
+                                            oninput="handleCustomerPaidAmountInput(${request.id})"
+                                        />
+
+                                        <button
+                                            type="button"
+                                            class="complete-request-button"
+                                            id="complete-request-button-${request.id}"
+                                            onclick="completeRequest(${request.id})"
+                                            ${
+                                                completeButtonDisabled
+                                                    ? "disabled"
+                                                    : ""
+                                            }
+                                        >
+                                            Complete Request
+                                        </button>
+
+                                        ${completeMessage}
+
+                                    </div>
+                                `;
+
+                                // =====================================
+                                // TRAVELLER DETAILS
+                                // =====================================
+
+                                travellerDetails = `
+                                    <div style="margin-top:15px;">
+
+                                        <strong>
+                                            Traveller Accepted Your Request
+                                        </strong>
+
+                                        <br><br>
+
+                                        <strong>
+                                            Traveller:
+                                        </strong>
+
+                                        ${escapeHtml(
+                                            request.traveller_name ||
+                                                "Traveller"
+                                        )}
+
+                                        <br>
+
+                                        <strong>
+                                            Mobile:
+                                        </strong>
+
+                                        ${escapeHtml(
+                                            request.traveller_mobile ||
+                                                ""
+                                        )}
+
+                                        <br>
+
+                                        <a
+                                            class="whatsapp-button"
+                                            href="${createWhatsAppLink(
+                                                request.traveller_mobile
+                                            )}"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                        >
+                                            WhatsApp Traveller
+                                        </a>
+
+                                        ${createPriceCalculator(
+                                            request
+                                        )}
+
+                                        ${paymentHtml}
+
+                                        ${completeHtml}
+
+                                    </div>
+                                `;
+                            }
+
+                            // =========================================
+                            // PENDING
+                            // =========================================
+
+                            if (
+                                request.status ===
+                                "pending"
+                            ) {
+                                travellerDetails = `
+                                    <div style="margin-top:15px;">
+
+                                        <strong>
+                                            Waiting for a Traveller...
+                                        </strong>
+
+                                        <br><br>
+
+                                        <span>
+                                            Your request has been sent.
+                                            Once a traveller accepts it,
+                                            their details will appear here.
+                                        </span>
+
+                                    </div>
+                                `;
+                            }
+
+                            // =========================================
+                            // COMPLETED
+                            // =========================================
+
+                            if (
+                                request.status ===
+                                "completed"
+                            ) {
+                                delete customerPaidDrafts[
+                                    request.id
+                                ];
+
+                                let completedPricing =
+                                    "";
+
+                                // =====================================
+                                // FINALIZED PRICING
+                                // =====================================
+
+                                if (
+                                    request.distance_finalized ===
+                                    true
+                                ) {
+                                    completedPricing = `
+                                        <div class="price-finalized">
+
+                                            <div class="price-finalized-title">
+                                                Final Delivery Details
+                                            </div>
+
+                                            <div>
+                                                <strong>
+                                                    Final Distance:
+                                                </strong>
+
+                                                ${Number(
+                                                    request.distance_km ||
+                                                        0
+                                                ).toFixed(2)}
+                                                km
+                                            </div>
+
+                                            <div>
+                                                <strong>
+                                                    Calculated Delivery Amount:
+                                                </strong>
+
+                                                ₹${Number(
+                                                    request.delivery_amount ||
+                                                        0
+                                                ).toFixed(2)}
+                                            </div>
+
+                                            <div class="price-traveller">
+                                                <strong>
+                                                    Traveller Received:
+                                                </strong>
+
+                                                ₹${Number(
+                                                    request.traveller_amount ||
+                                                        0
+                                                ).toFixed(2)}
+                                            </div>
+
+                                            <div class="price-platform">
+                                                <strong>
+                                                    Platform Amount:
+                                                </strong>
+
+                                                ₹${Number(
+                                                    request.platform_amount ||
+                                                        0
+                                                ).toFixed(2)}
+                                            </div>
+
+                                        </div>
+                                    `;
+                                }
+
+                                // =====================================
+                                // ACTUAL CUSTOMER PAYMENT
+                                // =====================================
+
+                                const actualPaidAmount =
+                                    request.customer_paid_amount !==
+                                        null &&
+                                    request.customer_paid_amount !==
+                                        undefined
+                                        ? Number(
+                                              request.customer_paid_amount
+                                          ).toFixed(2)
+                                        : "0.00";
+
+                                travellerDetails = `
+                                    <div style="margin-top:15px;">
+
+                                        <strong>
+                                            Delivery Completed
+                                        </strong>
+
+                                        <br><br>
+
+                                        <span>
+                                            ✓ You have completed this request successfully.
+                                        </span>
+
+                                        <div class="actual-paid-display">
+
+                                            <strong>
+                                                Actual Amount Paid:
+                                            </strong>
+
+                                            ₹${actualPaidAmount}
+
+                                        </div>
+
+                                        ${completedPricing}
+
+                                    </div>
+                                `;
+                            }
+
+                            // =========================================
+                            // CANCELLED
+                            // =========================================
+
+                            if (
+                                request.status ===
+                                "cancelled"
+                            ) {
+                                delete customerPaidDrafts[
+                                    request.id
+                                ];
+
+                                travellerDetails = `
+                                    <div style="margin-top:15px;">
+
+                                        <strong>
+                                            Request Cancelled
+                                        </strong>
+
+                                    </div>
+                                `;
+                            }
+
+                            // =========================================
+                            // CARD
+                            // =========================================
+
+                            card.innerHTML = `
+                                <h3>
+                                    Request #${request.id}
+                                </h3>
+
+                                ${details}
+
+                                <div style="margin-top:10px;">
+
+                                    <strong>
+                                        Status:
+                                    </strong>
+
+                                    <span
+                                        class="status ${statusClass}"
+                                    >
+                                        ${statusText}
+                                    </span>
+
+                                </div>
+
+                                ${travellerDetails}
+                            `;
+
+                            container.appendChild(
+                                card
+                            );
                         }
-
-                        // =========================================
-                        // PENDING
-                        // =========================================
-
-                        if (request.status === "pending") {
-                            travellerDetails = `
-
-                        <div style="margin-top:15px;">
-
-                            <strong>
-                                Waiting for a Traveller...
-                            </strong>
-
-                            <br><br>
-
-                            <span>
-                                Your request has been sent.
-                                Once a traveller accepts it,
-                                their details will appear here.
-                            </span>
-
-                        </div>
-
-                    `;
-                        }
-
-                        // =========================================
-                        // COMPLETED
-                        // =========================================
-
-                        if (request.status === "completed") {
-                            travellerDetails = `
-
-                        <div style="margin-top:15px;">
-
-                            <strong>
-                                Delivery Completed
-                            </strong>
-
-                            <br>
-
-                            <span>
-                                This request has been completed
-                                by the traveller.
-                            </span>
-
-                        </div>
-
-                    `;
-                        }
-
-                        // =========================================
-                        // CANCELLED
-                        // =========================================
-
-                        if (request.status === "cancelled") {
-                            travellerDetails = `
-
-                        <div style="margin-top:15px;">
-
-                            <strong>
-                                Request Cancelled
-                            </strong>
-
-                        </div>
-
-                    `;
-                        }
-
-                        // =========================================
-                        // CARD
-                        // =========================================
-
-                        card.innerHTML = `
-
-                    <h3>
-                        Request #${request.id}
-                    </h3>
-
-                    ${details}
-
-                    <div style="margin-top:10px;">
-
-                        <strong>
-                            Status:
-                        </strong>
-
-                        <span
-                            class="status ${statusClass}"
-                        >
-                            ${statusText}
-                        </span>
-
-                    </div>
-
-                    ${travellerDetails}
-
-                `;
-
-                        container.appendChild(card);
-                    });
+                    );
                 } catch (error) {
-                    console.error("Load customer requests error:", error);
+                    console.error(
+                        "Load customer requests error:",
+                        error
+                    );
 
-                    container.innerHTML = `<div class="no-request">
-                Unable to connect to server.
-             </div>`;
+                    container.innerHTML = `
+                        <div class="no-request">
+                            Unable to connect to server.
+                        </div>
+                    `;
                 }
+            }
+
+            // =====================================================
+            // CUSTOMER PAYMENT AMOUNT INPUT
+            // =====================================================
+
+            function handleCustomerPaidAmountInput(
+                requestId
+            ) {
+                const input =
+                    document.getElementById(
+                        `customer-paid-amount-${requestId}`
+                    );
+
+                if (!input) {
+                    return;
+                }
+
+                customerPaidDrafts[
+                    requestId
+                ] =
+                    input.value;
             }
 
             // =====================================================
             // CUSTOMER PAYMENT CONFIRMATION
             // =====================================================
+            //
+            // Payment does NOT depend on distance_finalized.
+            //
+            // Customer can confirm payment even when the traveller
+            // has not finalized the distance yet.
+            // =====================================================
 
-            async function customerPaymentSent(requestId) {
-                const button = document.getElementById(`customer-payment-button-${requestId}`);
+            async function customerPaymentSent(
+                requestId
+            ) {
+                const button =
+                    document.getElementById(
+                        `customer-payment-button-${requestId}`
+                    );
 
                 if (button) {
-                    button.disabled = true;
+                    button.disabled =
+                        true;
 
-                    button.textContent = "Processing...";
+                    button.textContent =
+                        "Processing...";
                 }
 
                 try {
-                    const customerId = localStorage.getItem("userId");
+                    const customerId =
+                        localStorage.getItem(
+                            "userId"
+                        );
 
                     if (!customerId) {
-                        alert("Please login again.");
+                        alert(
+                            "Please login again."
+                        );
+
+                        if (button) {
+                            button.disabled =
+                                false;
+
+                            button.textContent =
+                                "Payment Sent";
+                        }
 
                         return;
                     }
 
-                    const response = await fetch(
-                        `/requests/${requestId}/customer-payment?user_id=${encodeURIComponent(customerId)}`,
-                        {
-                            method: "POST",
-                        }
-                    );
+                    const response =
+                        await fetch(
+                            `/requests/${requestId}/customer-payment?user_id=${encodeURIComponent(
+                                customerId
+                            )}`,
+                            {
+                                method: "POST",
+                            }
+                        );
 
-                    const result = await response.json();
+                    const result =
+                        await response.json();
 
                     if (response.ok) {
                         await loadMyRequests();
                     } else {
-                        alert(result.detail || "Payment confirmation failed.");
+                        alert(
+                            result.detail ||
+                                "Payment confirmation failed."
+                        );
 
                         if (button) {
-                            button.disabled = false;
+                            button.disabled =
+                                false;
 
-                            button.textContent = "Payment Sent";
+                            button.textContent =
+                                "Payment Sent";
                         }
                     }
                 } catch (error) {
-                    console.error("Customer payment error:", error);
+                    console.error(
+                        "Customer payment error:",
+                        error
+                    );
 
-                    alert("Unable to connect to server.");
+                    alert(
+                        "Unable to connect to server."
+                    );
 
                     if (button) {
-                        button.disabled = false;
+                        button.disabled =
+                            false;
 
-                        button.textContent = "Payment Sent";
+                        button.textContent =
+                            "Payment Sent";
+                    }
+                }
+            }
+
+            // =====================================================
+            // COMPLETE REQUEST
+            // =====================================================
+            //
+            // Customer is the ONLY person who can complete the
+            // request.
+            //
+            // Customer MUST enter actual paid amount.
+            //
+            // Backend also verifies:
+            // - Request belongs to customer
+            // - Request is accepted
+            // - Amount > 0
+            // - Customer payment confirmed
+            // - Traveller payment confirmed
+            // =====================================================
+
+            async function completeRequest(
+                requestId
+            ) {
+                const customerId =
+                    localStorage.getItem(
+                        "userId"
+                    );
+
+                if (!customerId) {
+                    alert(
+                        "Please login again."
+                    );
+
+                    return;
+                }
+
+                const input =
+                    document.getElementById(
+                        `customer-paid-amount-${requestId}`
+                    );
+
+                const button =
+                    document.getElementById(
+                        `complete-request-button-${requestId}`
+                    );
+
+                if (!input) {
+                    alert(
+                        "Actual paid amount field was not found."
+                    );
+
+                    return;
+                }
+
+                const rawAmount =
+                    input.value.trim();
+
+                const customerPaidAmount =
+                    parseFloat(
+                        rawAmount
+                    );
+
+                // =========================================
+                // VALIDATE AMOUNT
+                // =========================================
+
+                if (
+                    !rawAmount ||
+                    isNaN(
+                        customerPaidAmount
+                    ) ||
+                    customerPaidAmount <= 0
+                ) {
+                    alert(
+                        "Please enter the actual amount you paid. Amount must be greater than ₹0."
+                    );
+
+                    input.focus();
+
+                    return;
+                }
+
+                // =========================================
+                // DISABLE BUTTON
+                // =========================================
+
+                if (button) {
+                    button.disabled =
+                        true;
+
+                    button.textContent =
+                        "Completing...";
+                }
+
+                try {
+                    const response =
+                        await fetch(
+                            `/requests/${requestId}/complete?user_id=${encodeURIComponent(
+                                customerId
+                            )}&customer_paid_amount=${encodeURIComponent(
+                                customerPaidAmount
+                            )}`,
+                            {
+                                method: "POST",
+                            }
+                        );
+
+                    const result =
+                        await response.json();
+
+                    if (response.ok) {
+                        delete customerPaidDrafts[
+                            requestId
+                        ];
+
+                        alert(
+                            "Request completed successfully!"
+                        );
+
+                        await loadMyRequests();
+                    } else {
+                        alert(
+                            result.detail ||
+                                "Unable to complete request."
+                        );
+
+                        if (button) {
+                            button.disabled =
+                                false;
+
+                            button.textContent =
+                                "Complete Request";
+                        }
+                    }
+                } catch (error) {
+                    console.error(
+                        "Complete request error:",
+                        error
+                    );
+
+                    alert(
+                        "Unable to connect to server."
+                    );
+
+                    if (button) {
+                        button.disabled =
+                            false;
+
+                        button.textContent =
+                            "Complete Request";
                     }
                 }
             }
@@ -1846,19 +3375,28 @@
             // WHATSAPP LINK
             // =====================================================
 
-            function createWhatsAppLink(mobile) {
+            function createWhatsAppLink(
+                mobile
+            ) {
                 if (!mobile) {
                     return "#";
                 }
 
-                let number = String(mobile).replace(/\D/g, "");
+                let number =
+                    String(
+                        mobile
+                    ).replace(
+                        /\D/g,
+                        ""
+                    );
 
-                // =========================================
-                // INDIA MOBILE NUMBER
-                // =========================================
-
-                if (number.length === 10) {
-                    number = "91" + number;
+                if (
+                    number.length ===
+                    10
+                ) {
+                    number =
+                        "91" +
+                        number;
                 }
 
                 return `https://wa.me/${number}`;
@@ -1868,33 +3406,58 @@
             // HTML ESCAPE
             // =====================================================
 
-            function escapeHtml(value) {
-                if (value === null || value === undefined) {
+            function escapeHtml(
+                value
+            ) {
+                if (
+                    value === null ||
+                    value === undefined
+                ) {
                     return "";
                 }
 
-                return String(value)
-                    .replace(/&/g, "&amp;")
-
-                    .replace(/</g, "&lt;")
-
-                    .replace(/>/g, "&gt;")
-
-                    .replace(/"/g, "&quot;")
-
-                    .replace(/'/g, "&#039;");
+                return String(
+                    value
+                )
+                    .replace(
+                        /&/g,
+                        "&amp;"
+                    )
+                    .replace(
+                        /</g,
+                        "&lt;"
+                    )
+                    .replace(
+                        />/g,
+                        "&gt;"
+                    )
+                    .replace(
+                        /"/g,
+                        "&quot;"
+                    )
+                    .replace(
+                        /'/g,
+                        "&#039;"
+                    );
             }
 
             // =====================================================
             // CAPITALIZE
             // =====================================================
 
-            function capitalizeFirstLetter(text) {
+            function capitalizeFirstLetter(
+                text
+            ) {
                 if (!text) {
                     return "";
                 }
 
-                return text.charAt(0).toUpperCase() + text.slice(1);
+                return (
+                    text
+                        .charAt(0)
+                        .toUpperCase() +
+                    text.slice(1)
+                );
             }
 
             // =====================================================
@@ -1902,7 +3465,8 @@
             // =====================================================
 
             function goBack() {
-                window.location.href = "dashboard.html";
+                window.location.href =
+                    "dashboard.html";
             }
 
             // =====================================================
@@ -1912,37 +3476,29 @@
             loadStates();
 
             // =====================================================
-            // LOAD EXISTING REQUESTS
+            // INITIAL LOAD
             // =====================================================
 
             loadMyRequests();
 
             // =====================================================
-            // AUTO REFRESH
+            // NO AUTO REFRESH
             // =====================================================
             //
-            // Customer side automatically checks
-            // whether traveller has accepted.
+            // DO NOT call loadMyRequests() automatically.
             //
-            // pending
-            //    ↓
-            // traveller accepts
-            //    ↓
-            // accepted
-            //    ↓
-            // traveller details shown
-            //    ↓
-            // WhatsApp button shown
-            //    ↓
-            // customer payment confirmation
-            //    ↓
-            // traveller payment confirmation
-            //    ↓
-            // payment_status = confirmed
+            // Rebuilding the request cards using innerHTML would
+            // destroy the currently typed distance or actual paid
+            // amount.
             //
+            // Request list is refreshed after important actions:
+            //
+            // - Creating request
+            // - Customer payment
+            // - Completing request
+            //
+            // This keeps the input values stable.
             // =====================================================
-
-            setInterval(loadMyRequests, 5000);
         </script>
     </body>
 </html>

@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, Boolean
+from sqlalchemy import Column, Integer, String, ForeignKey, Boolean, Float
 from .database import Base
 
 
@@ -173,6 +173,58 @@ class DeliveryRequest(Base):
 
 
     # ======================================
+    # PRICING / DISTANCE
+    # ======================================
+
+    # Finalized travel distance in kilometers.
+    #
+    # NULL -> Distance has not been finalized yet.
+    distance_km = Column(
+        Float,
+        nullable=True
+    )
+
+
+    # Finalized total delivery amount.
+    #
+    # NULL -> Price has not been finalized yet.
+    delivery_amount = Column(
+        Float,
+        nullable=True
+    )
+
+
+    # Platform's share from the delivery amount.
+    #
+    # NULL -> Price has not been finalized yet.
+    platform_amount = Column(
+        Float,
+        nullable=True
+    )
+
+
+    # Amount that the traveller will receive.
+    #
+    # NULL -> Price has not been finalized yet.
+    traveller_amount = Column(
+        Float,
+        nullable=True
+    )
+
+
+    # Indicates whether the distance and pricing
+    # have been permanently finalized for this request.
+    #
+    # False -> Dynamic calculator only.
+    # True  -> Distance and pricing are finalized.
+    distance_finalized = Column(
+        Boolean,
+        default=False,
+        nullable=False
+    )
+
+
+    # ======================================
     # PAYMENT CONFIRMATION
     # ======================================
 
@@ -191,6 +243,19 @@ class DeliveryRequest(Base):
         Boolean,
         default=False,
         nullable=False
+    )
+
+
+    # Customer's actual paid amount.
+    #
+    # NULL -> Customer has not entered
+    #         the paid amount yet.
+    #
+    # This stores the amount entered by the
+    # customer when completing the request.
+    customer_paid_amount = Column(
+        Float,
+        nullable=True
     )
 
 
