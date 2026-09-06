@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, Boolean, Float
+from sqlalchemy import Column, Integer, String, ForeignKey, Boolean, Float, DateTime
 from .database import Base
 
 
@@ -33,6 +33,39 @@ class User(Base):
         nullable=False
     )
 
+    # ======================================
+    # USER ROLE
+    # ======================================
+    #
+    # customer
+    # traveller
+    # admin
+    #
+    # Admin accounts are NOT created through
+    # the normal public signup.
+    #
+    role = Column(
+        String,
+        default="customer",
+        nullable=False
+    )
+
+    # ======================================
+    # ACCOUNT LOCK
+    # ======================================
+    #
+    # Mainly used for travellers.
+    #
+    # False -> Can use application
+    # True  -> Cannot create or accept
+    #         new requests
+    #
+    account_locked = Column(
+        Boolean,
+        default=False,
+        nullable=False
+    )
+
 
 # ==========================================
 # DELIVERY REQUEST TABLE
@@ -48,7 +81,6 @@ class DeliveryRequest(Base):
         index=True
     )
 
-
     # ======================================
     # CUSTOMER
     # ======================================
@@ -58,7 +90,6 @@ class DeliveryRequest(Base):
         ForeignKey("users.id"),
         nullable=False
     )
-
 
     # ======================================
     # TRAVELLER
@@ -70,7 +101,6 @@ class DeliveryRequest(Base):
         nullable=True
     )
 
-
     # ======================================
     # REQUEST TYPE
     # ======================================
@@ -79,7 +109,6 @@ class DeliveryRequest(Base):
         String,
         nullable=False
     )
-
 
     # ======================================
     # OBJECT REQUEST
@@ -110,7 +139,6 @@ class DeliveryRequest(Base):
         nullable=True
     )
 
-
     # ======================================
     # PICKUP REQUEST
     # ======================================
@@ -129,7 +157,6 @@ class DeliveryRequest(Base):
         String,
         nullable=True
     )
-
 
     # ======================================
     # DROP LOCATION
@@ -150,7 +177,6 @@ class DeliveryRequest(Base):
         nullable=True
     )
 
-
     # ======================================
     # PICKUP VEHICLE
     # ======================================
@@ -159,7 +185,6 @@ class DeliveryRequest(Base):
         String,
         nullable=True
     )
-
 
     # ======================================
     # REQUEST STATUS
@@ -171,62 +196,57 @@ class DeliveryRequest(Base):
         nullable=False
     )
 
-
     # ======================================
     # PRICING / DISTANCE
     # ======================================
 
     # Finalized travel distance in kilometers.
     #
-    # NULL -> Distance has not been finalized yet.
+    # NULL -> Distance has not been finalized.
+    #
     distance_km = Column(
         Float,
         nullable=True
     )
 
-
     # Finalized total delivery amount.
     #
-    # NULL -> Price has not been finalized yet.
+    # NULL -> Price has not been finalized.
+    #
     delivery_amount = Column(
         Float,
         nullable=True
     )
 
-
     # Platform's share from the delivery amount.
     #
-    # NULL -> Price has not been finalized yet.
+    # NULL -> Price has not been finalized.
+    #
     platform_amount = Column(
         Float,
         nullable=True
     )
 
-
-    # Amount that the traveller will receive.
+    # Amount that the traveller receives.
     #
-    # NULL -> Price has not been finalized yet.
+    # NULL -> Price has not been finalized.
+    #
     traveller_amount = Column(
         Float,
         nullable=True
     )
 
-
-    # Indicates whether the distance and pricing
-    # have been permanently finalized for this request.
-    #
-    # False -> Dynamic calculator only.
-    # True  -> Distance and pricing are finalized.
+    # Indicates whether distance/pricing is
+    # permanently finalized.
     distance_finalized = Column(
         Boolean,
         default=False,
         nullable=False
     )
 
-
-    # ======================================
+    # ==========================================
     # PAYMENT CONFIRMATION
-    # ======================================
+    # ==========================================
 
     # Customer has confirmed that payment
     # has been sent.
@@ -236,7 +256,6 @@ class DeliveryRequest(Base):
         nullable=False
     )
 
-
     # Traveller has confirmed that payment
     # has been received.
     traveller_payment_confirmed = Column(
@@ -245,27 +264,61 @@ class DeliveryRequest(Base):
         nullable=False
     )
 
-
     # Customer's actual paid amount.
-    #
-    # NULL -> Customer has not entered
-    #         the paid amount yet.
-    #
-    # This stores the amount entered by the
-    # customer when completing the request.
     customer_paid_amount = Column(
         Float,
         nullable=True
     )
 
-
     # Overall payment status.
-    #
-    # pending   -> One or both sides are not confirmed
-    # confirmed -> Both customer and traveller confirmed
-    #
     payment_status = Column(
         String,
         default="pending",
         nullable=False
+    )
+
+    # ==========================================
+    # ADMIN PLATFORM PAYMENT VERIFICATION
+    # ==========================================
+    #
+    # This is DIFFERENT from the customer/
+    # traveller payment confirmation.
+    #
+    # Example:
+    #
+    # Platform amount = ₹5
+    #
+    # Traveller pays the platform manually.
+    #
+    # Admin checks bank/UPI and clicks:
+    #
+    # "Allow Traveller to Use App"
+    #
+    # Then:
+    #
+    # platform_payment_verified = True
+    #
+    platform_payment_verified = Column(
+        Boolean,
+        default=False,
+        nullable=False
+    )
+
+    # ======================================
+    # ADMIN VERIFICATION TIME
+    # ======================================
+
+    platform_payment_verified_at = Column(
+        DateTime,
+        nullable=True
+    )
+
+    # ======================================
+    # ADMIN WHO VERIFIED PAYMENT
+    # ======================================
+
+    platform_payment_verified_by = Column(
+        Integer,
+        ForeignKey("users.id"),
+        nullable=True
     )

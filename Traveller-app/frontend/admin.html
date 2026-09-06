@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Traveller App - Admin</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            color: #222;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .login-container {
+            max-width: 420px;
+            margin: 80px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+        }
+
+        h1,
+        h2 {
+            margin-top: 0;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+        }
+
+        button {
+            border: none;
+            padding: 12px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .login-button {
+            width: 100%;
+            background: #111827;
+            color: white;
+        }
+
+        .login-button:hover {
+            background: #000;
+        }
+
+        .allow-button {
+            background: #16a34a;
+            color: white;
+        }
+
+        .allow-button:hover {
+            background: #15803d;
+        }
+
+        .logout-button {
+            background: #dc2626;
+            color: white;
+        }
+
+        .logout-button:hover {
+            background: #b91c1c;
+        }
+
+        .refresh-button {
+            background: #2563eb;
+            color: white;
+        }
+
+        .refresh-button:hover {
+            background: #1d4ed8;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #f1f5f9;
+        }
+
+        .locked {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .pending {
+            color: #d97706;
+            font-weight: bold;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit,
+                minmax(200px, 1fr)
+            );
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+        }
+
+        .summary-title {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .summary-value {
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+
+            .container {
+                padding: 12px;
+            }
+
+            .login-container {
+                margin: 40px auto;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .header-buttons {
+                width: 100%;
+            }
+
+            .header-buttons button {
+                flex: 1;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- ===================================================== -->
+<!-- ADMIN LOGIN -->
+<!-- ===================================================== -->
+
+<div
+    id="loginSection"
+    class="login-container"
+>
+
+    <div class="card">
+
+        <h1>Admin Login</h1>
+
+        <p>
+            Traveller App Administration
+        </p>
+
+        <div
+            id="loginMessage"
+            class="message"
+        ></div>
+
+        <label for="mobileNumber">
+            Mobile Number
+        </label>
+
+        <input
+            type="text"
+            id="mobileNumber"
+            placeholder="Enter admin mobile number"
+        >
+
+        <label for="password">
+            Password
+        </label>
+
+        <input
+            type="password"
+            id="password"
+            placeholder="Enter admin password"
+        >
+
+        <button
+            class="login-button"
+            onclick="adminLogin()"
+        >
+            Admin Login
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- ===================================================== -->
+<!-- ADMIN DASHBOARD -->
+<!-- ===================================================== -->
+
+<div
+    id="dashboardSection"
+    class="hidden"
+>
+
+    <div class="container">
+
+        <div class="header">
+
+            <div>
+
+                <h1>
+                    Admin Dashboard
+                </h1>
+
+                <div>
+                    Welcome,
+                    <strong id="adminName">
+                        Admin
+                    </strong>
+                </div>
+
+            </div>
+
+            <div class="header-buttons">
+
+                <button
+                    class="refresh-button"
+                    onclick="loadPayments()"
+                >
+                    Refresh
+                </button>
+
+                <button
+                    class="logout-button"
+                    onclick="adminLogout()"
+                >
+                    Logout
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- MESSAGE -->
+        <!-- ================================================= -->
+
+        <div
+            id="dashboardMessage"
+            class="message"
+        ></div>
+
+
+        <!-- ================================================= -->
+        <!-- SUMMARY -->
+        <!-- ================================================= -->
+
+        <div class="summary-grid">
+
+            <div class="summary-card">
+
+                <div class="summary-title">
+                    Pending Requests
+                </div>
+
+                <div
+                    id="pendingCount"
+                    class="summary-value"
+                >
+                    0
+                </div>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <div class="summary-title">
+                    Outstanding Platform Amount
+                </div>
+
+                <div
+                    id="outstandingAmount"
+                    class="summary-value"
+                >
+                    ₹0.00
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- PENDING PAYMENTS -->
+        <!-- ================================================= -->
+
+        <div class="card">
+
+            <h2>
+                Pending Traveller Platform Payments
+            </h2>
+
+            <p>
+                These travellers have completed requests
+                but their platform payment has not yet
+                been verified by Admin.
+            </p>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                Request ID
+                            </th>
+
+                            <th>
+                                Traveller
+                            </th>
+
+                            <th>
+                                Customer
+                            </th>
+
+                            <th>
+                                Distance
+                            </th>
+
+                            <th>
+                                Delivery Amount
+                            </th>
+
+                            <th>
+                                Platform Amount
+                            </th>
+
+                            <th>
+                                Customer Paid
+                            </th>
+
+                            <th>
+                                Traveller Amount
+                            </th>
+
+                            <th>
+                                Status
+                            </th>
+
+                            <th>
+                                Action
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody
+                        id="paymentsTableBody"
+                    >
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- TRAVELLER SUMMARY -->
+        <!-- ================================================= -->
+
+        <div class="card">
+
+            <h2>
+                Traveller Payment Summary
+            </h2>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                Traveller
+                            </th>
+
+                            <th>
+                                Mobile
+                            </th>
+
+                            <th>
+                                Outstanding Amount
+                            </th>
+
+                            <th>
+                                Outstanding Requests
+                            </th>
+
+                            <th>
+                                Account Status
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody
+                        id="travellerTableBody"
+                    >
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+
+// =========================================================
+// API BASE URL
+// =========================================================
+
+const API_BASE = "";
+
+
+// =========================================================
+// ADMIN STORAGE
+// =========================================================
+
+let adminUserId =
+    localStorage.getItem("admin_user_id");
+
+let adminName =
+    localStorage.getItem("admin_name");
+
+
+// =========================================================
+// SHOW MESSAGE
+// =========================================================
+
+function showMessage(
+    elementId,
+    message,
+    type
+) {
+
+    const element =
+        document.getElementById(elementId);
+
+    element.textContent = message;
+
+    element.className =
+        "message " + type;
+
+    element.style.display = "block";
+
+}
+
+
+// =========================================================
+// HIDE MESSAGE
+// =========================================================
+
+function hideMessage(elementId) {
+
+    const element =
+        document.getElementById(elementId);
+
+    element.style.display = "none";
+
+}
+
+
+// =========================================================
+// ADMIN LOGIN
+// =========================================================
+
+async function adminLogin() {
+
+    hideMessage("loginMessage");
+
+    const mobileNumber =
+        document
+            .getElementById("mobileNumber")
+            .value
+            .trim();
+
+    const password =
+        document
+            .getElementById("password")
+            .value;
+
+    if (!mobileNumber) {
+
+        showMessage(
+            "loginMessage",
+            "Please enter admin mobile number.",
+            "error"
+        );
+
+        return;
+    }
+
+    if (!password) {
+
+        showMessage(
+            "loginMessage",
+            "Please enter admin password.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                `${API_BASE}/login`,
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body: JSON.stringify({
+
+                        mobile_number:
+                            mobileNumber,
+
+                        password:
+                            password
+
+                    })
+
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.detail ||
+                "Login failed"
+            );
+
+        }
+
+
+        // =================================================
+        // VERY IMPORTANT
+        // ONLY ADMIN CAN ENTER
+        // =================================================
+
+        if (data.role !== "admin") {
+
+            showMessage(
+                "loginMessage",
+                "Access denied. This account is not an admin account.",
+                "error"
+            );
+
+            return;
+        }
+
+
+        // =================================================
+        // STORE ADMIN LOGIN
+        // =================================================
+
+        adminUserId =
+            data.user_id;
+
+        adminName =
+            data.name;
+
+
+        localStorage.setItem(
+            "admin_user_id",
+            adminUserId
+        );
+
+        localStorage.setItem(
+            "admin_name",
+            adminName
+        );
+
+
+        // =================================================
+        // SHOW DASHBOARD
+        // =================================================
+
+        document
+            .getElementById("loginSection")
+            .classList
+            .add("hidden");
+
+        document
+            .getElementById("dashboardSection")
+            .classList
+            .remove("hidden");
+
+        document
+            .getElementById("adminName")
+            .textContent =
+            adminName;
+
+
+        await loadPayments();
+
+        await loadTravellerSummary();
+
+
+    }
+    catch (error) {
+
+        showMessage(
+            "loginMessage",
+            error.message,
+            "error"
+        );
+
+    }
+
+}
+
+
+// =========================================================
+// LOAD PENDING PAYMENTS
+// =========================================================
+
+async function loadPayments() {
+
+    if (!adminUserId) {
+
+        return;
+
+    }
+
+
+    hideMessage("dashboardMessage");
+
+
+    try {
+
+        const response =
+            await fetch(
+
+                `${API_BASE}/admin/traveller-payments?admin_user_id=${adminUserId}`
+
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.detail ||
+                "Unable to load payments"
+            );
+
+        }
+
+
+        const tableBody =
+            document.getElementById(
+                "paymentsTableBody"
+            );
+
+
+        tableBody.innerHTML = "";
+
+
+        let totalAmount = 0;
+
+
+        document
+            .getElementById(
+                "pendingCount"
+            )
+            .textContent =
+            data.length;
+
+
+        if (data.length === 0) {
+
+            tableBody.innerHTML = `
+
+                <tr>
+
+                    <td
+                        colspan="10"
+                        class="empty"
+                    >
+
+                        No pending traveller
+                        platform payments.
+
+                    </td>
+
+                </tr>
+
+            `;
+
+            document
+                .getElementById(
+                    "outstandingAmount"
+                )
+                .textContent =
+                "₹0.00";
+
+            return;
+
+        }
+
+
+        data.forEach(
+            request => {
+
+                const platformAmount =
+                    Number(
+                        request.platform_amount || 0
+                    );
+
+                totalAmount +=
+                    platformAmount;
+
+
+                const row =
+                    document.createElement(
+                        "tr"
+                    );
+
+
+                row.innerHTML = `
+
+                    <td>
+                        #${request.request_id}
+                    </td>
+
+                    <td>
+                        <strong>
+                            ${escapeHtml(
+                                request.traveller_name
+                            )}
+                        </strong>
+
+                        <br>
+
+                        ${escapeHtml(
+                            request.traveller_id
+                        )}
+                    </td>
+
+                    <td>
+                        <strong>
+                            ${escapeHtml(
+                                request.customer_name
+                            )}
+                        </strong>
+
+                        <br>
+
+                        ${escapeHtml(
+                            request.customer_id
+                        )}
+                    </td>
+
+                    <td>
+                        ${
+                            request.distance_km !== null
+                            ?
+                            Number(
+                                request.distance_km
+                            ).toFixed(2) + " km"
+                            :
+                            "Not finalized"
+                        }
+                    </td>
+
+                    <td>
+                        ${
+                            request.finalized_amount !== null
+                            ?
+                            "₹" +
+                            Number(
+                                request.finalized_amount
+                            ).toFixed(2)
+                            :
+                            "N/A"
+                        }
+                    </td>
+
+                    <td>
+                        <strong>
+                            ₹${platformAmount.toFixed(2)}
+                        </strong>
+                    </td>
+
+                    <td>
+                        ${
+                            request.customer_paid_amount !== null
+                            ?
+                            "₹" +
+                            Number(
+                                request.customer_paid_amount
+                            ).toFixed(2)
+                            :
+                            "N/A"
+                        }
+                    </td>
+
+                    <td>
+                        ${
+                            request.traveller_amount !== null
+                            ?
+                            "₹" +
+                            Number(
+                                request.traveller_amount
+                            ).toFixed(2)
+                            :
+                            "N/A"
+                        }
+                    </td>
+
+                    <td>
+                        <span class="pending">
+                            Payment Pending
+                        </span>
+                    </td>
+
+                    <td>
+
+                        <button
+                            class="allow-button"
+                            onclick="verifyPayment(
+                                ${request.request_id}
+                            )"
+                        >
+
+                            Allow Traveller to Use
+
+                        </button>
+
+                    </td>
+
+                `;
+
+
+                tableBody.appendChild(
+                    row
+                );
+
+            }
+        );
+
+
+        document
+            .getElementById(
+                "outstandingAmount"
+            )
+            .textContent =
+            "₹" +
+            totalAmount.toFixed(2);
+
+
+    }
+    catch (error) {
+
+        showMessage(
+            "dashboardMessage",
+            error.message,
+            "error"
+        );
+
+    }
+
+}
+
+
+// =========================================================
+// VERIFY PLATFORM PAYMENT
+// =========================================================
+
+async function verifyPayment(
+    requestId
+) {
+
+    if (!adminUserId) {
+
+        alert(
+            "Admin login required."
+        );
+
+        return;
+
+    }
+
+
+    const confirmed =
+        confirm(
+
+            `Have you actually received the platform payment for Request #${requestId}?\n\nClick OK only after you have verified the payment.`
+
+        );
+
+
+    if (!confirmed) {
+
+        return;
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+
+                `${API_BASE}/admin/requests/${requestId}/verify-platform-payment?admin_user_id=${adminUserId}`,
+
+                {
+                    method: "POST"
+                }
+
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.detail ||
+                "Unable to verify payment"
+            );
+
+        }
+
+
+        showMessage(
+            "dashboardMessage",
+            "Platform payment verified. Traveller is now allowed to use the application.",
+            "success"
+        );
+
+
+        await loadPayments();
+
+        await loadTravellerSummary();
+
+
+    }
+    catch (error) {
+
+        showMessage(
+            "dashboardMessage",
+            error.message,
+            "error"
+        );
+
+    }
+
+}
+
+
+// =========================================================
+// LOAD TRAVELLER SUMMARY
+// =========================================================
+
+async function loadTravellerSummary() {
+
+    if (!adminUserId) {
+
+        return;
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+
+                `${API_BASE}/admin/travellers/payment-summary?admin_user_id=${adminUserId}`
+
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.detail ||
+                "Unable to load traveller summary"
+            );
+
+        }
+
+
+        const tableBody =
+            document.getElementById(
+                "travellerTableBody"
+            );
+
+
+        tableBody.innerHTML = "";
+
+
+        if (data.length === 0) {
+
+            tableBody.innerHTML = `
+
+                <tr>
+
+                    <td
+                        colspan="5"
+                        class="empty"
+                    >
+
+                        No traveller accounts found.
+
+                    </td>
+
+                </tr>
+
+            `;
+
+            return;
+
+        }
+
+
+        data.forEach(
+            traveller => {
+
+                const row =
+                    document.createElement(
+                        "tr"
+                    );
+
+
+                row.innerHTML = `
+
+                    <td>
+                        <strong>
+                            ${escapeHtml(
+                                traveller.traveller_name
+                            )}
+                        </strong>
+                    </td>
+
+                    <td>
+                        ${escapeHtml(
+                            traveller.traveller_mobile
+                        )}
+                    </td>
+
+                    <td>
+
+                        <strong>
+                            ₹${Number(
+                                traveller.outstanding_amount || 0
+                            ).toFixed(2)}
+                        </strong>
+
+                    </td>
+
+                    <td>
+                        ${traveller.outstanding_requests}
+                    </td>
+
+                    <td>
+
+                        ${
+                            traveller.account_locked
+
+                            ?
+
+                            `<span class="locked">
+                                LOCKED
+                            </span>`
+
+                            :
+
+                            `<span>
+                                Allowed
+                            </span>`
+                        }
+
+                    </td>
+
+                `;
+
+
+                tableBody.appendChild(
+                    row
+                );
+
+            }
+        );
+
+
+    }
+    catch (error) {
+
+        showMessage(
+            "dashboardMessage",
+            error.message,
+            "error"
+        );
+
+    }
+
+}
+
+
+// =========================================================
+// LOGOUT
+// =========================================================
+
+function adminLogout() {
+
+    localStorage.removeItem(
+        "admin_user_id"
+    );
+
+    localStorage.removeItem(
+        "admin_name"
+    );
+
+    adminUserId = null;
+
+    adminName = null;
+
+
+    document
+        .getElementById(
+            "dashboardSection"
+        )
+        .classList
+        .add("hidden");
+
+
+    document
+        .getElementById(
+            "loginSection"
+        )
+        .classList
+        .remove("hidden");
+
+
+    document
+        .getElementById(
+            "mobileNumber"
+        )
+        .value = "";
+
+
+    document
+        .getElementById(
+            "password"
+        )
+        .value = "";
+
+}
+
+
+// =========================================================
+// HTML ESCAPE
+// =========================================================
+
+function escapeHtml(
+    value
+) {
+
+    if (value === null ||
+        value === undefined) {
+
+        return "";
+
+    }
+
+    return String(value)
+        .replace(
+            /&/g,
+            "&amp;"
+        )
+        .replace(
+            /</g,
+            "&lt;"
+        )
+        .replace(
+            />/g,
+            "&gt;"
+        )
+        .replace(
+            /"/g,
+            "&quot;"
+        )
+        .replace(
+            /'/g,
+            "&#039;"
+        );
+
+}
+
+
+// =========================================================
+// CHECK EXISTING ADMIN LOGIN
+// =========================================================
+
+async function checkExistingLogin() {
+
+    if (!adminUserId) {
+
+        return;
+
+    }
+
+
+    document
+        .getElementById(
+            "loginSection"
+        )
+        .classList
+        .add("hidden");
+
+
+    document
+        .getElementById(
+            "dashboardSection"
+        )
+        .classList
+        .remove("hidden");
+
+
+    document
+        .getElementById(
+            "adminName"
+        )
+        .textContent =
+        adminName || "Admin";
+
+
+    try {
+
+        await loadPayments();
+
+        await loadTravellerSummary();
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+    }
+
+}
+
+
+// =========================================================
+// PAGE LOAD
+// =========================================================
+
+checkExistingLogin();
+
+
+</script>
+
+</body>
+
+</html>
