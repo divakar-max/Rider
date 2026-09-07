@@ -32,9 +32,7 @@ def add_missing_columns():
 
     existing_user_columns = [
         column["name"]
-        for column in inspector.get_columns(
-            "users"
-        )
+        for column in inspector.get_columns("users")
     ]
 
     user_columns_to_add = {
@@ -283,73 +281,121 @@ def is_payment_confirmed(
 
 
 # ==========================================
-# NORMAL USER CHECK
+# ACTUAL CUSTOMER PAYMENT CALCULATOR
 # ==========================================
 #
-# Customer and Traveller are now the SAME
-# type of normal account.
+# IMPORTANT:
 #
-# role="customer" does NOT mean the user
-# cannot act as a traveller.
+# The platform fee for the completed request
+# is calculated from the ACTUAL amount paid
+# by the customer.
 #
-# role="admin" is still separate.
+# It does NOT use the traveller's entered
+# distance calculator amount.
+#
+# Example:
+#
+# Customer paid = ₹39
+#
+# Platform = 10% = ₹3.90
+#
+# Traveller = ₹35.10
+#
+# Minimum platform fee = ₹3
+#
+# Example:
+#
+# Customer paid = ₹20
+#
+# Platform = ₹3 minimum
+#
+# Traveller = ₹17
 #
 # ==========================================
 
-def require_normal_user(
-    user_id: int,
-    db: Session
+def calculate_actual_payment_split(
+    customer_paid_amount: float
 ):
 
-    user = (
+    if customer_paid_amount <= 0:
 
-        db.query(User)
+        raise HTTPException(
 
-        .filter(
-            User.id == user_id
+            status_code=400,
+
+            detail="Customer paid amount must be greater than 0."
+
         )
 
-        .first()
-
+    customer_paid_amount = round(
+        customer_paid_amount,
+        2
     )
 
-    if not user:
+    platform_amount = (
+        customer_paid_amount * 0.10
+    )
 
-        raise HTTPException(
+    if platform_amount < 3:
 
-            status_code=404,
+        platform_amount = 3.00
 
-            detail="User not found"
+    # ======================================
+    # SAFETY CHECK
+    # ======================================
+    #
+    # Platform fee cannot be greater than
+    # the actual amount paid by customer.
+    #
+    if platform_amount > customer_paid_amount:
 
-        )
+        platform_amount = customer_paid_amount
 
-    if user.role == "admin":
+    traveller_amount = (
+        customer_paid_amount
+        -
+        platform_amount
+    )
 
-        raise HTTPException(
+    platform_amount = round(
+        platform_amount,
+        2
+    )
 
-            status_code=403,
+    traveller_amount = round(
+        traveller_amount,
+        2
+    )
 
-            detail=(
-                "Admin accounts cannot "
-                "perform delivery operations."
-            )
+    return {
 
-        )
+        "customer_paid_amount":
+            customer_paid_amount,
 
-    return user
+        "platform_amount":
+            platform_amount,
+
+        "traveller_amount":
+            traveller_amount
+
+    }
 
 
 # ==========================================
 # TRAVELLER PAYMENT LOCK HELPER
 # ==========================================
 #
-# Any normal user who acts as a traveller
-# can become locked when they have completed
-# requests whose platform payment is not
-# verified by Admin.
+# A traveller becomes locked when they have
+# completed requests whose PLATFORM PAYMENT
+# has not been verified by Admin.
 #
-# The account does NOT need to have
-# role="traveller".
+# IMPORTANT:
+#
+# platform_amount is now based on the actual
+# customer_paid_amount at completion.
+#
+# Therefore the lock amount is based on what
+# the customer actually paid.
 #
 # ==========================================
 
@@ -390,16 +436,7 @@ def traveller_has_unverified_platform_payment(
 
 
 # ==========================================
-# UPDATE USER / TRAVELLER LOCK
-# ==========================================
-#
-# Since one normal account can now be both
-# customer and traveller, account_locked
-# applies to every normal user.
-#
-# Admin accounts are never locked by this
-# payment mechanism.
-#
+# UPDATE TRAVELLER LOCK
 # ==========================================
 
 def update_traveller_lock(
@@ -424,24 +461,6 @@ def update_traveller_lock(
 
         return None
 
-    # ======================================
-    # ADMIN DOES NOT USE TRAVELLER LOCK
-    # ======================================
-
-    if traveller.role == "admin":
-
-        traveller.account_locked = False
-
-        db.commit()
-
-        db.refresh(traveller)
-
-        return traveller
-
-    # ======================================
-    # CHECK OUTSTANDING PLATFORM PAYMENT
-    # ======================================
-
     unpaid_request = (
         traveller_has_unverified_platform_payment(
             traveller_id,
@@ -465,15 +484,7 @@ def update_traveller_lock(
 
 
 # ==========================================
-# CHECK NORMAL USER ACCOUNT LOCK
-# ==========================================
-#
-# Used when a normal user wants to:
-#
-# - Create a request
-# - Accept a request
-# - Finalize distance
-#
+# CHECK TRAVELLER ACCOUNT LOCK
 # ==========================================
 
 def check_traveller_account_lock(
@@ -500,29 +511,12 @@ def check_traveller_account_lock(
 
             status_code=404,
 
-            detail="User not found"
+            detail="Traveller not found"
 
         )
 
     # ======================================
-    # ADMIN CHECK
-    # ======================================
-
-    if traveller.role == "admin":
-
-        raise HTTPException(
-
-            status_code=403,
-
-            detail=(
-                "Admin accounts cannot "
-                "perform delivery operations."
-            )
-
-        )
-
-    # ======================================
-    # UPDATE LOCK FROM DATABASE STATE
+    # UPDATE LOCK FROM DATABASE
     # ======================================
 
     traveller = update_traveller_lock(
@@ -601,6 +595,17 @@ def check_traveller_account_lock(
 # ==========================================
 # ADMIN AUTHORIZATION
 # ==========================================
+#
+# IMPORTANT:
+#
+# Customer/Traveller users do NOT need to
+# manually change their role.
+#
+# The role is only important for ADMIN.
+#
+# Admin accounts are created privately.
+#
+# ==========================================
 
 def require_admin(
     admin_user_id: int,
@@ -646,6 +651,17 @@ def require_admin(
 # ==========================================
 # PRICING CALCULATION
 # ==========================================
+#
+# This calculator is available for BOTH
+# customer and traveller pages.
+#
+# It is only for displaying the expected
+# price based on distance.
+#
+# It does NOT create the platform payment
+# lock.
+#
+# ==========================================
 
 def calculate_trip_price(
     distance_km: float
@@ -674,7 +690,11 @@ def calculate_trip_price(
         delivery_amount = (
             15
             +
-            (additional_distance * 4)
+            (
+                additional_distance
+                *
+                4
+            )
         )
 
     platform_amount = (
@@ -978,10 +998,8 @@ def signup(
         db.query(User)
 
         .filter(
-
             User.mobile_number
             == data.mobile_number
-
         )
 
         .first()
@@ -1003,19 +1021,13 @@ def signup(
     )
 
     # ======================================
-    # PUBLIC NORMAL USER
+    # NORMAL PUBLIC ACCOUNT
     # ======================================
     #
-    # The role remains "customer" for
-    # database compatibility.
+    # No customer/traveller selection is
+    # required during signup.
     #
-    # IMPORTANT:
-    #
-    # This account can ALSO act as a
-    # traveller.
-    #
-    # We no longer use the role to decide
-    # whether the user can accept requests.
+    # Everyone creates a normal user account.
     #
     new_user = User(
 
@@ -1106,10 +1118,14 @@ def login(
         )
 
     # ======================================
-    # UPDATE NORMAL USER LOCK
+    # UPDATE TRAVELLER LOCK IF NEEDED
     # ======================================
-
-    if user.role != "admin":
+    #
+    # Existing users that are acting as
+    # travellers are still protected by the
+    # payment lock.
+    #
+    if user.account_locked:
 
         user = update_traveller_lock(
 
@@ -1178,30 +1194,6 @@ def create_request(
         )
 
     # ======================================
-    # ADMIN CANNOT CREATE REQUEST
-    # ======================================
-
-    require_normal_user(
-
-        data.customer_id,
-
-        db
-
-    )
-
-    # ======================================
-    # ACCOUNT PAYMENT LOCK
-    # ======================================
-
-    check_traveller_account_lock(
-
-        data.customer_id,
-
-        db
-
-    )
-
-    # ======================================
     # GLOBAL LOCK
     # ======================================
 
@@ -1212,6 +1204,24 @@ def create_request(
         db
 
     )
+
+    # ======================================
+    # IF THIS USER HAS A TRAVELLER PAYMENT
+    # LOCK, PREVENT NEW REQUEST CREATION.
+    #
+    # No role check is required here.
+    #
+    # ======================================
+
+    if customer.account_locked:
+
+        check_traveller_account_lock(
+
+            data.customer_id,
+
+            db
+
+        )
 
     # ======================================
     # PAYMENT LOCK
@@ -1487,6 +1497,25 @@ def create_request(
 # ==========================================
 # DYNAMIC PRICE CALCULATOR
 # ==========================================
+#
+# SAME calculator can be used on:
+#
+# Customer page
+# Traveller page
+#
+# Example:
+#
+# 5 km
+# Delivery = ₹23
+# Platform = ₹3
+# Traveller = ₹20
+#
+# 10 km
+# Delivery = ₹43
+# Platform = ₹4.30
+# Traveller = ₹38.70
+#
+# ==========================================
 
 @app.post("/calculate-price")
 def calculate_price(
@@ -1510,6 +1539,18 @@ def calculate_price(
 # ==========================================
 # FINALIZE DISTANCE
 # ==========================================
+#
+# Only the assigned traveller can finalize.
+#
+# IMPORTANT:
+#
+# The finalized calculator amount is NOT
+# directly used for the final platform lock.
+#
+# At completion, the actual customer-paid
+# amount determines platform_amount.
+#
+# ==========================================
 
 @app.post(
     "/requests/{request_id}/finalize-distance"
@@ -1529,10 +1570,8 @@ def finalize_distance(
         db.query(DeliveryRequest)
 
         .filter(
-
             DeliveryRequest.id
             == request_id
-
         )
 
         .first()
@@ -1563,10 +1602,6 @@ def finalize_distance(
 
         )
 
-    # ======================================
-    # CHECK ASSIGNED USER
-    # ======================================
-
     if data.user_id != delivery_request.traveller_id:
 
         raise HTTPException(
@@ -1581,19 +1616,7 @@ def finalize_distance(
         )
 
     # ======================================
-    # CHECK NORMAL USER
-    # ======================================
-
-    require_normal_user(
-
-        data.user_id,
-
-        db
-
-    )
-
-    # ======================================
-    # CHECK ACCOUNT LOCK
+    # CHECK TRAVELLER PAYMENT LOCK
     # ======================================
 
     check_traveller_account_lock(
@@ -1628,6 +1651,15 @@ def finalize_distance(
     delivery_request.delivery_amount = (
         price["delivery_amount"]
     )
+
+    # ======================================
+    # THESE ARE THE CALCULATOR VALUES.
+    #
+    # Final platform payment will be
+    # recalculated from customer_paid_amount
+    # when the customer completes.
+    #
+    # ======================================
 
     delivery_request.platform_amount = (
         price["platform_amount"]
@@ -1961,10 +1993,15 @@ def get_requests(
 #
 # IMPORTANT:
 #
-# A normal account can now accept a request
-# even if its database role is "customer".
+# NO ROLE CHECK HERE.
 #
-# Only Admin accounts are prevented.
+# Any normal registered user can accept
+# a request and become the traveller for
+# that request.
+#
+# This removes:
+#
+# "Only a traveller can accept requests"
 #
 # ==========================================
 
@@ -1986,10 +2023,8 @@ def accept_request(
         db.query(User)
 
         .filter(
-
             User.id
             == data.traveller_id
-
         )
 
         .first()
@@ -2007,19 +2042,7 @@ def accept_request(
         )
 
     # ======================================
-    # ADMIN CANNOT ACCEPT
-    # ======================================
-
-    require_normal_user(
-
-        data.traveller_id,
-
-        db
-
-    )
-
-    # ======================================
-    # ADMIN PAYMENT LOCK
+    # PAYMENT LOCK
     # ======================================
 
     check_traveller_account_lock(
@@ -2065,10 +2088,6 @@ def accept_request(
             )
 
         )
-
-    # ======================================
-    # FIND REQUEST
-    # ======================================
 
     delivery_request = (
 
@@ -2206,15 +2225,7 @@ def accept_request(
 
 
 # ==========================================
-# USER ACCEPTED REQUESTS
-# ==========================================
-#
-# The endpoint name remains /traveller/
-# so your existing traveller.html does
-# not need to change immediately.
-#
-# Any normal user can use this endpoint.
-#
+# TRAVELLER ACCEPTED REQUESTS
 # ==========================================
 
 @app.get(
@@ -2249,18 +2260,6 @@ def get_traveller_requests(
             detail="User not found"
 
         )
-
-    # ======================================
-    # ADMIN CANNOT USE TRAVELLER OPERATIONS
-    # ======================================
-
-    require_normal_user(
-
-        traveller_id,
-
-        db
-
-    )
 
     # ======================================
     # UPDATE LOCK
@@ -2449,14 +2448,6 @@ def traveller_payment_received(
 
         )
 
-    require_normal_user(
-
-        user_id,
-
-        db
-
-    )
-
     delivery_request.traveller_payment_confirmed = True
 
     if (
@@ -2580,14 +2571,6 @@ def customer_payment_sent(
 
         )
 
-    require_normal_user(
-
-        user_id,
-
-        db
-
-    )
-
     delivery_request.customer_payment_confirmed = True
 
     if (
@@ -2658,10 +2641,7 @@ def get_customer_requests(
         db.query(User)
 
         .filter(
-
-            User.id
-            == customer_id
-
+            User.id == customer_id
         )
 
         .first()
@@ -3120,6 +3100,20 @@ def get_contact(
 # ==========================================
 # COMPLETE REQUEST
 # ==========================================
+#
+# CUSTOMER COMPLETES THE REQUEST.
+#
+# CUSTOMER MUST ENTER ACTUAL PAID AMOUNT.
+#
+# IMPORTANT:
+#
+# platform_amount is recalculated here from
+# customer_paid_amount.
+#
+# This is the amount the traveller owes
+# the platform.
+#
+# ==========================================
 
 @app.post(
     "/requests/{request_id}/complete"
@@ -3161,10 +3155,6 @@ def complete_request(
 
         )
 
-    # ======================================
-    # ONLY REQUEST CREATOR CAN COMPLETE
-    # ======================================
-
     if (
 
         delivery_request.customer_id
@@ -3193,13 +3183,35 @@ def complete_request(
 
         )
 
-    require_normal_user(
+    # ======================================
+    # FINALIZED AMOUNT IS COMPULSORY
+    # ======================================
+    #
+    # The assigned traveller MUST finalize
+    # the distance and delivery amount before
+    # the customer can complete the request.
+    #
+    # This prevents a request from being
+    # completed without a finalized amount.
+    #
+    # ======================================
 
-        user_id,
+    if (
+        not delivery_request.distance_finalized
+        or delivery_request.delivery_amount is None
+    ):
 
-        db
+        raise HTTPException(
 
-    )
+            status_code=400,
+
+            detail=(
+                "The traveller must finalize the "
+                "distance and delivery amount before "
+                "the request can be completed."
+            )
+
+        )
 
     if customer_paid_amount <= 0:
 
@@ -3231,31 +3243,55 @@ def complete_request(
 
         )
 
-    delivery_request.customer_paid_amount = round(
-        customer_paid_amount,
-        2
+    # ======================================
+    # CALCULATE FROM ACTUAL CUSTOMER PAYMENT
+    # ======================================
+
+    payment_split = calculate_actual_payment_split(
+        customer_paid_amount
     )
+
+    delivery_request.customer_paid_amount = (
+        payment_split["customer_paid_amount"]
+    )
+
+    # ======================================
+    # IMPORTANT
+    # ======================================
+    #
+    # Platform amount is now based on the
+    # ACTUAL CUSTOMER PAID AMOUNT.
+    #
+    delivery_request.platform_amount = (
+        payment_split["platform_amount"]
+    )
+
+    delivery_request.traveller_amount = (
+        payment_split["traveller_amount"]
+    )
+
+    # ======================================
+    # COMPLETE REQUEST
+    # ======================================
 
     delivery_request.status = "completed"
 
     # ======================================
-    # PLATFORM PAYMENT
+    # ADMIN VERIFICATION STARTS FALSE
     # ======================================
 
-    if delivery_request.platform_amount is not None:
+    delivery_request.platform_payment_verified = False
 
-        delivery_request.platform_payment_verified = False
+    delivery_request.platform_payment_verified_at = None
 
-        delivery_request.platform_payment_verified_at = None
-
-        delivery_request.platform_payment_verified_by = None
+    delivery_request.platform_payment_verified_by = None
 
     db.commit()
 
     db.refresh(delivery_request)
 
     # ======================================
-    # UPDATE USER LOCK
+    # UPDATE TRAVELLER LOCK
     # ======================================
 
     if delivery_request.traveller_id:
@@ -3284,6 +3320,9 @@ def complete_request(
 
         "platform_amount":
             delivery_request.platform_amount,
+
+        "traveller_amount":
+            delivery_request.traveller_amount,
 
         "platform_payment_verified":
             delivery_request.platform_payment_verified
@@ -3553,7 +3592,7 @@ def admin_verify_platform_payment(
     db.refresh(delivery_request)
 
     # ======================================
-    # UPDATE USER LOCK
+    # UPDATE TRAVELLER LOCK
     # ======================================
 
     if delivery_request.traveller_id:
@@ -3602,15 +3641,7 @@ def admin_verify_platform_payment(
 
 
 # ==========================================
-# ADMIN - GET USER OUTSTANDING SUMMARY
-# ==========================================
-#
-# Since Customer and Traveller are now the
-# same normal account type, this endpoint
-# shows every normal user who has acted as
-# a traveller and has outstanding platform
-# payments.
-#
+# ADMIN - GET TRAVELLER OUTSTANDING SUMMARY
 # ==========================================
 
 @app.get(
@@ -3633,7 +3664,9 @@ def admin_traveller_payment_summary(
     )
 
     # ======================================
-    # FIND NORMAL USERS WHO HAVE TRAVELLED
+    # FIND USERS WHO HAVE ACTED AS TRAVELLERS
+    #
+    # We no longer depend on role="traveller".
     # ======================================
 
     traveller_ids = (
@@ -3672,10 +3705,6 @@ def admin_traveller_payment_summary(
         )
 
         if not traveller:
-
-            continue
-
-        if traveller.role == "admin":
 
             continue
 
@@ -3721,7 +3750,7 @@ def admin_traveller_payment_summary(
         )
 
         # ==================================
-        # UPDATE ACCOUNT LOCK
+        # KEEP ACCOUNT LOCK UPDATED
         # ==================================
 
         traveller = update_traveller_lock(

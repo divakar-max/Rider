@@ -191,15 +191,6 @@
                 cursor: not-allowed;
             }
 
-            .complete-button {
-                background: #111;
-                color: white;
-            }
-
-            .complete-button:hover {
-                background: #333;
-            }
-
             .lock-message {
                 margin-top: 12px;
                 padding: 12px;
@@ -241,6 +232,30 @@
             .section-title {
                 margin-top: 25px;
                 margin-bottom: 10px;
+            }
+
+            /* ==========================================
+               DEFAULT CALCULATOR
+            ========================================== */
+
+            .default-calculator-section {
+                margin-top: 25px;
+                padding: 20px;
+                border-radius: 12px;
+                background: #f5f5f5;
+                border: 1px solid #ddd;
+            }
+
+            .default-calculator-section h2 {
+                margin-top: 0;
+                margin-bottom: 8px;
+            }
+
+            .default-calculator-note {
+                font-size: 13px;
+                color: #666;
+                margin-bottom: 15px;
+                line-height: 1.5;
             }
 
             /* ==========================================
@@ -341,6 +356,26 @@
                 font-weight: bold;
             }
 
+            .finalize-required-box {
+                margin-top: 12px;
+                padding: 12px;
+                border-radius: 8px;
+                background: #fff3cd;
+                color: #856404;
+                font-weight: bold;
+                line-height: 1.6;
+            }
+
+            .finalized-amount-box {
+                margin-top: 12px;
+                padding: 12px;
+                border-radius: 8px;
+                background: #d4edda;
+                color: #155724;
+                font-weight: bold;
+                line-height: 1.6;
+            }
+
             .pricing-waiting {
                 margin-top: 12px;
                 padding: 12px;
@@ -362,6 +397,27 @@
                 font-size: 13px;
                 color: #666;
                 line-height: 1.5;
+            }
+
+            .calculator-result {
+                margin-top: 14px;
+            }
+
+            .calculator-clear-button {
+                width: 100%;
+                margin-top: 10px;
+                padding: 10px 16px;
+                background: #666;
+                color: white;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: bold;
+                font-size: 15px;
+            }
+
+            .calculator-clear-button:hover {
+                background: #444;
             }
 
             @media (max-width: 450px) {
@@ -386,6 +442,51 @@
                 <h1>Traveller Dashboard</h1>
 
                 <div id="travellerInfo"></div>
+
+                <!-- ========================================= -->
+                <!-- DEFAULT DISTANCE CALCULATOR -->
+                <!-- ========================================= -->
+
+                <div class="default-calculator-section">
+                    <h2>Delivery Price Calculator</h2>
+
+                    <div class="default-calculator-note">
+                        Enter any delivery distance to see the estimated customer payment, platform fee and traveller
+                        earnings. This calculator is only a preview and does not finalize any request.
+                        For an accepted request, the traveller MUST finalize the distance and delivery amount
+                        before the request can be completed.
+                    </div>
+
+                    <label>
+                        <strong> Enter Delivery Distance </strong>
+                    </label>
+
+                    <input
+                        type="number"
+                        id="defaultDistanceInput"
+                        class="distance-input"
+                        min="0.01"
+                        step="0.01"
+                        placeholder="Enter distance in KM"
+                        oninput="handleDefaultDistanceInput()"
+                    />
+
+                    <div id="defaultPricingPreview" class="pricing-preview calculator-result">
+                        <div class="pricing-waiting">Enter the distance to calculate the delivery price.</div>
+                    </div>
+
+                    <div id="defaultPricingError" class="pricing-error"></div>
+
+                    <button type="button" class="calculator-clear-button" onclick="clearDefaultCalculator()">
+                        Clear Calculator
+                    </button>
+
+                    <div class="pricing-note">
+                        This is only a price calculator.
+                        <br />
+                        Distance can be finalized only inside an accepted delivery request.
+                    </div>
+                </div>
 
                 <!-- ========================================= -->
                 <!-- FIND DELIVERY REQUESTS -->
@@ -484,25 +585,19 @@
             // PRICING DRAFT STATE
             // ==========================================
 
-            /*
-             * This is only temporary browser state.
-             *
-             * It is NOT stored in the database.
-             *
-             * Most importantly:
-             *
-             * We no longer refresh/rebuild the accepted
-             * request card every 5 seconds.
-             *
-             * Therefore the distance input will NOT be
-             * destroyed while the traveller is typing.
-             */
-
             const distanceDrafts = {};
 
             let pricingTimers = {};
 
             let pricingRequestVersions = {};
+
+            // ==========================================
+            // DEFAULT CALCULATOR STATE
+            // ==========================================
+
+            let defaultCalculatorTimer = null;
+
+            let defaultCalculatorVersion = 0;
 
             // ==========================================
             // LOCATION DATA
@@ -1425,6 +1520,14 @@
                     </option>
                 `;
 
+                /*
+                 * The current locationData only contains
+                 * districts, not individual areas.
+                 *
+                 * Therefore area selection is kept available
+                 * for future area data integration.
+                 */
+
                 areaFilter.disabled = false;
             }
 
@@ -1495,6 +1598,202 @@
                     });
                 } catch (error) {
                     console.error("Payment lock check error:", error);
+                }
+            }
+
+            // ==========================================
+            // DEFAULT CALCULATOR INPUT
+            // ==========================================
+
+            function handleDefaultDistanceInput() {
+                const input = document.getElementById("defaultDistanceInput");
+
+                if (!input) {
+                    return;
+                }
+
+                calculateDefaultPrice(input.value);
+            }
+
+            // ==========================================
+            // DEFAULT CALCULATOR
+            // ==========================================
+
+            async function calculateDefaultPrice(rawValue) {
+                const preview = document.getElementById("defaultPricingPreview");
+
+                const errorBox = document.getElementById("defaultPricingError");
+
+                if (!preview || !errorBox) {
+                    return;
+                }
+
+                defaultCalculatorVersion++;
+
+                const currentVersion = defaultCalculatorVersion;
+
+                clearTimeout(defaultCalculatorTimer);
+
+                errorBox.textContent = "";
+
+                const distance = parseFloat(rawValue);
+
+                if (rawValue === "" || isNaN(distance)) {
+                    preview.innerHTML = `
+                        <div class="pricing-waiting">
+                            Enter the distance to calculate
+                            the delivery price.
+                        </div>
+                    `;
+
+                    return;
+                }
+
+                if (distance <= 0) {
+                    preview.innerHTML = `
+                        <div class="pricing-waiting">
+                            Enter a valid distance greater than 0 km.
+                        </div>
+                    `;
+
+                    errorBox.textContent = "Distance must be greater than 0 km.";
+
+                    return;
+                }
+
+                preview.innerHTML = `
+                    <div class="pricing-waiting">
+                        Calculating price...
+                    </div>
+                `;
+
+                defaultCalculatorTimer = setTimeout(async () => {
+                    try {
+                        const response = await fetch("/calculate-price", {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type": "application/json",
+                            },
+
+                            body: JSON.stringify({
+                                distance_km: distance,
+                            }),
+                        });
+
+                        const result = await response.json();
+
+                        if (!response.ok) {
+                            throw new Error(result.detail || "Unable to calculate price");
+                        }
+
+                        if (currentVersion !== defaultCalculatorVersion) {
+                            return;
+                        }
+
+                        const currentInput = document.getElementById("defaultDistanceInput");
+
+                        if (!currentInput || currentInput.value !== rawValue) {
+                            return;
+                        }
+
+                        preview.innerHTML = `
+                                <div class="price-row">
+
+                                    <span class="price-label">
+                                        Distance
+                                    </span>
+
+                                    <span class="price-value">
+                                        ${formatNumber(result.distance_km)} km
+                                    </span>
+
+                                </div>
+
+                                <div class="price-row">
+
+                                    <span class="price-label">
+                                        Customer Pays
+                                    </span>
+
+                                    <span class="price-value">
+                                        ₹${formatMoney(result.delivery_amount)}
+                                    </span>
+
+                                </div>
+
+                                <div class="price-row">
+
+                                    <span class="price-label">
+                                        Platform Fee
+                                    </span>
+
+                                    <span class="price-value">
+                                        ₹${formatMoney(result.platform_amount)}
+                                    </span>
+
+                                </div>
+
+                                <div class="price-row">
+
+                                    <span class="price-label">
+                                        Traveller Gets
+                                    </span>
+
+                                    <span class="price-value">
+                                        ₹${formatMoney(result.traveller_amount)}
+                                    </span>
+
+                                </div>
+                            `;
+                    } catch (error) {
+                        console.error("Default calculator error:", error);
+
+                        if (currentVersion !== defaultCalculatorVersion) {
+                            return;
+                        }
+
+                        preview.innerHTML = `
+                                <div class="pricing-waiting">
+                                    Unable to calculate price.
+                                </div>
+                            `;
+
+                        errorBox.textContent = error.message;
+                    }
+                }, 300);
+            }
+
+            // ==========================================
+            // CLEAR DEFAULT CALCULATOR
+            // ==========================================
+
+            function clearDefaultCalculator() {
+                const input = document.getElementById("defaultDistanceInput");
+
+                const preview = document.getElementById("defaultPricingPreview");
+
+                const errorBox = document.getElementById("defaultPricingError");
+
+                clearTimeout(defaultCalculatorTimer);
+
+                defaultCalculatorVersion++;
+
+                if (input) {
+                    input.value = "";
+                }
+
+                if (errorBox) {
+                    errorBox.textContent = "";
+                }
+
+                if (preview) {
+                    preview.innerHTML = `
+                        <div class="pricing-waiting">
+                            Enter the distance to calculate
+                            the delivery price.
+                        </div>
+                    `;
                 }
             }
 
@@ -1574,7 +1873,6 @@
 
                     if (request.request_type === "object") {
                         requestDetails = `
-
                             <div class="request-details">
 
                                 <strong>
@@ -1606,7 +1904,6 @@
                         `;
                     } else if (request.request_type === "pickup") {
                         requestDetails = `
-
                             <div class="request-details">
 
                                 <strong>
@@ -1644,7 +1941,6 @@
 
                     if (paymentBlocked) {
                         acceptButton = `
-
                             <button
                                 class="action-button"
                                 disabled
@@ -1653,16 +1949,13 @@
                             </button>
 
                             <div class="lock-message">
-
                                 Complete the payment
                                 confirmation for your
                                 current request first.
-
                             </div>
                         `;
                     } else {
                         acceptButton = `
-
                             <button
                                 class="action-button"
                                 onclick="acceptRequest(${request.id})"
@@ -1673,7 +1966,6 @@
                     }
 
                     card.innerHTML = `
-
                         <h3>
                             Request #${request.id}
                         </h3>
@@ -1695,7 +1987,6 @@
                         </div>
 
                         ${acceptButton}
-
                     `;
 
                     container.appendChild(card);
@@ -1825,7 +2116,6 @@
                     // =====================================
 
                     let paymentHTML = `
-
                         <div class="payment-status-box">
 
                             <strong>
@@ -1837,9 +2127,7 @@
                             <span
                                 class="${customerPayment ? "payment-success" : "payment-pending"}"
                             >
-
                                 ${customerPayment ? "✓ Customer Payment: Success" : "⏳ Customer Payment: Pending"}
-
                             </span>
 
                             <br>
@@ -1847,9 +2135,7 @@
                             <span
                                 class="${travellerPayment ? "payment-success" : "payment-pending"}"
                             >
-
                                 ${travellerPayment ? "✓ Traveller Payment: Success" : "⏳ Traveller Payment: Pending"}
-
                             </span>
 
                             <br>
@@ -1857,9 +2143,7 @@
                             <span
                                 class="${paymentConfirmed ? "payment-success" : "payment-pending"}"
                             >
-
                                 ${paymentConfirmed ? "✓ Payment Status: SUCCESS" : "⏳ Payment Status: Pending"}
-
                             </span>
 
                         </div>
@@ -1879,30 +2163,31 @@
                     // PAYMENT BUTTON
                     // =====================================
 
-                    /*
-                     * IMPORTANT:
-                     *
-                     * Payment does NOT depend on distance
-                     * finalization anymore.
-                     *
-                     * Traveller can confirm payment even if
-                     * distance is still not finalized.
-                     */
-
                     let paymentButtonHTML = "";
 
                     if (request.status === "accepted" && !travellerPayment) {
-                        paymentButtonHTML = `
-
-                            <button
-                                type="button"
-                                class="payment-button"
-                                onclick="confirmPaymentReceived(${request.id})"
-                            >
-                                Payment Received
-                            </button>
-
-                        `;
+                        if (!distanceFinalized) {
+                            paymentButtonHTML = `
+                                <button
+                                    type="button"
+                                    class="payment-button"
+                                    disabled
+                                    title="Finalize the delivery amount first"
+                                >
+                                    Finalize Amount First
+                                </button>
+                            `;
+                        } else {
+                            paymentButtonHTML = `
+                                <button
+                                    type="button"
+                                    class="payment-button"
+                                    onclick="confirmPaymentReceived(${request.id})"
+                                >
+                                    Payment Received
+                                </button>
+                            `;
+                        }
                     }
 
                     // =====================================
@@ -1913,26 +2198,40 @@
 
                     if (paymentConfirmed) {
                         confirmationHTML = `
-
                             <div class="payment-confirmed-box">
 
                                 ✓ Payment confirmed by
                                 both Customer and Traveller
 
+                                <br><br>
+
+                                The customer can now
+                                complete the request.
+
                             </div>
                         `;
                     } else {
                         confirmationHTML = `
-
                             <div class="payment-warning">
 
-                                ⏳ Complete the payment
-                                confirmation first.
+                                ⏳ Complete the required steps
+                                for this request.
 
                                 <br><br>
 
-                                You can still contact the
-                                customer.
+                                ${
+                                    distanceFinalized
+                                        ? "✓ Delivery amount has been finalized."
+                                        : "⚠ You MUST finalize the delivery distance and amount before payment confirmation."
+                                }
+
+                                <br><br>
+
+                                ${
+                                    distanceFinalized
+                                        ? "After receiving the customer payment, click Payment Received."
+                                        : "The Payment Received button will remain locked until the amount is finalized."
+                                }
 
                                 <br>
 
@@ -1952,7 +2251,6 @@
 
                     if (request.status === "accepted") {
                         contactButtonHTML = `
-
                             <button
                                 type="button"
                                 class="action-button whatsapp-button"
@@ -1964,60 +2262,10 @@
                     }
 
                     // =====================================
-                    // COMPLETE REQUEST
-                    // =====================================
-
-                    /*
-                     * IMPORTANT:
-                     *
-                     * Completion does NOT depend on
-                     * distance_finalized anymore.
-                     *
-                     * Only BOTH payments are required.
-                     */
-
-                    let completeButtonHTML = "";
-
-                    if (request.status === "accepted") {
-                        if (paymentConfirmed) {
-                            completeButtonHTML = `
-
-                                <button
-                                    type="button"
-                                    class="action-button complete-button"
-                                    onclick="completeRequest(${request.id})"
-                                >
-                                    Complete Request
-                                </button>
-
-                            `;
-                        } else {
-                            completeButtonHTML = `
-
-                                <button
-                                    type="button"
-                                    class="action-button"
-                                    disabled
-                                >
-                                    Complete Request
-                                </button>
-
-                                <div class="lock-message">
-
-                                    Complete the payment
-                                    confirmation first.
-
-                                </div>
-                            `;
-                        }
-                    }
-
-                    // =====================================
                     // CARD
                     // =====================================
 
                     card.innerHTML = `
-
                         <h3>
                             Request #${request.id}
                         </h3>
@@ -2053,9 +2301,6 @@
                         ${confirmationHTML}
 
                         ${contactButtonHTML}
-
-                        ${completeButtonHTML}
-
                     `;
 
                     container.appendChild(card);
@@ -2071,7 +2316,6 @@
 
                 if (distanceFinalized) {
                     return `
-
                         <div class="pricing-section">
 
                             <h4>
@@ -2079,9 +2323,12 @@
                             </h4>
 
                             <div class="finalized-box">
+                                ✓ Distance & Delivery Amount Finalized
+                            </div>
 
-                                ✓ Distance Finalized
-
+                            <div class="finalized-amount-box">
+                                ✓ Finalized Customer Amount:
+                                ₹${formatMoney(request.delivery_amount)}
                             </div>
 
                             <div class="pricing-preview">
@@ -2138,8 +2385,18 @@
 
                             <div class="pricing-note">
 
-                                This distance and pricing are
-                                finalized and cannot be changed.
+                                This distance was finalized by you
+                                and cannot be changed.
+
+                                <br><br>
+
+                                <strong>
+                                    Note:
+                                </strong>
+
+                                The final platform amount after
+                                completion is calculated from the
+                                actual amount paid by the customer.
 
                             </div>
 
@@ -2156,12 +2413,19 @@
                     .replace(/>/g, "&gt;");
 
                 return `
-
                     <div class="pricing-section">
 
                         <h4>
                             Distance & Pricing
                         </h4>
+
+                        <div class="finalize-required-box">
+                            ⚠ FINALIZATION REQUIRED
+                            <br>
+                            You must enter the delivery distance, review the calculated
+                            delivery amount, and click <strong>Finalize Distance</strong>
+                            before this request can be completed.
+                        </div>
 
                         <label>
                             <strong>
@@ -2184,22 +2448,20 @@
                             id="pricing-preview-${request.id}"
                             class="pricing-preview"
                         >
-
                             ${
                                 draftDistance !== ""
                                     ? `
                                         <div class="pricing-waiting">
                                             Calculating price...
                                         </div>
-                                      `
+                                    `
                                     : `
                                         <div class="pricing-waiting">
                                             Enter the distance to calculate
                                             the delivery price.
                                         </div>
-                                      `
+                                    `
                             }
-
                         </div>
 
                         <div
@@ -2214,7 +2476,7 @@
                             onclick="finalizeDistance(${request.id})"
                             disabled
                         >
-                            Finalize Distance
+                            Finalize Distance & Amount
                         </button>
 
                         <div class="pricing-note">
@@ -2224,13 +2486,19 @@
 
                             <br>
 
-                            Only the traveller can click
+                            Only the assigned traveller can click
                             <strong>Finalize Distance</strong>.
 
                             <br>
 
-                            Once finalized, the distance and pricing
-                            cannot be changed.
+                            Once finalized, the distance and
+                            distance-based pricing cannot be changed.
+
+                            <br><br>
+
+                            The final platform amount after completion
+                            is calculated from the actual amount paid
+                            by the customer.
 
                         </div>
 
@@ -2285,27 +2553,21 @@
 
                 if (isNaN(distance) || distance <= 0) {
                     preview.innerHTML = `
-
                         <div class="pricing-waiting">
 
                             Enter a valid distance to calculate
                             the delivery price.
 
                         </div>
-
                     `;
 
                     return;
                 }
 
                 preview.innerHTML = `
-
                     <div class="pricing-waiting">
-
                         Calculating price...
-
                     </div>
-
                 `;
 
                 clearTimeout(pricingTimers[requestId]);
@@ -2341,7 +2603,6 @@
                         }
 
                         preview.innerHTML = `
-
                                     <div class="price-row">
 
                                         <span class="price-label">
@@ -2389,7 +2650,6 @@
                                         </span>
 
                                     </div>
-
                                 `;
 
                         if (pricingRequestVersions[requestId] === currentVersion && currentInput.value === rawValue) {
@@ -2403,13 +2663,9 @@
                         }
 
                         preview.innerHTML = `
-
                                     <div class="pricing-waiting">
-
                                         Unable to calculate price.
-
                                     </div>
-
                                 `;
 
                         errorBox.textContent = error.message;
@@ -2431,15 +2687,6 @@
                 if (!input) {
                     return;
                 }
-
-                /*
-                 * IMPORTANT:
-                 *
-                 * Read directly from the CURRENT input.
-                 *
-                 * Whatever the traveller has typed right now
-                 * will be sent to the backend.
-                 */
 
                 const rawValue = input.value;
 
@@ -2479,7 +2726,17 @@
                     const result = await response.json();
 
                     if (!response.ok) {
-                        throw new Error(result.detail || result.message || "Failed to finalize distance");
+                        throw new Error(result.detail || result.message || "Failed to finalize distance and amount");
+                    }
+
+                    if (
+                        result.distance_finalized !== true ||
+                        result.delivery_amount === null ||
+                        result.delivery_amount === undefined
+                    ) {
+                        throw new Error(
+                            "The delivery amount was not finalized by the server. Please try again."
+                        );
                     }
 
                     delete distanceDrafts[requestId];
@@ -2489,13 +2746,6 @@
                     pricingRequestVersions[requestId] = (pricingRequestVersions[requestId] || 0) + 1;
 
                     alert(result.message || "Distance finalized successfully.");
-
-                    /*
-                     * Reload only after successful finalization.
-                     *
-                     * This is intentional because the traveller
-                     * has finished entering the distance.
-                     */
 
                     await loadMyRequests();
 
@@ -2543,10 +2793,6 @@
 
             async function confirmPaymentReceived(requestId) {
                 try {
-                    // ----------------------------------
-                    // Verify current request
-                    // ----------------------------------
-
                     const statusResponse = await fetch(`/requests/${requestId}/status?user_id=${travellerId}`);
 
                     const currentRequest = await statusResponse.json();
@@ -2555,14 +2801,19 @@
                         throw new Error(currentRequest.detail || "Unable to verify request status");
                     }
 
-                    /*
-                     * IMPORTANT:
-                     *
-                     * There is NO distance-finalized check here.
-                     *
-                     * Traveller can confirm payment even when
-                     * the distance has not been finalized.
-                     */
+                    if (currentRequest.distance_finalized !== true || currentRequest.delivery_amount === null || currentRequest.delivery_amount === undefined) {
+                        alert(
+                            "You must finalize the delivery distance and amount before confirming that payment was received."
+                        );
+                        await loadMyRequests();
+                        return;
+                    }
+
+                    if (currentRequest.traveller_payment_confirmed === true) {
+                        alert("Traveller payment is already confirmed.");
+
+                        return;
+                    }
 
                     if (!confirm("Have you received the payment from the customer?")) {
                         return;
@@ -2627,67 +2878,6 @@
             }
 
             // ==========================================
-            // COMPLETE REQUEST
-            // ==========================================
-
-            async function completeRequest(requestId) {
-                try {
-                    const response = await fetch(`/requests/${requestId}/status?user_id=${travellerId}`);
-
-                    const request = await response.json();
-
-                    if (!response.ok) {
-                        throw new Error(request.detail || "Unable to verify request status");
-                    }
-
-                    /*
-                     * IMPORTANT:
-                     *
-                     * Distance finalization is NOT required
-                     * for completing the request.
-                     */
-
-                    // ----------------------------------
-                    // Both payments required
-                    // ----------------------------------
-
-                    if (!isPaymentConfirmed(request)) {
-                        alert("Complete the payment confirmation first.");
-
-                        return;
-                    }
-
-                    if (!confirm("Are you sure you want to complete this request?")) {
-                        return;
-                    }
-
-                    const completeResponse = await fetch(`/requests/${requestId}/complete?user_id=${travellerId}`, {
-                        method: "POST",
-                    });
-
-                    const result = await completeResponse.json();
-
-                    if (!completeResponse.ok) {
-                        throw new Error(result.detail || result.message || "Failed to complete request");
-                    }
-
-                    delete distanceDrafts[requestId];
-
-                    clearTimeout(pricingTimers[requestId]);
-
-                    alert(result.message || "Request completed successfully");
-
-                    await loadMyRequests();
-
-                    await loadRequests();
-                } catch (error) {
-                    console.error(error);
-
-                    alert(error.message);
-                }
-            }
-
-            // ==========================================
             // FORMAT VEHICLE
             // ==========================================
 
@@ -2725,6 +2915,9 @@
                     case "completed":
                         return "Completed";
 
+                    case "cancelled":
+                        return "Cancelled";
+
                     default:
                         return status || "-";
                 }
@@ -2747,6 +2940,8 @@
 
                 localStorage.removeItem("userName");
 
+                localStorage.removeItem("userRole");
+
                 window.location.href = "login.html";
             }
 
@@ -2757,20 +2952,14 @@
             /*
              * IMPORTANT:
              *
-             * We DO NOT call loadMyRequests() here.
+             * We DO NOT call loadMyRequests()
+             * automatically.
              *
-             * loadMyRequests() rebuilds the accepted-request
-             * card and would destroy the distance input.
+             * Otherwise the accepted request card
+             * would be rebuilt and the traveller's
+             * typed distance could disappear.
              *
              * Only available requests are refreshed.
-             *
-             * Therefore:
-             *
-             * Traveller types 5
-             * Traveller types 5.5
-             * Traveller types 5.55
-             *
-             * The input remains exactly as typed.
              */
 
             setInterval(async function () {
