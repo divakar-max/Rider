@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, time, date
 
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.staticfiles import StaticFiles
@@ -98,6 +98,18 @@ def add_missing_columns():
             "ALTER TABLE delivery_requests "
             "ADD COLUMN distance_finalized BOOLEAN "
             "DEFAULT 0 NOT NULL",
+
+        # ==================================
+        # DELIVERY DATE & TIME
+        # ==================================
+
+        "delivery_date":
+            "ALTER TABLE delivery_requests "
+            "ADD COLUMN delivery_date DATE",
+
+        "delivery_time":
+            "ALTER TABLE delivery_requests "
+            "ADD COLUMN delivery_time TIME",
 
         # ==================================
         # CUSTOMER PAID AMOUNT
@@ -219,6 +231,12 @@ class DeliveryRequestCreate(BaseModel):
 
     pickup_vehicle_type: str | None = None
 
+    # PREFERRED SCHEDULE (FROM FRONTEND)
+
+    preferred_date: str | None = None
+
+    preferred_time: str | None = None
+
 
 # ==========================================
 # ACCEPT REQUEST MODEL
@@ -284,35 +302,6 @@ def is_payment_confirmed(
 # ==========================================
 # ACTUAL CUSTOMER PAYMENT CALCULATOR
 # ==========================================
-#
-# IMPORTANT:
-#
-# The platform fee for the completed request
-# is calculated from the ACTUAL amount paid
-# by the customer.
-#
-# It does NOT use the traveller's entered
-# distance calculator amount.
-#
-# Example:
-#
-# Customer paid = ₹39
-#
-# Platform = 10% = ₹3.90
-#
-# Traveller = ₹35.10
-#
-# Minimum platform fee = ₹3
-#
-# Example:
-#
-# Customer paid = ₹20
-#
-# Platform = ₹3 minimum
-#
-# Traveller = ₹17
-#
-# ==========================================
 
 def calculate_actual_payment_split(
     customer_paid_amount: float
@@ -341,13 +330,6 @@ def calculate_actual_payment_split(
 
         platform_amount = 3.00
 
-    # ======================================
-    # SAFETY CHECK
-    # ======================================
-    #
-    # Platform fee cannot be greater than
-    # the actual amount paid by customer.
-    #
     if platform_amount > customer_paid_amount:
 
         platform_amount = customer_paid_amount
@@ -384,20 +366,6 @@ def calculate_actual_payment_split(
 
 # ==========================================
 # TRAVELLER PAYMENT LOCK HELPER
-# ==========================================
-#
-# A traveller becomes locked when they have
-# completed requests whose PLATFORM PAYMENT
-# has not been verified by Admin.
-#
-# IMPORTANT:
-#
-# platform_amount is now based on the actual
-# customer_paid_amount at completion.
-#
-# Therefore the lock amount is based on what
-# the customer actually paid.
-#
 # ==========================================
 
 def traveller_has_unverified_platform_payment(
@@ -516,10 +484,6 @@ def check_traveller_account_lock(
 
         )
 
-    # ======================================
-    # UPDATE LOCK FROM DATABASE
-    # ======================================
-
     traveller = update_traveller_lock(
 
         traveller_id,
@@ -527,10 +491,6 @@ def check_traveller_account_lock(
         db
 
     )
-
-    # ======================================
-    # CHECK LOCK
-    # ======================================
 
     if traveller.account_locked:
 
@@ -596,17 +556,6 @@ def check_traveller_account_lock(
 # ==========================================
 # ADMIN AUTHORIZATION
 # ==========================================
-#
-# IMPORTANT:
-#
-# Customer/Traveller users do NOT need to
-# manually change their role.
-#
-# The role is only important for ADMIN.
-#
-# Admin accounts are created privately.
-#
-# ==========================================
 
 def require_admin(
     admin_user_id: int,
@@ -651,17 +600,6 @@ def require_admin(
 
 # ==========================================
 # PRICING CALCULATION
-# ==========================================
-#
-# This calculator is available for BOTH
-# customer and traveller pages.
-#
-# It is only for displaying the expected
-# price based on distance.
-#
-# It does NOT create the platform payment
-# lock.
-#
 # ==========================================
 
 def calculate_trip_price(
@@ -1021,15 +959,6 @@ def signup(
         data.password
     )
 
-    # ======================================
-    # NORMAL PUBLIC ACCOUNT
-    # ======================================
-    #
-    # No customer/traveller selection is
-    # required during signup.
-    #
-    # Everyone creates a normal user account.
-    #
     new_user = User(
 
         name=data.name,
@@ -1118,14 +1047,6 @@ def login(
 
         )
 
-    # ======================================
-    # UPDATE TRAVELLER LOCK IF NEEDED
-    # ======================================
-    #
-    # Existing users that are acting as
-    # travellers are still protected by the
-    # payment lock.
-    #
     if user.account_locked:
 
         user = update_traveller_lock(
@@ -1194,10 +1115,6 @@ def create_request(
 
         )
 
-    # ======================================
-    # GLOBAL LOCK
-    # ======================================
-
     check_global_request_lock(
 
         data.customer_id,
@@ -1205,14 +1122,6 @@ def create_request(
         db
 
     )
-
-    # ======================================
-    # IF THIS USER HAS A TRAVELLER PAYMENT
-    # LOCK, PREVENT NEW REQUEST CREATION.
-    #
-    # No role check is required here.
-    #
-    # ======================================
 
     if customer.account_locked:
 
@@ -1223,10 +1132,6 @@ def create_request(
             db
 
         )
-
-    # ======================================
-    # PAYMENT LOCK
-    # ======================================
 
     if customer_has_pending_payment(
 
@@ -1248,10 +1153,6 @@ def create_request(
 
         )
 
-    # ======================================
-    # CHECK REQUEST TYPE
-    # ======================================
-
     if data.request_type not in [
 
         "object",
@@ -1267,10 +1168,6 @@ def create_request(
             detail="Invalid request type"
 
         )
-
-    # ======================================
-    # OBJECT REQUEST
-    # ======================================
 
     if data.request_type == "object":
 
@@ -1322,10 +1219,6 @@ def create_request(
                 status_code=400,
                 detail="Invalid vehicle type"
             )
-
-    # ======================================
-    # PICKUP REQUEST
-    # ======================================
 
     if data.request_type == "pickup":
 
@@ -1393,6 +1286,55 @@ def create_request(
             )
 
     # ======================================
+    # PARSE DATE & TIME
+    # ======================================
+
+    parsed_date = None
+
+    if data.preferred_date:
+
+        try:
+
+            parsed_date = datetime.strptime(
+                data.preferred_date,
+                "%Y-%m-%d"
+            ).date()
+
+        except ValueError:
+
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid date format. Expected YYYY-MM-DD"
+            )
+
+    parsed_time = None
+
+    if data.preferred_time:
+
+        try:
+
+            parsed_time = datetime.strptime(
+                data.preferred_time,
+                "%I:%M %p"
+            ).time()
+
+        except ValueError:
+
+            try:
+
+                parsed_time = datetime.strptime(
+                    data.preferred_time,
+                    "%H:%M"
+                ).time()
+
+            except ValueError:
+
+                raise HTTPException(
+                    status_code=400,
+                    detail="Invalid time format. Expected 12-hour (hh:mm AM/PM)"
+                )
+
+    # ======================================
     # CREATE REQUEST
     # ======================================
 
@@ -1425,6 +1367,10 @@ def create_request(
         drop_area=data.drop_area,
 
         pickup_vehicle_type=data.pickup_vehicle_type,
+
+        delivery_date=parsed_date,
+
+        delivery_time=parsed_time,
 
         status="pending",
 
@@ -1474,6 +1420,16 @@ def create_request(
         "status":
             new_request.status,
 
+        "preferred_date":
+            new_request.delivery_date.strftime("%Y-%m-%d")
+            if new_request.delivery_date
+            else None,
+
+        "preferred_time":
+            new_request.delivery_time.strftime("%I:%M %p")
+            if new_request.delivery_time
+            else None,
+
         "distance_finalized":
             new_request.distance_finalized,
 
@@ -1498,25 +1454,6 @@ def create_request(
 # ==========================================
 # DYNAMIC PRICE CALCULATOR
 # ==========================================
-#
-# SAME calculator can be used on:
-#
-# Customer page
-# Traveller page
-#
-# Example:
-#
-# 5 km
-# Delivery = ₹23
-# Platform = ₹3
-# Traveller = ₹20
-#
-# 10 km
-# Delivery = ₹43
-# Platform = ₹4.30
-# Traveller = ₹38.70
-#
-# ==========================================
 
 @app.post("/calculate-price")
 def calculate_price(
@@ -1539,18 +1476,6 @@ def calculate_price(
 
 # ==========================================
 # FINALIZE DISTANCE
-# ==========================================
-#
-# Only the assigned traveller can finalize.
-#
-# IMPORTANT:
-#
-# The finalized calculator amount is NOT
-# directly used for the final platform lock.
-#
-# At completion, the actual customer-paid
-# amount determines platform_amount.
-#
 # ==========================================
 
 @app.post(
@@ -1616,10 +1541,6 @@ def finalize_distance(
 
         )
 
-    # ======================================
-    # CHECK TRAVELLER PAYMENT LOCK
-    # ======================================
-
     check_traveller_account_lock(
 
         data.user_id,
@@ -1652,15 +1573,6 @@ def finalize_distance(
     delivery_request.delivery_amount = (
         price["delivery_amount"]
     )
-
-    # ======================================
-    # THESE ARE THE CALCULATOR VALUES.
-    #
-    # Final platform payment will be
-    # recalculated from customer_paid_amount
-    # when the customer completes.
-    #
-    # ======================================
 
     delivery_request.platform_amount = (
         price["platform_amount"]
@@ -1985,25 +1897,35 @@ def get_requests(
 
         )
 
-    return query.all()
+    requests = query.all()
+
+    result = []
+
+    for request in requests:
+
+        req_data = request.__dict__.copy()
+
+        req_data["preferred_date"] = (
+            request.delivery_date.strftime("%Y-%m-%d")
+            if request.delivery_date
+            else None
+        )
+
+        req_data["preferred_time"] = (
+            request.delivery_time.strftime("%I:%M %p")
+            if request.delivery_time
+            else None
+        )
+
+        req_data.pop("_sa_instance_state", None)
+
+        result.append(req_data)
+
+    return result
 
 
 # ==========================================
 # ACCEPT REQUEST
-# ==========================================
-#
-# IMPORTANT:
-#
-# NO ROLE CHECK HERE.
-#
-# Any normal registered user can accept
-# a request and become the traveller for
-# that request.
-#
-# This removes:
-#
-# "Only a traveller can accept requests"
-#
 # ==========================================
 
 @app.post(
@@ -2042,10 +1964,6 @@ def accept_request(
 
         )
 
-    # ======================================
-    # PAYMENT LOCK
-    # ======================================
-
     check_traveller_account_lock(
 
         data.traveller_id,
@@ -2054,10 +1972,6 @@ def accept_request(
 
     )
 
-    # ======================================
-    # GLOBAL LOCK
-    # ======================================
-
     check_global_request_lock(
 
         data.traveller_id,
@@ -2065,10 +1979,6 @@ def accept_request(
         db
 
     )
-
-    # ======================================
-    # PAYMENT LOCK
-    # ======================================
 
     if traveller_has_pending_payment(
 
@@ -2140,19 +2050,11 @@ def accept_request(
 
         )
 
-    # ======================================
-    # ACCEPT
-    # ======================================
-
     delivery_request.traveller_id = (
         data.traveller_id
     )
 
     delivery_request.status = "accepted"
-
-    # ======================================
-    # RESET PRICING
-    # ======================================
 
     delivery_request.distance_km = None
 
@@ -2164,10 +2066,6 @@ def accept_request(
 
     delivery_request.distance_finalized = False
 
-    # ======================================
-    # RESET PAYMENT
-    # ======================================
-
     delivery_request.customer_payment_confirmed = False
 
     delivery_request.traveller_payment_confirmed = False
@@ -2175,10 +2073,6 @@ def accept_request(
     delivery_request.payment_status = "pending"
 
     delivery_request.customer_paid_amount = None
-
-    # ======================================
-    # RESET ADMIN PLATFORM PAYMENT
-    # ======================================
 
     delivery_request.platform_payment_verified = False
 
@@ -2262,10 +2156,6 @@ def get_traveller_requests(
 
         )
 
-    # ======================================
-    # UPDATE LOCK
-    # ======================================
-
     traveller = update_traveller_lock(
 
         traveller_id,
@@ -2330,6 +2220,16 @@ def get_traveller_requests(
             "customer_mobile":
                 customer.mobile_number
                 if customer
+                else None,
+
+            "preferred_date":
+                request.delivery_date.strftime("%Y-%m-%d")
+                if request.delivery_date
+                else None,
+
+            "preferred_time":
+                request.delivery_time.strftime("%I:%M %p")
+                if request.delivery_time
                 else None,
 
             "distance_km":
@@ -2729,6 +2629,16 @@ def get_customer_requests(
             "status":
                 request.status,
 
+            "preferred_date":
+                request.delivery_date.strftime("%Y-%m-%d")
+                if request.delivery_date
+                else None,
+
+            "preferred_time":
+                request.delivery_time.strftime("%I:%M %p")
+                if request.delivery_time
+                else None,
+
             "traveller_id":
                 request.traveller_id,
 
@@ -2921,6 +2831,16 @@ def get_request_status(
         "request_type":
             delivery_request.request_type,
 
+        "preferred_date":
+            delivery_request.delivery_date.strftime("%Y-%m-%d")
+            if delivery_request.delivery_date
+            else None,
+
+        "preferred_time":
+            delivery_request.delivery_time.strftime("%I:%M %p")
+            if delivery_request.delivery_time
+            else None,
+
         "traveller_id":
             delivery_request.traveller_id,
 
@@ -3101,20 +3021,6 @@ def get_contact(
 # ==========================================
 # COMPLETE REQUEST
 # ==========================================
-#
-# CUSTOMER COMPLETES THE REQUEST.
-#
-# CUSTOMER MUST ENTER ACTUAL PAID AMOUNT.
-#
-# IMPORTANT:
-#
-# platform_amount is recalculated here from
-# customer_paid_amount.
-#
-# This is the amount the traveller owes
-# the platform.
-#
-# ==========================================
 
 @app.post(
     "/requests/{request_id}/complete"
@@ -3184,19 +3090,6 @@ def complete_request(
 
         )
 
-    # ======================================
-    # FINALIZED AMOUNT IS COMPULSORY
-    # ======================================
-    #
-    # The assigned traveller MUST finalize
-    # the distance and delivery amount before
-    # the customer can complete the request.
-    #
-    # This prevents a request from being
-    # completed without a finalized amount.
-    #
-    # ======================================
-
     if (
         not delivery_request.distance_finalized
         or delivery_request.delivery_amount is None
@@ -3244,10 +3137,6 @@ def complete_request(
 
         )
 
-    # ======================================
-    # CALCULATE FROM ACTUAL CUSTOMER PAYMENT
-    # ======================================
-
     payment_split = calculate_actual_payment_split(
         customer_paid_amount
     )
@@ -3256,13 +3145,6 @@ def complete_request(
         payment_split["customer_paid_amount"]
     )
 
-    # ======================================
-    # IMPORTANT
-    # ======================================
-    #
-    # Platform amount is now based on the
-    # ACTUAL CUSTOMER PAID AMOUNT.
-    #
     delivery_request.platform_amount = (
         payment_split["platform_amount"]
     )
@@ -3271,15 +3153,7 @@ def complete_request(
         payment_split["traveller_amount"]
     )
 
-    # ======================================
-    # COMPLETE REQUEST
-    # ======================================
-
     delivery_request.status = "completed"
-
-    # ======================================
-    # ADMIN VERIFICATION STARTS FALSE
-    # ======================================
 
     delivery_request.platform_payment_verified = False
 
@@ -3290,10 +3164,6 @@ def complete_request(
     db.commit()
 
     db.refresh(delivery_request)
-
-    # ======================================
-    # UPDATE TRAVELLER LOCK
-    # ======================================
 
     if delivery_request.traveller_id:
 
@@ -3438,6 +3308,16 @@ def admin_get_traveller_payments(
                 if customer
                 else "Unknown",
 
+            "preferred_date":
+                request.delivery_date.strftime("%Y-%m-%d")
+                if request.delivery_date
+                else None,
+
+            "preferred_time":
+                request.delivery_time.strftime("%I:%M %p")
+                if request.delivery_time
+                else None,
+
             "distance_km":
                 request.distance_km,
 
@@ -3481,10 +3361,6 @@ def admin_verify_platform_payment(
 
 ):
 
-    # ======================================
-    # CHECK ADMIN
-    # ======================================
-
     require_admin(
 
         admin_user_id,
@@ -3492,10 +3368,6 @@ def admin_verify_platform_payment(
         db
 
     )
-
-    # ======================================
-    # FIND REQUEST
-    # ======================================
 
     delivery_request = (
 
@@ -3522,10 +3394,6 @@ def admin_verify_platform_payment(
 
         )
 
-    # ======================================
-    # MUST BE COMPLETED
-    # ======================================
-
     if delivery_request.status != "completed":
 
         raise HTTPException(
@@ -3540,10 +3408,6 @@ def admin_verify_platform_payment(
 
         )
 
-    # ======================================
-    # MUST HAVE PLATFORM AMOUNT
-    # ======================================
-
     if delivery_request.platform_amount is None:
 
         raise HTTPException(
@@ -3556,10 +3420,6 @@ def admin_verify_platform_payment(
             )
 
         )
-
-    # ======================================
-    # ALREADY VERIFIED
-    # ======================================
 
     if delivery_request.platform_payment_verified:
 
@@ -3574,10 +3434,6 @@ def admin_verify_platform_payment(
 
         )
 
-    # ======================================
-    # VERIFY PAYMENT
-    # ======================================
-
     delivery_request.platform_payment_verified = True
 
     delivery_request.platform_payment_verified_at = (
@@ -3591,10 +3447,6 @@ def admin_verify_platform_payment(
     db.commit()
 
     db.refresh(delivery_request)
-
-    # ======================================
-    # UPDATE TRAVELLER LOCK
-    # ======================================
 
     if delivery_request.traveller_id:
 
@@ -3663,12 +3515,6 @@ def admin_traveller_payment_summary(
         db
 
     )
-
-    # ======================================
-    # FIND USERS WHO HAVE ACTED AS TRAVELLERS
-    #
-    # We no longer depend on role="traveller".
-    # ======================================
 
     traveller_ids = (
 
@@ -3749,10 +3595,6 @@ def admin_traveller_payment_summary(
             outstanding_amount,
             2
         )
-
-        # ==================================
-        # KEEP ACCOUNT LOCK UPDATED
-        # ==================================
 
         traveller = update_traveller_lock(
 

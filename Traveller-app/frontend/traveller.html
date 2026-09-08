@@ -1520,14 +1520,6 @@
                     </option>
                 `;
 
-                /*
-                 * The current locationData only contains
-                 * districts, not individual areas.
-                 *
-                 * Therefore area selection is kept available
-                 * for future area data integration.
-                 */
-
                 areaFilter.disabled = false;
             }
 
@@ -1869,6 +1861,11 @@
 
                     card.className = "request-card";
 
+                    const scheduleDetails = `
+                        <strong>Date & Time:</strong> ${escapeHtml(request.preferred_date || "N/A")} at ${escapeHtml(request.preferred_time || "N/A")}
+                        <br>
+                    `;
+
                     let requestDetails = "";
 
                     if (request.request_type === "object") {
@@ -1881,18 +1878,20 @@
                                 Object Delivery
                                 <br>
 
+                                ${scheduleDetails}
+
                                 <strong>
                                     Object:
                                 </strong>
-                                ${request.object_name || "-"}
+                                ${escapeHtml(request.object_name || "-")}
                                 <br>
 
                                 <strong>
                                     Location:
                                 </strong>
-                                ${request.object_area || "-"},
-                                ${request.object_district || "-"},
-                                ${request.object_state || "-"}
+                                ${escapeHtml(request.object_area || "-")},
+                                ${escapeHtml(request.object_district || "-")},
+                                ${escapeHtml(request.object_state || "-")}
                                 <br>
 
                                 <strong>
@@ -1912,20 +1911,22 @@
                                 Pickup Delivery
                                 <br>
 
+                                ${scheduleDetails}
+
                                 <strong>
                                     Pickup:
                                 </strong>
-                                ${request.pickup_area || "-"},
-                                ${request.pickup_district || "-"},
-                                ${request.pickup_state || "-"}
+                                ${escapeHtml(request.pickup_area || "-")},
+                                ${escapeHtml(request.pickup_district || "-")},
+                                ${escapeHtml(request.pickup_state || "-")}
                                 <br>
 
                                 <strong>
                                     Drop:
                                 </strong>
-                                ${request.drop_area || "-"},
-                                ${request.drop_district || "-"},
-                                ${request.drop_state || "-"}
+                                ${escapeHtml(request.drop_area || "-")},
+                                ${escapeHtml(request.drop_district || "-")},
+                                ${escapeHtml(request.drop_state || "-")}
                                 <br>
 
                                 <strong>
@@ -2111,6 +2112,12 @@
                         pricingRequestVersions[request.id] = (pricingRequestVersions[request.id] || 0) + 1;
                     }
 
+                    const scheduleDetails = `
+                        <div class="request-details" style="margin-bottom:10px;">
+                            <strong>Date & Time:</strong> ${escapeHtml(request.preferred_date || "N/A")} at ${escapeHtml(request.preferred_time || "N/A")}
+                        </div>
+                    `;
+
                     // =====================================
                     // PAYMENT STATUS
                     // =====================================
@@ -2275,8 +2282,10 @@
                                 Customer:
                             </strong>
 
-                            ${request.customer_name || "Unknown"}
+                            ${escapeHtml(request.customer_name || "Unknown")}
                         </p>
+
+                        ${scheduleDetails}
 
                         <div style="margin-top:10px;">
 
@@ -2924,6 +2933,23 @@
             }
 
             // ==========================================
+            // HTML ESCAPE
+            // ==========================================
+
+            function escapeHtml(value) {
+                if (value === null || value === undefined) {
+                    return "";
+                }
+
+                return String(value)
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#039;");
+            }
+
+            // ==========================================
             // BACK TO DASHBOARD
             // ==========================================
 
@@ -2948,19 +2974,6 @@
             // ==========================================
             // AUTO REFRESH AVAILABLE REQUESTS ONLY
             // ==========================================
-
-            /*
-             * IMPORTANT:
-             *
-             * We DO NOT call loadMyRequests()
-             * automatically.
-             *
-             * Otherwise the accepted request card
-             * would be rebuilt and the traveller's
-             * typed distance could disappear.
-             *
-             * Only available requests are refreshed.
-             */
 
             setInterval(async function () {
                 try {

@@ -1,4 +1,15 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, Boolean, Float, DateTime
+from sqlalchemy import (
+    Column,
+    Integer,
+    String,
+    ForeignKey,
+    Boolean,
+    Float,
+    DateTime,
+    Date,
+    Time
+)
+
 from .database import Base
 
 
@@ -187,6 +198,29 @@ class DeliveryRequest(Base):
     )
 
     # ======================================
+    # DELIVERY DATE & TIME
+    # ======================================
+    #
+    # Customer selects:
+    #
+    # Delivery Date
+    # Preferred Time
+    #
+    # Traveller will see these details
+    # when viewing available requests.
+    #
+
+    delivery_date = Column(
+        Date,
+        nullable=True
+    )
+
+    delivery_time = Column(
+        Time,
+        nullable=True
+    )
+
+    # ======================================
     # REQUEST STATUS
     # ======================================
 
@@ -221,6 +255,11 @@ class DeliveryRequest(Base):
     # Platform's share from the delivery amount.
     #
     # NULL -> Price has not been finalized.
+    #
+    # Example:
+    #
+    # Delivery amount = ₹100
+    # Platform amount = ₹10
     #
     platform_amount = Column(
         Float,

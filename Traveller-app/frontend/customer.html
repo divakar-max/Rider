@@ -351,6 +351,45 @@
                 font-size: 14px;
                 line-height: 1.5;
             }
+
+            /* =========================================
+               SCHEDULE SECTION (DATE & TIME)
+            ========================================= */
+
+            .schedule-section {
+                margin-top: 15px;
+                margin-bottom: 15px;
+                padding: 15px;
+                background: #fff;
+                border: 1px solid #ccc;
+                border-radius: 8px;
+            }
+
+            .schedule-section h3 {
+                margin-top: 0;
+                margin-bottom: 12px;
+            }
+
+            .schedule-inputs {
+                display: flex;
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+
+            .schedule-inputs input,
+            .schedule-inputs select {
+                padding: 10px;
+                border: 1px solid #ccc;
+                border-radius: 6px;
+                font-size: 15px;
+                box-sizing: border-box;
+            }
+
+            .time-picker-group {
+                display: flex;
+                gap: 5px;
+                align-items: center;
+            }
         </style>
     </head>
 
@@ -708,6 +747,56 @@
 
                         </div>
 
+                    </div>
+
+                    <!-- ========================================= -->
+                    <!-- SCHEDULE (DATE AND TIME - SHOWN AFTER TYPE SELECT) -->
+                    <!-- ========================================= -->
+
+                    <div
+                        id="scheduleSection"
+                        class="schedule-section"
+                        style="display: none;"
+                    >
+                        <h3>Preferred Date & Time</h3>
+
+                        <div class="schedule-inputs">
+                            <input
+                                type="date"
+                                id="requestDate"
+                            />
+
+                            <div class="time-picker-group">
+                                <select id="timeHour">
+                                    <option value="">Hour</option>
+                                    <option value="01">01</option>
+                                    <option value="02">02</option>
+                                    <option value="03">03</option>
+                                    <option value="04">04</option>
+                                    <option value="05">05</option>
+                                    <option value="06">06</option>
+                                    <option value="07">07</option>
+                                    <option value="08">08</option>
+                                    <option value="09">09</option>
+                                    <option value="10">10</option>
+                                    <option value="11">11</option>
+                                    <option value="12">12</option>
+                                </select>
+                                :
+                                <select id="timeMinute">
+                                    <option value="">Min</option>
+                                    <option value="00">00</option>
+                                    <option value="15">15</option>
+                                    <option value="30">30</option>
+                                    <option value="45">45</option>
+                                </select>
+
+                                <select id="timeAmpm">
+                                    <option value="AM">AM</option>
+                                    <option value="PM">PM</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
 
                     <br />
@@ -1622,6 +1711,9 @@
                 const pickupSection =
                     document.getElementById("pickupSection");
 
+                const scheduleSection =
+                    document.getElementById("scheduleSection");
+
                 const message =
                     document.getElementById("message");
 
@@ -1641,6 +1733,10 @@
 
                     pickupSection.style.display = "block";
 
+                }
+
+                if (type === "object" || type === "pickup") {
+                    scheduleSection.style.display = "block";
                 }
             }
 
@@ -2032,6 +2128,19 @@
                             return;
                         }
 
+                        const reqDate = document.getElementById("requestDate").value;
+                        const reqHour = document.getElementById("timeHour").value;
+                        const reqMin = document.getElementById("timeMinute").value;
+                        const reqAmpm = document.getElementById("timeAmpm").value;
+
+                        if (!reqDate || !reqHour || !reqMin) {
+                            message.textContent = "Please select preferred date and time.";
+                            message.className = "error-message";
+                            return;
+                        }
+
+                        const formattedTime = `${reqHour}:${reqMin} ${reqAmpm}`;
+
                         const customerId =
                             localStorage.getItem(
                                 "userId"
@@ -2130,7 +2239,13 @@
                                     objectArea,
 
                                 object_vehicle_type:
-                                    vehicle.value
+                                    vehicle.value,
+
+                                preferred_date:
+                                    reqDate,
+
+                                preferred_time:
+                                    formattedTime
                             };
 
                             await sendRequest(
@@ -2245,7 +2360,13 @@
                                     dropArea,
 
                                 pickup_vehicle_type:
-                                    vehicle.value
+                                    vehicle.value,
+
+                                preferred_date:
+                                    reqDate,
+
+                                preferred_time:
+                                    formattedTime
                             };
 
                             await sendRequest(
@@ -2314,6 +2435,13 @@
                         document
                             .getElementById(
                                 "pickupSection"
+                            )
+                            .style.display =
+                            "none";
+
+                        document
+                            .getElementById(
+                                "scheduleSection"
                             )
                             .style.display =
                             "none";
@@ -2941,6 +3069,11 @@
 
                             let details = "";
 
+                            const scheduleDetails = `
+                                <strong>Date & Time:</strong> ${escapeHtml(request.preferred_date || "N/A")} at ${escapeHtml(request.preferred_time || "N/A")}
+                                <br>
+                            `;
+
                             // =========================================
                             // OBJECT DETAILS
                             // =========================================
@@ -2958,6 +3091,8 @@
                                         </strong>
                                         Object
                                         <br>
+
+                                        ${scheduleDetails}
 
                                         <strong>
                                             Object:
@@ -3014,6 +3149,8 @@
                                         </strong>
                                         Pickup
                                         <br>
+
+                                        ${scheduleDetails}
 
                                         <strong>
                                             Pickup:
