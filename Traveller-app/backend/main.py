@@ -2,6 +2,7 @@ from datetime import datetime
 
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 from sqlalchemy import inspect, text
 from pydantic import BaseModel
@@ -3789,6 +3790,11 @@ def admin_traveller_payment_summary(
 # ==========================================
 # FRONTEND
 # ==========================================
+
+@app.get("/payment")
+def payment_page():
+    return FileResponse("frontend/payment.html")
+
 
 app.mount(
 

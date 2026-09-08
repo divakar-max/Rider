@@ -7,6 +7,29 @@
     <title>Traveller App - Dashboard</title>
 
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        .payment-button {
+            display: block;
+            width: 100%;
+            margin-top: 20px;
+            padding: 12px 20px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            box-sizing: border-box;
+        }
+
+        .payment-button:hover {
+            background: #1d4ed8;
+        }
+    </style>
 </head>
 
 <body>
@@ -34,6 +57,14 @@
                 </button>
 
             </div>
+
+            <!-- Payment & Contact Button -->
+            <a
+                href="/payment"
+                class="payment-button"
+            >
+                💳 Payment & Contact
+            </a>
 
             <button
                 class="logout-button"

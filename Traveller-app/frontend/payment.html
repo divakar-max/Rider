@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Payment & Contact</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa, #e4e9f0);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .payment-card {
+            width: 100%;
+            max-width: 450px;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.12);
+            text-align: center;
+        }
+
+        .icon {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: #f1f3f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 32px;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            color: #222;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 28px;
+            font-size: 15px;
+        }
+
+        .info-box {
+            text-align: left;
+            background: #f8f9fa;
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 15px;
+        }
+
+        .label {
+            font-size: 13px;
+            color: #777;
+            margin-bottom: 6px;
+        }
+
+        .value {
+            font-size: 17px;
+            font-weight: bold;
+            color: #222;
+            word-break: break-word;
+        }
+
+        .copy-btn {
+            margin-top: 10px;
+            padding: 9px 15px;
+            border: none;
+            border-radius: 8px;
+            background: #222;
+            color: white;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .copy-btn:hover {
+            background: #444;
+        }
+
+        .email-btn {
+            display: block;
+            margin-top: 10px;
+            padding: 12px;
+            background: #222;
+            color: white;
+            text-decoration: none;
+            border-radius: 9px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .payment-note {
+            margin-top: 22px;
+            padding: 15px;
+            background: #fff8e1;
+            border-radius: 12px;
+            color: #665200;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .back-btn {
+            display: block;
+            margin-top: 22px;
+            padding: 13px;
+            background: #f1f1f1;
+            color: #222;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .back-btn:hover {
+            background: #e5e5e5;
+        }
+
+        .success-message {
+            display: none;
+            margin-top: 8px;
+            color: green;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="payment-card">
+
+    <div class="icon">
+        💳
+    </div>
+
+    <h1>Payment & Contact</h1>
+
+    <p class="subtitle">
+        Payment and contact details
+    </p>
+
+    <!-- Owner -->
+    <div class="info-box">
+        <div class="label">Owner</div>
+        <div class="value">Divakar Raju</div>
+    </div>
+
+    <!-- GPay -->
+    <div class="info-box">
+        <div class="label">GPay Number</div>
+
+        <div class="value" id="gpayNumber">
+            +919384946730
+        </div>
+
+        <button class="copy-btn" onclick="copyGPay()">
+            Copy GPay Number
+        </button>
+
+        <div class="success-message" id="gpaySuccess">
+            GPay number copied successfully!
+        </div>
+    </div>
+
+    <!-- Email -->
+    <div class="info-box">
+        <div class="label">Email</div>
+
+        <div class="value">
+            2003divakar@gmail.com
+        </div>
+
+        <a
+            href="mailto:2003divakar@gmail.com"
+            class="email-btn"
+        >
+            Contact by Email
+        </a>
+    </div>
+
+    <div class="payment-note">
+        Please use the above GPay number for payment.
+        After making the payment, keep the payment confirmation
+        for your records.
+    </div>
+
+    <a href="javascript:history.back()" class="back-btn">
+        ← Back
+    </a>
+
+</div>
+
+<script>
+    function copyGPay() {
+
+        const number = "+919384946730";
+
+        navigator.clipboard.writeText(number)
+            .then(function () {
+
+                const message =
+                    document.getElementById("gpaySuccess");
+
+                message.style.display = "block";
+
+                setTimeout(function () {
+                    message.style.display = "none";
+                }, 2500);
+
+            })
+            .catch(function () {
+
+                alert("Unable to copy. GPay Number: " + number);
+
+            });
+    }
+</script>
+
+</body>
+</html>
