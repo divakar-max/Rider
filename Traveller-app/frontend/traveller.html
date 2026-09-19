@@ -1577,7 +1577,7 @@
 
             async function updatePaymentLock() {
                 try {
-                    const response = await fetch(`/requests/traveller/${travellerId}`);
+                    const response = await fetch(`https://pukogo-traveller-backend.onrender.com/requests/traveller/${travellerId}`);
 
                     if (!response.ok) {
                         return;
@@ -1661,7 +1661,7 @@
 
                 defaultCalculatorTimer = setTimeout(async () => {
                     try {
-                        const response = await fetch("/calculate-price", {
+                        const response = await fetch("https://pukogo-traveller-backend.onrender.com/calculate-price", {
                             method: "POST",
 
                             headers: {
@@ -1795,7 +1795,7 @@
 
             async function loadRequests(state = "", district = "", area = "") {
                 try {
-                    let url = "/requests";
+                    let url = "https://pukogo-traveller-backend.onrender.com/requests";
 
                     const params = new URLSearchParams();
 
@@ -2012,7 +2012,7 @@
                 }
 
                 try {
-                    const response = await fetch(`/requests/${requestId}/accept`, {
+                    const response = await fetch(`https://pukogo-traveller-backend.onrender.com/requests/${requestId}/accept`, {
                         method: "POST",
 
                         headers: {
@@ -2048,7 +2048,7 @@
 
             async function loadMyRequests() {
                 try {
-                    const response = await fetch(`/requests/traveller/${travellerId}`);
+                    const response = await fetch(`https://pukogo-traveller-backend.onrender.com/requests/traveller/${travellerId}`);
 
                     if (!response.ok) {
                         throw new Error("Failed to load accepted requests");
@@ -2583,7 +2583,7 @@
 
                 pricingTimers[requestId] = setTimeout(async () => {
                     try {
-                        const response = await fetch("/calculate-price", {
+                        const response = await fetch("https://pukogo-traveller-backend.onrender.com/calculate-price", {
                             method: "POST",
 
                             headers: {
@@ -2718,7 +2718,7 @@
                 errorBox.textContent = "";
 
                 try {
-                    const response = await fetch(`/requests/${requestId}/finalize-distance`, {
+                    const response = await fetch(`https://pukogo-traveller-backend.onrender.com/requests/${requestId}/finalize-distance`, {
                         method: "POST",
 
                         headers: {
@@ -2802,7 +2802,7 @@
 
             async function confirmPaymentReceived(requestId) {
                 try {
-                    const statusResponse = await fetch(`/requests/${requestId}/status?user_id=${travellerId}`);
+                    const statusResponse = await fetch(`https://pukogo-traveller-backend.onrender.com/requests/${requestId}/status?user_id=${travellerId}`);
 
                     const currentRequest = await statusResponse.json();
 
@@ -2828,7 +2828,7 @@
                         return;
                     }
 
-                    const response = await fetch(`/requests/${requestId}/payment/traveller?user_id=${travellerId}`, {
+                    const response = await fetch(`https://pukogo-traveller-backend.onrender.com/requests/${requestId}/payment/traveller?user_id=${travellerId}`, {
                         method: "POST",
                     });
 
@@ -2856,7 +2856,7 @@
 
             async function contactCustomer(requestId) {
                 try {
-                    const response = await fetch(`/requests/${requestId}/contact?user_id=${travellerId}`);
+                    const response = await fetch(`https://pukogo-traveller-backend.onrender.com/requests/${requestId}/contact?user_id=${travellerId}`);
 
                     const result = await response.json();
 

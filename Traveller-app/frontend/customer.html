@@ -1935,7 +1935,7 @@
 
                             const response =
                                 await fetch(
-                                    "/calculate-price",
+                                    "https://pukogo-traveller-backend.onrender.com/calculate-price",
                                     {
                                         method: "POST",
 
@@ -2390,7 +2390,7 @@
 
                     const response =
                         await fetch(
-                            "/requests",
+                            "https://pukogo-traveller-backend.onrender.com/requests",
                             {
                                 method: "POST",
 
@@ -2571,7 +2571,7 @@
 
                                 const response =
                                     await fetch(
-                                        "/calculate-price",
+                                        "https://pukogo-traveller-backend.onrender.com/calculate-price",
                                         {
                                             method: "POST",
 
@@ -3019,7 +3019,7 @@
 
                     const response =
                         await fetch(
-                            `/requests/customer/${customerId}`
+                            `https://pukogo-traveller-backend.onrender.com/requests/customer/${customerId}`
                         );
 
                     const requests =
@@ -3809,7 +3809,7 @@
 
                     const response =
                         await fetch(
-                            `/requests/${requestId}/customer-payment?user_id=${encodeURIComponent(
+                            `https://pukogo-traveller-backend.onrender.com/requests/${requestId}/customer-payment?user_id=${encodeURIComponent(
                                 customerId
                             )}`,
                             {
@@ -3946,7 +3946,7 @@
 
                     const response =
                         await fetch(
-                            `/requests/${requestId}/complete?user_id=${encodeURIComponent(
+                            `https://pukogo-traveller-backend.onrender.com/requests/${requestId}/complete?user_id=${encodeURIComponent(
                                 customerId
                             )}&customer_paid_amount=${encodeURIComponent(
                                 customerPaidAmount

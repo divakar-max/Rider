@@ -594,7 +594,7 @@ async function sendRequest(
 
         const response =
             await fetch(
-                "/requests",
+                "https://pukogo-traveller-backend.onrender.com/requests",
                 {
 
                     method: "POST",
@@ -692,7 +692,7 @@ async function loadCustomerRequests() {
 
         const response =
             await fetch(
-                `/requests/customer/${customerId}`
+                `https://pukogo-traveller-backend.onrender.com/requests/customer/${customerId}`
             );
 
 
@@ -967,7 +967,7 @@ async function completeRequest(
 
         const response =
             await fetch(
-                `/requests/${requestId}/complete`,
+                `https://pukogo-traveller-backend.onrender.com/requests/${requestId}/complete`,
                 {
 
                     method: "POST",
