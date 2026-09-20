@@ -1,1886 +1,1746 @@
 <!DOCTYPE html>
 
 <html lang="en">
+    <head>
+        <meta charset="UTF-8">
 
-<head>
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+        >
 
-    <meta charset="UTF-8">
+        <title>Pukogo - Sign Up</title>
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+        <link
+            rel="stylesheet"
+            href="style.css"
+        >
 
-    <title>Pukogo - Sign Up</title>
+        <style>
+            /* =====================================================
+               RESET
+            ===================================================== */
 
-    <link
-        rel="stylesheet"
-        href="style.css"
-    >
-
-    <style>
-
-        /* =====================================================
-           RESET
-        ===================================================== */
-
-        * {
-            box-sizing: border-box;
-        }
-
-
-        /* =====================================================
-           PAGE
-        ===================================================== */
-
-        body {
-
-            margin: 0;
-
-            min-height: 100vh;
-
-            font-family:
-                Arial,
-                Helvetica,
-                sans-serif;
-
-            background:
-                linear-gradient(
-                    135deg,
-                    #eef2ff 0%,
-                    #f8fafc 45%,
-                    #ecfeff 100%
-                );
-
-            color: #111827;
-
-            overflow-x: hidden;
-
-        }
-
-
-        /* =====================================================
-           ANIMATED BACKGROUND
-        ===================================================== */
-
-        .background-circle {
-
-            position: fixed;
-
-            border-radius: 50%;
-
-            pointer-events: none;
-
-            z-index: 0;
-
-            filter: blur(2px);
-
-        }
-
-
-        .circle-one {
-
-            width: 350px;
-
-            height: 350px;
-
-            top: -130px;
-
-            left: -120px;
-
-            background:
-                radial-gradient(
-                    circle,
-                    #c7d2fe,
-                    transparent 70%
-                );
-
-            animation:
-                floatOne 7s ease-in-out infinite;
-
-        }
-
-
-        .circle-two {
-
-            width: 420px;
-
-            height: 420px;
-
-            bottom: -170px;
-
-            right: -140px;
-
-            background:
-                radial-gradient(
-                    circle,
-                    #a5f3fc,
-                    transparent 70%
-                );
-
-            animation:
-                floatTwo 9s ease-in-out infinite;
-
-        }
-
-
-        .circle-three {
-
-            position: fixed;
-
-            width: 180px;
-
-            height: 180px;
-
-            border-radius: 50%;
-
-            top: 35%;
-
-            left: 42%;
-
-            background:
-                radial-gradient(
-                    circle,
-                    rgba(129,140,248,0.15),
-                    transparent 70%
-                );
-
-            pointer-events: none;
-
-            animation:
-                floatThree 6s ease-in-out infinite;
-
-            z-index: 0;
-
-        }
-
-
-        @keyframes floatOne {
-
-            0%,
-            100% {
-                transform:
-                    translate(0, 0);
+            * {
+                box-sizing: border-box;
             }
 
-            50% {
-                transform:
-                    translate(35px, 25px);
+            /* =====================================================
+               PAGE
+            ===================================================== */
+
+            body {
+                margin: 0;
+
+                min-height: 100vh;
+
+                font-family:
+                    Arial,
+                    Helvetica,
+                    sans-serif;
+
+                background:
+                    linear-gradient(
+                        135deg,
+                        #eef2ff 0%,
+                        #f8fafc 45%,
+                        #ecfeff 100%
+                    );
+
+                color: #111827;
+
+                overflow-x: hidden;
             }
 
-        }
+            /* =====================================================
+               ANIMATED BACKGROUND
+            ===================================================== */
 
+            .background-circle {
+                position: fixed;
 
-        @keyframes floatTwo {
+                border-radius: 50%;
 
-            0%,
-            100% {
-                transform:
-                    translate(0, 0);
+                pointer-events: none;
+
+                z-index: 0;
+
+                filter: blur(2px);
             }
 
-            50% {
-                transform:
-                    translate(-35px, -30px);
+            .circle-one {
+                width: 350px;
+
+                height: 350px;
+
+                top: -130px;
+
+                left: -120px;
+
+                background:
+                    radial-gradient(
+                        circle,
+                        #c7d2fe,
+                        transparent 70%
+                    );
+
+                animation:
+                    floatOne 7s ease-in-out infinite;
             }
 
-        }
+            .circle-two {
+                width: 420px;
 
+                height: 420px;
 
-        @keyframes floatThree {
+                bottom: -170px;
 
-            0%,
-            100% {
-                transform:
-                    translate(0, 0)
-                    scale(1);
+                right: -140px;
+
+                background:
+                    radial-gradient(
+                        circle,
+                        #a5f3fc,
+                        transparent 70%
+                    );
+
+                animation:
+                    floatTwo 9s ease-in-out infinite;
             }
 
-            50% {
-                transform:
-                    translate(25px, -25px)
-                    scale(1.15);
+            .circle-three {
+                position: fixed;
+
+                width: 180px;
+
+                height: 180px;
+
+                border-radius: 50%;
+
+                top: 35%;
+
+                left: 42%;
+
+                background:
+                    radial-gradient(
+                        circle,
+                        rgba(129,140,248,0.15),
+                        transparent 70%
+                    );
+
+                pointer-events: none;
+
+                animation:
+                    floatThree 6s ease-in-out infinite;
+
+                z-index: 0;
             }
 
-        }
+            @keyframes floatOne {
+                0%,
+                100% {
+                    transform:
+                        translate(0, 0);
+                }
 
-
-        /* =====================================================
-           MAIN PAGE
-        ===================================================== */
-
-        .page {
-
-            min-height: 100vh;
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: center;
-
-            padding: 30px 18px;
-
-            position: relative;
-
-            z-index: 1;
-
-        }
-
-
-        .main-wrapper {
-
-            width: 100%;
-
-            max-width: 1050px;
-
-            display: grid;
-
-            grid-template-columns:
-                1.1fr
-                0.9fr;
-
-            gap: 35px;
-
-            align-items: center;
-
-        }
-
-
-        /* =====================================================
-           BRAND SECTION
-        ===================================================== */
-
-        .brand-section {
-
-            padding: 30px;
-
-        }
-
-
-        .brand {
-
-            display: inline-flex;
-
-            align-items: center;
-
-            gap: 12px;
-
-            margin-bottom: 15px;
-
-            animation:
-                brandAppear 0.8s ease;
-
-        }
-
-
-        @keyframes brandAppear {
-
-            from {
-
-                opacity: 0;
-
-                transform:
-                    translateY(-15px);
-
+                50% {
+                    transform:
+                        translate(35px, 25px);
+                }
             }
 
-            to {
+            @keyframes floatTwo {
+                0%,
+                100% {
+                    transform:
+                        translate(0, 0);
+                }
 
-                opacity: 1;
-
-                transform:
-                    translateY(0);
-
+                50% {
+                    transform:
+                        translate(-35px, -30px);
+                }
             }
 
-        }
+            @keyframes floatThree {
+                0%,
+                100% {
+                    transform:
+                        translate(0, 0)
+                        scale(1);
+                }
 
-
-        .brand-icon {
-
-            width: 52px;
-
-            height: 52px;
-
-            border-radius: 16px;
-
-            background:
-                linear-gradient(
-                    135deg,
-                    #111827,
-                    #374151
-                );
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: center;
-
-            color: white;
-
-            font-size: 24px;
-
-            font-weight: 800;
-
-            box-shadow:
-                0 10px 25px
-                rgba(17, 24, 39, 0.20);
-
-            animation:
-                logoPulse 3s ease-in-out infinite;
-
-        }
-
-
-        @keyframes logoPulse {
-
-            0%,
-            100% {
-                transform:
-                    scale(1);
+                50% {
+                    transform:
+                        translate(25px, -25px)
+                        scale(1.15);
+                }
             }
 
-            50% {
-                transform:
-                    scale(1.06);
+            /* =====================================================
+               MAIN PAGE
+            ===================================================== */
+
+            .page {
+                min-height: 100vh;
+
+                display: flex;
+
+                align-items: center;
+
+                justify-content: center;
+
+                padding: 30px 18px;
+
+                position: relative;
+
+                z-index: 1;
             }
 
-        }
+            .main-wrapper {
+                width: 100%;
 
+                max-width: 1050px;
 
-        .brand-name {
+                display: grid;
 
-            font-size: 42px;
+                grid-template-columns:
+                    1.1fr
+                    0.9fr;
 
-            font-weight: 900;
+                gap: 35px;
 
-            letter-spacing: 3px;
+                align-items: center;
+            }
 
-            margin: 0;
+            /* =====================================================
+               BRAND SECTION
+            ===================================================== */
 
-        }
+            .brand-section {
+                padding: 30px;
+            }
 
+            .brand {
+                display: inline-flex;
 
-        .brand-description {
+                align-items: center;
 
-            color: #64748b;
+                gap: 12px;
 
-            font-size: 14px;
+                margin-bottom: 15px;
 
-            margin-top: 2px;
+                animation:
+                    brandAppear 0.8s ease;
+            }
 
-        }
+            @keyframes brandAppear {
+                from {
+                    opacity: 0;
 
+                    transform:
+                        translateY(-15px);
+                }
 
-        /* =====================================================
-           HEADLINE
-        ===================================================== */
+                to {
+                    opacity: 1;
 
-        .headline {
+                    transform:
+                        translateY(0);
+                }
+            }
 
-            font-size: 48px;
+            .brand-icon {
+                width: 52px;
 
-            line-height: 1.08;
+                height: 52px;
 
-            margin:
-                25px 0
-                15px;
+                border-radius: 16px;
 
-            letter-spacing: -1.5px;
+                background:
+                    linear-gradient(
+                        135deg,
+                        #111827,
+                        #374151
+                    );
 
-            animation:
-                textAppear 0.9s ease;
+                display: flex;
 
-        }
+                align-items: center;
 
+                justify-content: center;
 
-        @keyframes textAppear {
+                color: white;
 
-            from {
+                font-size: 24px;
 
-                opacity: 0;
+                font-weight: 800;
+
+                box-shadow:
+                    0 10px 25px
+                    rgba(17, 24, 39, 0.20);
+
+                animation:
+                    logoPulse 3s ease-in-out infinite;
+            }
+
+            @keyframes logoPulse {
+                0%,
+                100% {
+                    transform:
+                        scale(1);
+                }
+
+                50% {
+                    transform:
+                        scale(1.06);
+                }
+            }
+
+            .brand-name {
+                font-size: 42px;
+
+                font-weight: 900;
+
+                letter-spacing: 3px;
+
+                margin: 0;
+            }
+
+            .brand-description {
+                color: #64748b;
+
+                font-size: 14px;
+
+                margin-top: 2px;
+            }
+
+            /* =====================================================
+               HEADLINE
+            ===================================================== */
+
+            .headline {
+                font-size: 48px;
+
+                line-height: 1.08;
+
+                margin:
+                    25px 0
+                    15px;
+
+                letter-spacing: -1.5px;
+
+                animation:
+                    textAppear 0.9s ease;
+            }
+
+            @keyframes textAppear {
+                from {
+                    opacity: 0;
+
+                    transform:
+                        translateY(25px);
+                }
+
+                to {
+                    opacity: 1;
+
+                    transform:
+                        translateY(0);
+                }
+            }
+
+            .headline span {
+                color: #4f46e5;
+
+                position: relative;
+            }
+
+            .headline span::after {
+                content: "";
+
+                position: absolute;
+
+                left: 0;
+
+                right: 0;
+
+                bottom: -5px;
+
+                height: 3px;
+
+                border-radius: 5px;
+
+                background:
+                    linear-gradient(
+                        90deg,
+                        #4f46e5,
+                        #06b6d4
+                    );
 
                 transform:
-                    translateY(25px);
+                    scaleX(0);
 
+                transform-origin: left;
+
+                animation:
+                    underlineAppear 1.4s
+                    ease forwards 1s;
             }
 
-            to {
-
-                opacity: 1;
-
-                transform:
-                    translateY(0);
-
+            @keyframes underlineAppear {
+                to {
+                    transform:
+                        scaleX(1);
+                }
             }
 
-        }
+            .tagline {
+                font-size: 19px;
 
+                line-height: 1.6;
 
-        .headline span {
+                color: #475569;
 
-            color: #4f46e5;
+                max-width: 530px;
 
-            position: relative;
+                margin-bottom: 30px;
 
-        }
-
-
-        .headline span::after {
-
-            content: "";
-
-            position: absolute;
-
-            left: 0;
-
-            right: 0;
-
-            bottom: -5px;
-
-            height: 3px;
-
-            border-radius: 5px;
-
-            background:
-                linear-gradient(
-                    90deg,
-                    #4f46e5,
-                    #06b6d4
-                );
-
-            transform:
-                scaleX(0);
-
-            transform-origin: left;
-
-            animation:
-                underlineAppear 1.4s
-                ease forwards 1s;
-
-        }
-
-
-        @keyframes underlineAppear {
-
-            to {
-                transform:
-                    scaleX(1);
+                animation:
+                    textAppear 1s ease 0.15s
+                    both;
             }
 
-        }
+            /* =====================================================
+               JOURNEY
+            ===================================================== */
 
+            .journey {
+                position: relative;
 
-        .tagline {
+                width: 100%;
 
-            font-size: 19px;
+                max-width: 520px;
 
-            line-height: 1.6;
+                height: 100px;
 
-            color: #475569;
-
-            max-width: 530px;
-
-            margin-bottom: 30px;
-
-            animation:
-                textAppear 1s ease 0.15s
-                both;
-
-        }
-
-
-        /* =====================================================
-           JOURNEY
-        ===================================================== */
-
-        .journey {
-
-            position: relative;
-
-            width: 100%;
-
-            max-width: 520px;
-
-            height: 100px;
-
-            margin-top: 25px;
-
-        }
-
-
-        .journey-line {
-
-            position: absolute;
-
-            left: 20px;
-
-            right: 20px;
-
-            top: 48px;
-
-            height: 3px;
-
-            background:
-                repeating-linear-gradient(
-                    to right,
-                    #6366f1 0px,
-                    #6366f1 10px,
-                    transparent 10px,
-                    transparent 18px
-                );
-
-            animation:
-                moveLine 1.5s linear infinite;
-
-        }
-
-
-        @keyframes moveLine {
-
-            from {
-                background-position: 0 0;
+                margin-top: 25px;
             }
 
-            to {
-                background-position: 36px 0;
-            }
+            .journey-line {
+                position: absolute;
 
-        }
-
-
-        /* Moving traveller */
-
-        .traveller-dot {
-
-            position: absolute;
-
-            width: 10px;
-
-            height: 10px;
-
-            border-radius: 50%;
-
-            background: #06b6d4;
-
-            box-shadow:
-                0 0 0 5px
-                rgba(6,182,212,0.15),
-                0 0 18px
-                rgba(6,182,212,0.6);
-
-            top: 44px;
-
-            left: 20px;
-
-            z-index: 3;
-
-            animation:
-                travelDot 3.5s
-                linear infinite;
-
-        }
-
-
-        @keyframes travelDot {
-
-            0% {
                 left: 20px;
-                opacity: 0;
+
+                right: 20px;
+
+                top: 48px;
+
+                height: 3px;
+
+                background:
+                    repeating-linear-gradient(
+                        to right,
+                        #6366f1 0px,
+                        #6366f1 10px,
+                        transparent 10px,
+                        transparent 18px
+                    );
+
+                animation:
+                    moveLine 1.5s linear infinite;
             }
 
-            10% {
-                opacity: 1;
+            @keyframes moveLine {
+                from {
+                    background-position: 0 0;
+                }
+
+                to {
+                    background-position: 36px 0;
+                }
             }
 
-            45% {
-                opacity: 1;
+            /* Moving traveller */
+
+            .traveller-dot {
+                position: absolute;
+
+                width: 10px;
+
+                height: 10px;
+
+                border-radius: 50%;
+
+                background: #06b6d4;
+
+                box-shadow:
+                    0 0 0 5px
+                    rgba(6,182,212,0.15),
+
+                    0 0 18px
+                    rgba(6,182,212,0.6);
+
+                top: 44px;
+
+                left: 20px;
+
+                z-index: 3;
+
+                animation:
+                    travelDot 3.5s
+                    linear infinite;
             }
 
-            50% {
-                opacity: 1;
+            @keyframes travelDot {
+                0% {
+                    left: 20px;
+
+                    opacity: 0;
+                }
+
+                10% {
+                    opacity: 1;
+                }
+
+                45% {
+                    opacity: 1;
+                }
+
+                50% {
+                    opacity: 1;
+                }
+
+                90% {
+                    opacity: 1;
+                }
+
+                100% {
+                    left:
+                        calc(100% - 20px);
+
+                    opacity: 0;
+                }
             }
 
-            90% {
-                opacity: 1;
-            }
+            .journey-point {
+                position: absolute;
 
-            100% {
-                left: calc(100% - 20px);
-                opacity: 0;
-            }
+                top: 34px;
 
-        }
+                width: 30px;
 
+                height: 30px;
 
-        .journey-point {
+                border-radius: 50%;
 
-            position: absolute;
+                background: white;
 
-            top: 34px;
-
-            width: 30px;
-
-            height: 30px;
-
-            border-radius: 50%;
-
-            background: white;
-
-            border: 5px solid #4f46e5;
-
-            box-shadow:
-                0 4px 12px
-                rgba(79, 70, 229, 0.25);
-
-            z-index: 2;
-
-            animation:
-                pointPulse 2s
-                ease-in-out infinite;
-
-        }
-
-
-        .point-one {
-
-            left: 10px;
-
-        }
-
-
-        .point-two {
-
-            left: 50%;
-
-            transform:
-                translateX(-50%);
-
-            animation-delay: 0.5s;
-
-        }
-
-
-        .point-three {
-
-            right: 10px;
-
-            animation-delay: 1s;
-
-        }
-
-
-        @keyframes pointPulse {
-
-            0%,
-            100% {
+                border:
+                    5px solid
+                    #4f46e5;
 
                 box-shadow:
                     0 4px 12px
-                    rgba(79, 70, 229, 0.25);
+                    rgba(79,70,229,0.25);
 
+                z-index: 2;
+
+                animation:
+                    pointPulse 2s
+                    ease-in-out infinite;
             }
 
-            50% {
-
-                box-shadow:
-                    0 0 0 8px
-                    rgba(99,102,241,0.08),
-                    0 4px 20px
-                    rgba(79,70,229,0.3);
-
+            .point-one {
+                left: 10px;
             }
 
-        }
-
-
-        .journey-label {
-
-            position: absolute;
-
-            top: 75px;
-
-            font-size: 12px;
-
-            color: #64748b;
-
-        }
-
-
-        .label-one {
-
-            left: 0;
-
-        }
-
-
-        .label-two {
-
-            left: 50%;
-
-            transform:
-                translateX(-50%);
-
-        }
-
-
-        .label-three {
-
-            right: 0;
-
-        }
-
-
-        /* =====================================================
-           FEATURES
-        ===================================================== */
-
-        .features {
-
-            display: flex;
-
-            flex-wrap: wrap;
-
-            gap: 10px;
-
-            margin-top: 25px;
-
-            animation:
-                textAppear 1s ease 0.4s
-                both;
-
-        }
-
-
-        .feature {
-
-            padding:
-                9px
-                14px;
-
-            background:
-                rgba(255,255,255,0.75);
-
-            border:
-                1px solid
-                rgba(148,163,184,0.25);
-
-            border-radius: 50px;
-
-            font-size: 13px;
-
-            color: #475569;
-
-            backdrop-filter:
-                blur(10px);
-
-            transition:
-                transform 0.25s,
-                box-shadow 0.25s;
-
-        }
-
-
-        .feature:hover {
-
-            transform:
-                translateY(-3px);
-
-            box-shadow:
-                0 8px 20px
-                rgba(79,70,229,0.10);
-
-        }
-
-
-        /* =====================================================
-           SIGNUP CARD
-        ===================================================== */
-
-        .signup-card {
-
-            background:
-                rgba(255,255,255,0.88);
-
-            backdrop-filter:
-                blur(18px);
-
-            border:
-                1px solid
-                rgba(255,255,255,0.8);
-
-            border-radius: 24px;
-
-            padding: 35px;
-
-            box-shadow:
-                0 25px 60px
-                rgba(15,23,42,0.12);
-
-            animation:
-                cardAppear 0.8s ease;
-
-        }
-
-
-        @keyframes cardAppear {
-
-            from {
-
-                opacity: 0;
+            .point-two {
+                left: 50%;
 
                 transform:
-                    translateY(30px)
-                    scale(0.97);
+                    translateX(-50%);
 
+                animation-delay:
+                    0.5s;
             }
 
-            to {
+            .point-three {
+                right: 10px;
 
-                opacity: 1;
+                animation-delay:
+                    1s;
+            }
+
+            @keyframes pointPulse {
+                0%,
+                100% {
+                    box-shadow:
+                        0 4px 12px
+                        rgba(79,70,229,0.25);
+                }
+
+                50% {
+                    box-shadow:
+                        0 0 0 8px
+                        rgba(99,102,241,0.08),
+
+                        0 4px 20px
+                        rgba(79,70,229,0.3);
+                }
+            }
+
+            .journey-label {
+                position: absolute;
+
+                top: 75px;
+
+                font-size: 12px;
+
+                color: #64748b;
+            }
+
+            .label-one {
+                left: 0;
+            }
+
+            .label-two {
+                left: 50%;
 
                 transform:
-                    translateY(0)
-                    scale(1);
-
+                    translateX(-50%);
             }
 
-        }
-
-
-        .signup-heading {
-
-            margin: 0;
-
-            font-size: 28px;
-
-            letter-spacing: -0.5px;
-
-        }
-
-
-        .signup-subtitle {
-
-            color: #64748b;
-
-            margin:
-                8px 0
-                25px;
-
-            line-height: 1.5;
-
-        }
-
-
-        /* =====================================================
-           INPUT
-        ===================================================== */
-
-        .input-group {
-
-            margin-bottom: 17px;
-
-        }
-
-
-        .input-group label {
-
-            display: block;
-
-            font-size: 13px;
-
-            font-weight: 700;
-
-            margin-bottom: 7px;
-
-            color: #334155;
-
-        }
-
-
-        .input-wrapper {
-
-            position: relative;
-
-        }
-
-
-        .input-icon {
-
-            position: absolute;
-
-            left: 15px;
-
-            top: 50%;
-
-            transform:
-                translateY(-50%);
-
-            font-size: 17px;
-
-            opacity: 0.55;
-
-            transition:
-                transform 0.2s;
-
-        }
-
-
-        .input-group input {
-
-            width: 100%;
-
-            padding:
-                14px
-                15px
-                14px
-                45px;
-
-            border:
-                1px solid
-                #dbe1ea;
-
-            border-radius: 12px;
-
-            font-size: 15px;
-
-            outline: none;
-
-            background: #f8fafc;
-
-            transition:
-                border 0.2s,
-                box-shadow 0.2s,
-                background 0.2s,
-                transform 0.2s;
-
-        }
-
-
-        .input-group input:focus {
-
-            background: white;
-
-            border-color: #6366f1;
-
-            box-shadow:
-                0 0 0 4px
-                rgba(99,102,241,0.10);
-
-            transform:
-                translateY(-1px);
-
-        }
-
-
-        .input-group input:focus
-        + .input-icon {
-
-            transform:
-                translateY(-50%)
-                scale(1.1);
-
-        }
-
-
-        /* =====================================================
-           SIGNUP BUTTON
-        ===================================================== */
-
-        .signup-button {
-
-            width: 100%;
-
-            padding: 15px;
-
-            margin-top: 8px;
-
-            border: none;
-
-            border-radius: 12px;
-
-            background:
-                linear-gradient(
-                    135deg,
-                    #111827,
-                    #4f46e5
-                );
-
-            color: white;
-
-            font-size: 16px;
-
-            font-weight: 700;
-
-            cursor: pointer;
-
-            box-shadow:
-                0 10px 25px
-                rgba(79,70,229,0.22);
-
-            transition:
-                transform 0.2s,
-                box-shadow 0.2s,
-                opacity 0.2s;
-
-            position: relative;
-
-            overflow: hidden;
-
-        }
-
-
-        /* Button shine */
-
-        .signup-button::before {
-
-            content: "";
-
-            position: absolute;
-
-            top: 0;
-
-            left: -100%;
-
-            width: 70%;
-
-            height: 100%;
-
-            background:
-                linear-gradient(
-                    90deg,
-                    transparent,
-                    rgba(255,255,255,0.18),
-                    transparent
-                );
-
-            transform:
-                skewX(-20deg);
-
-            animation:
-                buttonShine 3s
-                ease-in-out infinite;
-
-        }
-
-
-        @keyframes buttonShine {
-
-            0% {
-                left: -100%;
+            .label-three {
+                right: 0;
             }
 
-            45% {
-                left: 130%;
-            }
+            /* =====================================================
+               FEATURES
+            ===================================================== */
 
-            100% {
-                left: 130%;
-            }
+            .features {
+                display: flex;
 
-        }
-
-
-        .signup-button:hover {
-
-            transform:
-                translateY(-2px);
-
-            box-shadow:
-                0 14px 30px
-                rgba(79,70,229,0.28);
-
-        }
-
-
-        .signup-button:active {
-
-            transform:
-                translateY(0);
-
-        }
-
-
-        .signup-button:disabled {
-
-            opacity: 0.65;
-
-            cursor: not-allowed;
-
-            transform: none;
-
-        }
-
-
-        .arrow {
-
-            margin-left: 8px;
-
-            font-size: 18px;
-
-            color: #a5f3fc;
-
-        }
-
-
-        /* =====================================================
-           MESSAGE
-        ===================================================== */
-
-        #message {
-
-            text-align: center;
-
-            min-height: 20px;
-
-            margin:
-                15px 0;
-
-            font-size: 14px;
-
-            font-weight: 600;
-
-        }
-
-
-        /* =====================================================
-           LOGIN
-        ===================================================== */
-
-        .login-text {
-
-            text-align: center;
-
-            color: #64748b;
-
-            font-size: 14px;
-
-            margin-top: 22px;
-
-        }
-
-
-        .login-text a {
-
-            color: #4f46e5;
-
-            font-weight: 700;
-
-            text-decoration: none;
-
-        }
-
-
-        .login-text a:hover {
-
-            text-decoration: underline;
-
-        }
-
-
-        /* =====================================================
-           FOOTER
-        ===================================================== */
-
-        .footer-note {
-
-            text-align: center;
-
-            font-size: 11px;
-
-            color: #94a3b8;
-
-            margin-top: 20px;
-
-        }
-
-
-        /* =====================================================
-           MOBILE
-        ===================================================== */
-
-        @media (max-width: 800px) {
-
-            .main-wrapper {
-
-                grid-template-columns: 1fr;
-
-                max-width: 500px;
+                flex-wrap: wrap;
 
                 gap: 10px;
 
+                margin-top: 25px;
+
+                animation:
+                    textAppear 1s ease 0.4s
+                    both;
             }
 
+            .feature {
+                padding:
+                    9px
+                    14px;
 
-            .brand-section {
+                background:
+                    rgba(255,255,255,0.75);
+
+                border:
+                    1px solid
+                    rgba(148,163,184,0.25);
+
+                border-radius: 50px;
+
+                font-size: 13px;
+
+                color: #475569;
+
+                backdrop-filter:
+                    blur(10px);
+
+                transition:
+                    transform 0.25s,
+                    box-shadow 0.25s;
+            }
+
+            .feature:hover {
+                transform:
+                    translateY(-3px);
+
+                box-shadow:
+                    0 8px 20px
+                    rgba(79,70,229,0.10);
+            }
+
+            /* =====================================================
+               SIGNUP CARD
+            ===================================================== */
+
+            .signup-card {
+                background:
+                    rgba(255,255,255,0.88);
+
+                backdrop-filter:
+                    blur(18px);
+
+                border:
+                    1px solid
+                    rgba(255,255,255,0.8);
+
+                border-radius: 24px;
+
+                padding: 35px;
+
+                box-shadow:
+                    0 25px 60px
+                    rgba(15,23,42,0.12);
+
+                animation:
+                    cardAppear 0.8s ease;
+            }
+
+            @keyframes cardAppear {
+                from {
+                    opacity: 0;
+
+                    transform:
+                        translateY(30px)
+                        scale(0.97);
+                }
+
+                to {
+                    opacity: 1;
+
+                    transform:
+                        translateY(0)
+                        scale(1);
+                }
+            }
+
+            .signup-heading {
+                margin: 0;
+
+                font-size: 28px;
+
+                letter-spacing: -0.5px;
+            }
+
+            .signup-subtitle {
+                color: #64748b;
+
+                margin:
+                    8px 0
+                    25px;
+
+                line-height: 1.5;
+            }
+
+            /* =====================================================
+               INPUT
+            ===================================================== */
+
+            .input-group {
+                margin-bottom: 17px;
+            }
+
+            .input-group label {
+                display: block;
+
+                font-size: 13px;
+
+                font-weight: 700;
+
+                margin-bottom: 7px;
+
+                color: #334155;
+            }
+
+            .input-wrapper {
+                position: relative;
+            }
+
+            .input-icon {
+                position: absolute;
+
+                left: 15px;
+
+                top: 50%;
+
+                transform:
+                    translateY(-50%);
+
+                font-size: 17px;
+
+                opacity: 0.55;
+
+                transition:
+                    transform 0.2s;
+            }
+
+            .input-group input {
+                width: 100%;
 
                 padding:
-                    10px
-                    5px
-                    20px;
+                    14px
+                    15px
+                    14px
+                    45px;
 
-                text-align: center;
+                border:
+                    1px solid
+                    #dbe1ea;
 
+                border-radius: 12px;
+
+                font-size: 15px;
+
+                outline: none;
+
+                background: #f8fafc;
+
+                transition:
+                    border 0.2s,
+                    box-shadow 0.2s,
+                    background 0.2s,
+                    transform 0.2s;
             }
 
+            /* =====================================================
+               PASSWORD EYE ICON
+            ===================================================== */
 
-            .brand {
+            .password-input {
+                padding-right: 50px !important;
+            }
+
+            .password-toggle {
+                position: absolute;
+
+                right: 12px;
+
+                top: 50%;
+
+                transform:
+                    translateY(-50%);
+
+                width: 34px;
+
+                height: 34px;
+
+                display: flex;
+
+                align-items: center;
 
                 justify-content: center;
 
+                border: none;
+
+                background: transparent;
+
+                border-radius: 8px;
+
+                cursor: pointer;
+
+                font-size: 18px;
+
+                padding: 0;
+
+                color: #64748b;
+
+                z-index: 2;
+
+                transition:
+                    background 0.2s,
+                    color 0.2s,
+                    transform 0.2s;
             }
 
+            .password-toggle:hover {
+                background:
+                    rgba(99,102,241,0.08);
 
-            .brand-name {
-
-                font-size: 34px;
-
+                color:
+                    #4f46e5;
             }
 
-
-            .headline {
-
-                font-size: 38px;
-
+            .password-toggle:active {
+                transform:
+                    translateY(-50%)
+                    scale(0.92);
             }
 
+            .password-toggle:focus {
+                outline: none;
 
-            .tagline {
+                box-shadow:
+                    0 0 0 3px
+                    rgba(99,102,241,0.12);
+            }
+
+            .input-group input:focus {
+                background: white;
+
+                border-color:
+                    #6366f1;
+
+                box-shadow:
+                    0 0 0 4px
+                    rgba(99,102,241,0.10);
+
+                transform:
+                    translateY(-1px);
+            }
+
+            .input-group input:focus
+            + .input-icon {
+                transform:
+                    translateY(-50%)
+                    scale(1.1);
+            }
+
+            /* =====================================================
+               SIGNUP BUTTON
+            ===================================================== */
+
+            .signup-button {
+                width: 100%;
+
+                padding: 15px;
+
+                margin-top: 8px;
+
+                border: none;
+
+                border-radius: 12px;
+
+                background:
+                    linear-gradient(
+                        135deg,
+                        #111827,
+                        #4f46e5
+                    );
+
+                color: white;
 
                 font-size: 16px;
 
-                margin-left: auto;
+                font-weight: 700;
 
-                margin-right: auto;
+                cursor: pointer;
 
+                box-shadow:
+                    0 10px 25px
+                    rgba(79,70,229,0.22);
+
+                transition:
+                    transform 0.2s,
+                    box-shadow 0.2s,
+                    opacity 0.2s;
+
+                position: relative;
+
+                overflow: hidden;
             }
 
+            /* Button shine */
 
-            .journey {
+            .signup-button::before {
+                content: "";
 
-                margin-left: auto;
+                position: absolute;
 
-                margin-right: auto;
+                top: 0;
 
+                left: -100%;
+
+                width: 70%;
+
+                height: 100%;
+
+                background:
+                    linear-gradient(
+                        90deg,
+                        transparent,
+                        rgba(255,255,255,0.18),
+                        transparent
+                    );
+
+                transform:
+                    skewX(-20deg);
+
+                animation:
+                    buttonShine 3s
+                    ease-in-out infinite;
             }
 
+            @keyframes buttonShine {
+                0% {
+                    left: -100%;
+                }
 
-            .features {
+                45% {
+                    left: 130%;
+                }
 
-                justify-content: center;
-
+                100% {
+                    left: 130%;
+                }
             }
 
+            .signup-button:hover {
+                transform:
+                    translateY(-2px);
 
-            .signup-card {
-
-                padding:
-                    28px
-                    22px;
-
+                box-shadow:
+                    0 14px 30px
+                    rgba(79,70,229,0.28);
             }
 
-        }
-
-
-        @media (max-width: 420px) {
-
-            .page {
-
-                padding:
-                    20px
-                    12px;
-
+            .signup-button:active {
+                transform:
+                    translateY(0);
             }
 
+            .signup-button:disabled {
+                opacity: 0.65;
 
-            .headline {
+                cursor: not-allowed;
 
-                font-size: 32px;
-
+                transform: none;
             }
 
+            .arrow {
+                margin-left: 8px;
 
-            .brand-name {
+                font-size: 18px;
 
-                font-size: 30px;
-
+                color: #a5f3fc;
             }
 
+            /* =====================================================
+               MESSAGE
+            ===================================================== */
 
-            .brand-icon {
+            #message {
+                text-align: center;
 
-                width: 45px;
+                min-height: 20px;
 
-                height: 45px;
+                margin:
+                    15px 0;
 
-                font-size: 20px;
+                font-size: 14px;
 
+                font-weight: 600;
             }
 
-        }
+            /* =====================================================
+               LOGIN
+            ===================================================== */
 
-    </style>
+            .login-text {
+                text-align: center;
 
-</head>
+                color: #64748b;
+
+                font-size: 14px;
+
+                margin-top: 22px;
+            }
+
+            .login-text a {
+                color: #4f46e5;
+
+                font-weight: 700;
+
+                text-decoration: none;
+            }
+
+            .login-text a:hover {
+                text-decoration: underline;
+            }
+
+            /* =====================================================
+               FOOTER
+            ===================================================== */
+
+            .footer-note {
+                text-align: center;
+
+                font-size: 11px;
+
+                color: #94a3b8;
+
+                margin-top: 20px;
+            }
+
+            /* =====================================================
+               MOBILE
+            ===================================================== */
+
+            @media (max-width: 800px) {
+                .main-wrapper {
+                    grid-template-columns: 1fr;
+
+                    max-width: 500px;
+
+                    gap: 10px;
+                }
+
+                .brand-section {
+                    padding:
+                        10px
+                        5px
+                        20px;
+
+                    text-align: center;
+                }
+
+                .brand {
+                    justify-content: center;
+                }
+
+                .brand-name {
+                    font-size: 34px;
+                }
+
+                .headline {
+                    font-size: 38px;
+                }
+
+                .tagline {
+                    font-size: 16px;
+
+                    margin-left: auto;
+
+                    margin-right: auto;
+                }
+
+                .journey {
+                    margin-left: auto;
+
+                    margin-right: auto;
+                }
+
+                .features {
+                    justify-content: center;
+                }
+
+                .signup-card {
+                    padding:
+                        28px
+                        22px;
+                }
+            }
+
+            @media (max-width: 420px) {
+                .page {
+                    padding:
+                        20px
+                        12px;
+                }
+
+                .headline {
+                    font-size: 32px;
+                }
+
+                .brand-name {
+                    font-size: 30px;
+                }
+
+                .brand-icon {
+                    width: 45px;
+
+                    height: 45px;
+
+                    font-size: 20px;
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+
+        <!-- =====================================================
+             ANIMATED BACKGROUND
+        ===================================================== -->
+
+        <div class="background-circle circle-one"></div>
+
+        <div class="background-circle circle-two"></div>
+
+        <div class="circle-three"></div>
 
 
-<body>
+        <!-- =====================================================
+             MAIN PAGE
+        ===================================================== -->
+
+        <div class="page">
+
+            <div class="main-wrapper">
+
+                <!-- =================================================
+                     BRAND SECTION
+                ================================================= -->
+
+                <div class="brand-section">
+
+                    <div class="brand">
+
+                        <div class="brand-icon">
+                            P
+                        </div>
+
+                        <div>
+
+                            <h1 class="brand-name">
+                                PUKOGO
+                            </h1>
+
+                            <div class="brand-description">
+                                Pukogo's First Product
+                            </div>
+
+                        </div>
+
+                    </div>
 
 
-<!-- =====================================================
-     ANIMATED BACKGROUND
-===================================================== -->
+                    <h2 class="headline">
 
-<div class="background-circle circle-one"></div>
+                        Every journey can
 
-<div class="background-circle circle-two"></div>
+                        <span>
+                            help someone
+                        </span>
 
-<div class="circle-three"></div>
+                        get there.
 
-
-<!-- =====================================================
-     MAIN PAGE
-===================================================== -->
-
-<div class="page">
-
-    <div class="main-wrapper">
+                    </h2>
 
 
-        <!-- =================================================
-             BRAND SECTION
-        ================================================= -->
+                    <p class="tagline">
 
-        <div class="brand-section">
+                        Join Traveller App.
+
+                        Your journey could be the connection
+                        that helps someone get there.
+
+                    </p>
 
 
-            <div class="brand">
+                    <!-- =================================================
+                         JOURNEY
+                    ================================================= -->
 
-                <div class="brand-icon">
-                    P
+                    <div class="journey">
+
+                        <div class="journey-line"></div>
+
+                        <div class="traveller-dot"></div>
+
+                        <div
+                            class="journey-point point-one"
+                        ></div>
+
+                        <div
+                            class="journey-point point-two"
+                        ></div>
+
+                        <div
+                            class="journey-point point-three"
+                        ></div>
+
+                        <div
+                            class="journey-label label-one"
+                        >
+                            Start
+                        </div>
+
+                        <div
+                            class="journey-label label-two"
+                        >
+                            Connect
+                        </div>
+
+                        <div
+                            class="journey-label label-three"
+                        >
+                            Arrive
+                        </div>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         FEATURES
+                    ================================================= -->
+
+                    <div class="features">
+
+                        <div class="feature">
+                            Connect
+                        </div>
+
+                        <div class="feature">
+                            Travel
+                        </div>
+
+                        <div class="feature">
+                            Deliver
+                        </div>
+
+                        <div class="feature">
+                            Together
+                        </div>
+
+                    </div>
+
                 </div>
 
 
-                <div>
+                <!-- =================================================
+                     SIGNUP CARD
+                ================================================= -->
 
-                    <h1 class="brand-name">
-                        PUKOGO
-                    </h1>
+                <div class="signup-card">
 
-                    <div class="brand-description">
-                        Pukogo's First Product
+                    <h2 class="signup-heading">
+                        Create your account
+                    </h2>
+
+                    <p class="signup-subtitle">
+                        Start your journey with Pukogo.
+                    </p>
+
+
+                    <form id="signupForm">
+
+                        <!-- =================================================
+                             NAME
+                        ================================================= -->
+
+                        <div class="input-group">
+
+                            <label for="name">
+                                Full Name
+                            </label>
+
+                            <div class="input-wrapper">
+
+                                <span class="input-icon">
+                                    👤
+                                </span>
+
+                                <input
+                                    type="text"
+                                    id="name"
+                                    placeholder="Enter your name"
+                                    autocomplete="name"
+                                    required
+                                >
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- =================================================
+                             MOBILE
+                        ================================================= -->
+
+                        <div class="input-group">
+
+                            <label for="mobile">
+                                Mobile Number
+                            </label>
+
+                            <div class="input-wrapper">
+
+                                <span class="input-icon">
+                                    📱
+                                </span>
+
+                                <input
+                                    type="tel"
+                                    id="mobile"
+                                    placeholder="Enter mobile number"
+                                    autocomplete="tel"
+                                    required
+                                >
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- =================================================
+                             PASSWORD
+                        ================================================= -->
+
+                        <div class="input-group">
+
+                            <label for="password">
+                                Password
+                            </label>
+
+                            <div class="input-wrapper">
+
+                                <span class="input-icon">
+                                    🔒
+                                </span>
+
+                                <input
+                                    type="password"
+                                    id="password"
+                                    class="password-input"
+                                    placeholder="Create password"
+                                    autocomplete="new-password"
+                                    required
+                                >
+
+                                <button
+                                    type="button"
+                                    class="password-toggle"
+                                    id="togglePassword"
+                                    aria-label="Show password"
+                                    title="Show password"
+                                >
+                                    👁️
+                                </button>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- =================================================
+                             BUTTON
+                        ================================================= -->
+
+                        <button
+                            type="submit"
+                            class="signup-button"
+                            id="signupButton"
+                        >
+
+                            Create My Account
+
+                            <span class="arrow">
+                                →
+                            </span>
+
+                        </button>
+
+                    </form>
+
+
+                    <!-- =================================================
+                         MESSAGE
+                    ================================================= -->
+
+                    <p id="message"></p>
+
+
+                    <!-- =================================================
+                         LOGIN
+                    ================================================= -->
+
+                    <p class="login-text">
+
+                        Already have an account?
+
+                        <a href="index.html">
+                            Login
+                        </a>
+
+                    </p>
+
+
+                    <div class="footer-note">
+                        Pukogo · Traveller App
                     </div>
 
                 </div>
 
             </div>
-
-
-            <h2 class="headline">
-
-                Every journey can
-                <span>help someone</span>
-                get there.
-
-            </h2>
-
-
-            <p class="tagline">
-
-                Join Traveller App.
-                Your journey could be the connection
-                that helps someone get there.
-
-            </p>
-
-
-            <!-- =================================================
-                 JOURNEY
-            ================================================= -->
-
-            <div class="journey">
-
-                <div class="journey-line"></div>
-
-
-                <div class="traveller-dot"></div>
-
-
-                <div
-                    class="journey-point point-one"
-                ></div>
-
-
-                <div
-                    class="journey-point point-two"
-                ></div>
-
-
-                <div
-                    class="journey-point point-three"
-                ></div>
-
-
-                <div
-                    class="journey-label label-one"
-                >
-                    Start
-                </div>
-
-
-                <div
-                    class="journey-label label-two"
-                >
-                    Connect
-                </div>
-
-
-                <div
-                    class="journey-label label-three"
-                >
-                    Arrive
-                </div>
-
-            </div>
-
-
-            <!-- =================================================
-                 FEATURES
-            ================================================= -->
-
-            <div class="features">
-
-                <div class="feature">
-                    Connect
-                </div>
-
-                <div class="feature">
-                    Travel
-                </div>
-
-                <div class="feature">
-                    Deliver
-                </div>
-
-                <div class="feature">
-                    Together
-                </div>
-
-            </div>
-
 
         </div>
 
 
-        <!-- =================================================
-             SIGNUP CARD
-        ================================================= -->
+        <script>
 
-        <div class="signup-card">
+            // =========================================================
+            // PASSWORD SHOW / HIDE
+            // =========================================================
 
+            const passwordInput =
+                document.getElementById("password");
 
-            <h2 class="signup-heading">
-                Create your account
-            </h2>
+            const togglePassword =
+                document.getElementById("togglePassword");
 
 
-            <p class="signup-subtitle">
+            togglePassword.addEventListener(
+                "click",
+                function () {
 
-                Start your journey with Pukogo.
+                    const isPasswordHidden =
+                        passwordInput.type === "password";
 
-            </p>
 
+                    if (isPasswordHidden) {
 
-            <form id="signupForm">
+                        passwordInput.type = "text";
 
+                        togglePassword.textContent = "🙈";
 
-                <!-- =================================================
-                     NAME
-                ================================================= -->
+                        togglePassword.setAttribute(
+                            "aria-label",
+                            "Hide password"
+                        );
 
-                <div class="input-group">
+                        togglePassword.setAttribute(
+                            "title",
+                            "Hide password"
+                        );
 
-                    <label for="name">
-                        Full Name
-                    </label>
+                    } else {
 
+                        passwordInput.type = "password";
 
-                    <div class="input-wrapper">
+                        togglePassword.textContent = "👁️";
 
-                        <span class="input-icon">
-                            👤
-                        </span>
+                        togglePassword.setAttribute(
+                            "aria-label",
+                            "Show password"
+                        );
 
+                        togglePassword.setAttribute(
+                            "title",
+                            "Show password"
+                        );
 
-                        <input
-                            type="text"
-                            id="name"
-                            placeholder="Enter your name"
-                            autocomplete="name"
-                            required
-                        >
+                    }
 
-                    </div>
+                }
+            );
 
-                </div>
 
+            // =========================================================
+            // SIGNUP FORM
+            // =========================================================
 
-                <!-- =================================================
-                     MOBILE
-                ================================================= -->
+            document
+                .getElementById("signupForm")
+                .addEventListener(
+                    "submit",
+                    async function(event) {
 
-                <div class="input-group">
+                        event.preventDefault();
 
-                    <label for="mobile">
-                        Mobile Number
-                    </label>
 
+                        const name =
+                            document
+                                .getElementById("name")
+                                .value
+                                .trim();
 
-                    <div class="input-wrapper">
 
-                        <span class="input-icon">
-                            📱
-                        </span>
+                        const mobile =
+                            document
+                                .getElementById("mobile")
+                                .value
+                                .trim();
 
 
-                        <input
-                            type="tel"
-                            id="mobile"
-                            placeholder="Enter mobile number"
-                            autocomplete="tel"
-                            required
-                        >
+                        const password =
+                            document
+                                .getElementById("password")
+                                .value;
 
-                    </div>
 
-                </div>
+                        const message =
+                            document
+                                .getElementById("message");
 
 
-                <!-- =================================================
-                     PASSWORD
-                ================================================= -->
+                        const button =
+                            document
+                                .getElementById("signupButton");
 
-                <div class="input-group">
 
-                    <label for="password">
-                        Password
-                    </label>
+                        // =================================================
+                        // VALIDATION
+                        // =================================================
 
+                        if (!name) {
 
-                    <div class="input-wrapper">
+                            message.textContent =
+                                "Please enter your name.";
 
-                        <span class="input-icon">
-                            🔒
-                        </span>
+                            message.style.color =
+                                "#dc2626";
 
+                            return;
+                        }
 
-                        <input
-                            type="password"
-                            id="password"
-                            placeholder="Create password"
-                            autocomplete="new-password"
-                            required
-                        >
 
-                    </div>
+                        if (!mobile) {
 
-                </div>
+                            message.textContent =
+                                "Please enter your mobile number.";
 
+                            message.style.color =
+                                "#dc2626";
 
-                <!-- =================================================
-                     BUTTON
-                ================================================= -->
+                            return;
+                        }
 
-                <button
-                    type="submit"
-                    class="signup-button"
-                    id="signupButton"
-                >
 
-                    Create My Account
+                        if (!password) {
 
-                    <span class="arrow">
-                        →
-                    </span>
+                            message.textContent =
+                                "Please create a password.";
 
-                </button>
+                            message.style.color =
+                                "#dc2626";
 
+                            return;
+                        }
 
-            </form>
 
+                        // =================================================
+                        // LOADING
+                        // =================================================
 
-            <!-- =================================================
-                 MESSAGE
-            ================================================= -->
+                        button.disabled = true;
 
-            <p id="message"></p>
+                        button.innerHTML =
+                            "Creating Account...";
 
+                        message.textContent = "";
 
-            <!-- =================================================
-                 LOGIN
-            ================================================= -->
 
-            <p class="login-text">
+                        try {
 
-                Already have an account?
+                            // =================================================
+                            // YOUR ORIGINAL URL — NOT CHANGED
+                            // =================================================
 
-                <a href="index.html">
-                    Login
-                </a>
+                            const response =
+                                await fetch(
+                                    "https://pukogo-traveller-backend.onrender.com/signup",
+                                    {
+                                        method: "POST",
 
-            </p>
+                                        headers: {
+                                            "Content-Type":
+                                                "application/json"
+                                        },
 
+                                        body: JSON.stringify({
 
-            <div class="footer-note">
+                                            name:
+                                                name,
 
-                Pukogo · Traveller App
+                                            mobile_number:
+                                                mobile,
 
-            </div>
+                                            password:
+                                                password
 
+                                        })
+                                    }
+                                );
 
-        </div>
 
+                            const result =
+                                await response.json();
 
-    </div>
 
-</div>
+                            // =================================================
+                            // SUCCESS
+                            // =================================================
 
+                            if (response.ok) {
 
-<script>
+                                message.textContent =
+                                    "Account created successfully!";
 
+                                message.style.color =
+                                    "#16a34a";
 
-// =========================================================
-// SIGNUP FORM
-// =========================================================
 
-document
-    .getElementById("signupForm")
-    .addEventListener(
-        "submit",
-        async function(event) {
+                                button.innerHTML =
+                                    "Account Created ✓";
 
-            event.preventDefault();
 
+                                document
+                                    .getElementById("signupForm")
+                                    .reset();
 
-            const name =
-                document
-                    .getElementById("name")
-                    .value
-                    .trim();
 
+                                setTimeout(
+                                    function() {
 
-            const mobile =
-                document
-                    .getElementById("mobile")
-                    .value
-                    .trim();
+                                        window.location.href =
+                                            "index.html";
 
+                                    },
+                                    1000
+                                );
 
-            const password =
-                document
-                    .getElementById("password")
-                    .value;
+                            }
 
 
-            const message =
-                document
-                    .getElementById("message");
+                            // =================================================
+                            // ERROR
+                            // =================================================
 
+                            else {
 
-            const button =
-                document
-                    .getElementById("signupButton");
+                                message.textContent =
+                                    result.detail ||
+                                    "Something went wrong.";
 
+                                message.style.color =
+                                    "#dc2626";
 
-            // =================================================
-            // VALIDATION
-            // =================================================
 
-            if (!name) {
+                                button.disabled =
+                                    false;
 
-                message.textContent =
-                    "Please enter your name.";
 
-                message.style.color =
-                    "#dc2626";
+                                button.innerHTML =
+                                    'Create My Account <span class="arrow">→</span>';
 
-                return;
-
-            }
-
-
-            if (!mobile) {
-
-                message.textContent =
-                    "Please enter your mobile number.";
-
-                message.style.color =
-                    "#dc2626";
-
-                return;
-
-            }
-
-
-            if (!password) {
-
-                message.textContent =
-                    "Please create a password.";
-
-                message.style.color =
-                    "#dc2626";
-
-                return;
-
-            }
-
-
-            // =================================================
-            // LOADING
-            // =================================================
-
-            button.disabled = true;
-
-            button.innerHTML =
-                "Creating Account...";
-
-
-            message.textContent = "";
-
-
-            try {
-
-
-                // =================================================
-                // YOUR ORIGINAL URL — NOT CHANGED
-                // =================================================
-
-                const response =
-                    await fetch(
-                        "https://pukogo-traveller-backend.onrender.com/signup",
-                        {
-                            method: "POST",
-
-                            headers: {
-                                "Content-Type":
-                                    "application/json"
-                            },
-
-                            body: JSON.stringify({
-
-                                name:
-                                    name,
-
-                                mobile_number:
-                                    mobile,
-
-                                password:
-                                    password
-
-                            })
+                            }
 
                         }
-                    );
+
+                        catch (error) {
+
+                            console.error(error);
 
 
-                const result =
-                    await response.json();
+                            message.textContent =
+                                "Unable to connect to server.";
+
+                            message.style.color =
+                                "#dc2626";
 
 
-                // =================================================
-                // SUCCESS
-                // =================================================
-
-                if (response.ok) {
-
-                    message.textContent =
-                        "Account created successfully!";
-
-                    message.style.color =
-                        "#16a34a";
+                            button.disabled =
+                                false;
 
 
-                    button.innerHTML =
-                        "Account Created ✓";
+                            button.innerHTML =
+                                'Create My Account <span class="arrow">→</span>';
 
+                        }
 
-                    document
-                        .getElementById("signupForm")
-                        .reset();
+                    }
+                );
 
+        </script>
 
-                    setTimeout(
-                        function() {
-
-                            window.location.href =
-                                "index.html";
-
-                        },
-                        1000
-                    );
-
-
-                }
-
-
-                // =================================================
-                // ERROR
-                // =================================================
-
-                else {
-
-                    message.textContent =
-                        result.detail ||
-                        "Something went wrong.";
-
-                    message.style.color =
-                        "#dc2626";
-
-
-                    button.disabled =
-                        false;
-
-
-                    button.innerHTML =
-                        'Create My Account <span class="arrow">→</span>';
-
-                }
-
-
-            }
-
-
-            catch (error) {
-
-                console.error(error);
-
-
-                message.textContent =
-                    "Unable to connect to server.";
-
-                message.style.color =
-                    "#dc2626";
-
-
-                button.disabled =
-                    false;
-
-
-                button.innerHTML =
-                    'Create My Account <span class="arrow">→</span>';
-
-            }
-
-        }
-    );
-
-
-</script>
-
-
-</body>
-
+    </body>
 </html>

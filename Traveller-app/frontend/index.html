@@ -1,530 +1,374 @@
-<!DOCTYPE html>
+<!doctype html>
 
 <html lang="en">
+    <head>
+        <meta charset="UTF-8" />
 
-<head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <meta charset="UTF-8">
+        <title>Pukogo - Login</title>
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+        <link rel="stylesheet" href="style.css" />
 
-    <title>Pukogo - Login</title>
-
-    <link
-        rel="stylesheet"
-        href="style.css"
-    >
-
-    <style>
-
-        /* =====================================================
+        <style>
+            /* =====================================================
            RESET
         ===================================================== */
 
-        * {
-            box-sizing: border-box;
-        }
+            * {
+                box-sizing: border-box;
+            }
 
-
-        /* =====================================================
+            /* =====================================================
            PAGE
         ===================================================== */
 
-        body {
+            body {
+                margin: 0;
 
-            margin: 0;
+                min-height: 100vh;
 
-            min-height: 100vh;
+                font-family: Arial, Helvetica, sans-serif;
 
-            font-family:
-                Arial,
-                Helvetica,
-                sans-serif;
+                background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 45%, #ecfeff 100%);
 
-            background:
-                linear-gradient(
-                    135deg,
-                    #eef2ff 0%,
-                    #f8fafc 45%,
-                    #ecfeff 100%
-                );
+                color: #111827;
 
-            color: #111827;
+                overflow-x: hidden;
+            }
 
-            overflow-x: hidden;
-
-        }
-
-
-        /* =====================================================
+            /* =====================================================
            ANIMATED BACKGROUND
         ===================================================== */
 
-        .background-circle {
+            .background-circle {
+                position: fixed;
 
-            position: fixed;
+                border-radius: 50%;
 
-            border-radius: 50%;
+                pointer-events: none;
 
-            pointer-events: none;
+                z-index: 0;
 
-            z-index: 0;
-
-            filter: blur(2px);
-
-        }
-
-
-        .circle-one {
-
-            width: 350px;
-
-            height: 350px;
-
-            top: -130px;
-
-            left: -120px;
-
-            background:
-                radial-gradient(
-                    circle,
-                    #c7d2fe,
-                    transparent 70%
-                );
-
-            animation:
-                floatOne 7s ease-in-out infinite;
-
-        }
-
-
-        .circle-two {
-
-            width: 420px;
-
-            height: 420px;
-
-            bottom: -170px;
-
-            right: -140px;
-
-            background:
-                radial-gradient(
-                    circle,
-                    #a5f3fc,
-                    transparent 70%
-                );
-
-            animation:
-                floatTwo 9s ease-in-out infinite;
-
-        }
-
-
-        .circle-three {
-
-            position: fixed;
-
-            width: 180px;
-
-            height: 180px;
-
-            border-radius: 50%;
-
-            top: 35%;
-
-            left: 42%;
-
-            background:
-                radial-gradient(
-                    circle,
-                    rgba(129,140,248,0.15),
-                    transparent 70%
-                );
-
-            pointer-events: none;
-
-            animation:
-                floatThree 6s ease-in-out infinite;
-
-            z-index: 0;
-
-        }
-
-
-        @keyframes floatOne {
-
-            0%,
-            100% {
-                transform:
-                    translate(0, 0);
+                filter: blur(2px);
             }
 
-            50% {
-                transform:
-                    translate(35px, 25px);
+            .circle-one {
+                width: 350px;
+
+                height: 350px;
+
+                top: -130px;
+
+                left: -120px;
+
+                background: radial-gradient(circle, #c7d2fe, transparent 70%);
+
+                animation: floatOne 7s ease-in-out infinite;
             }
 
-        }
+            .circle-two {
+                width: 420px;
 
+                height: 420px;
 
-        @keyframes floatTwo {
+                bottom: -170px;
 
-            0%,
-            100% {
-                transform:
-                    translate(0, 0);
+                right: -140px;
+
+                background: radial-gradient(circle, #a5f3fc, transparent 70%);
+
+                animation: floatTwo 9s ease-in-out infinite;
             }
 
-            50% {
-                transform:
-                    translate(-35px, -30px);
+            .circle-three {
+                position: fixed;
+
+                width: 180px;
+
+                height: 180px;
+
+                border-radius: 50%;
+
+                top: 35%;
+
+                left: 42%;
+
+                background: radial-gradient(circle, rgba(129, 140, 248, 0.15), transparent 70%);
+
+                pointer-events: none;
+
+                animation: floatThree 6s ease-in-out infinite;
+
+                z-index: 0;
             }
 
-        }
+            @keyframes floatOne {
+                0%,
+                100% {
+                    transform: translate(0, 0);
+                }
 
-
-        @keyframes floatThree {
-
-            0%,
-            100% {
-                transform:
-                    translate(0, 0)
-                    scale(1);
+                50% {
+                    transform: translate(35px, 25px);
+                }
             }
 
-            50% {
-                transform:
-                    translate(25px, -25px)
-                    scale(1.15);
+            @keyframes floatTwo {
+                0%,
+                100% {
+                    transform: translate(0, 0);
+                }
+
+                50% {
+                    transform: translate(-35px, -30px);
+                }
             }
 
-        }
+            @keyframes floatThree {
+                0%,
+                100% {
+                    transform: translate(0, 0) scale(1);
+                }
 
+                50% {
+                    transform: translate(25px, -25px) scale(1.15);
+                }
+            }
 
-        /* =====================================================
+            /* =====================================================
            MAIN PAGE
         ===================================================== */
 
-        .page {
+            .page {
+                min-height: 100vh;
 
-            min-height: 100vh;
+                display: flex;
 
-            display: flex;
+                align-items: center;
 
-            align-items: center;
+                justify-content: center;
 
-            justify-content: center;
+                padding: 30px 18px;
 
-            padding: 30px 18px;
+                position: relative;
 
-            position: relative;
+                z-index: 1;
+            }
 
-            z-index: 1;
+            .main-wrapper {
+                width: 100%;
 
-        }
+                max-width: 1050px;
 
+                display: grid;
 
-        .main-wrapper {
+                grid-template-columns:
+                    1.1fr
+                    0.9fr;
 
-            width: 100%;
+                gap: 35px;
 
-            max-width: 1050px;
+                align-items: center;
+            }
 
-            display: grid;
-
-            grid-template-columns:
-                1.1fr
-                0.9fr;
-
-            gap: 35px;
-
-            align-items: center;
-
-        }
-
-
-        /* =====================================================
+            /* =====================================================
            BRAND SECTION
         ===================================================== */
 
-        .brand-section {
-
-            padding: 30px;
-
-        }
-
-
-        .brand {
-
-            display: inline-flex;
-
-            align-items: center;
-
-            gap: 12px;
-
-            margin-bottom: 15px;
-
-            animation:
-                brandAppear 0.8s ease;
-
-        }
-
-
-        @keyframes brandAppear {
-
-            from {
-
-                opacity: 0;
-
-                transform:
-                    translateY(-15px);
-
+            .brand-section {
+                padding: 30px;
             }
 
-            to {
+            .brand {
+                display: inline-flex;
 
-                opacity: 1;
+                align-items: center;
 
-                transform:
-                    translateY(0);
+                gap: 12px;
 
+                margin-bottom: 15px;
+
+                animation: brandAppear 0.8s ease;
             }
 
-        }
+            @keyframes brandAppear {
+                from {
+                    opacity: 0;
 
+                    transform: translateY(-15px);
+                }
 
-        .brand-icon {
+                to {
+                    opacity: 1;
 
-            width: 52px;
-
-            height: 52px;
-
-            border-radius: 16px;
-
-            background:
-                linear-gradient(
-                    135deg,
-                    #111827,
-                    #374151
-                );
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: center;
-
-            color: white;
-
-            font-size: 24px;
-
-            font-weight: 800;
-
-            box-shadow:
-                0 10px 25px
-                rgba(17, 24, 39, 0.20);
-
-            animation:
-                logoPulse 3s ease-in-out infinite;
-
-        }
-
-
-        @keyframes logoPulse {
-
-            0%,
-            100% {
-                transform:
-                    scale(1);
+                    transform: translateY(0);
+                }
             }
 
-            50% {
-                transform:
-                    scale(1.06);
+            .brand-icon {
+                width: 52px;
+
+                height: 52px;
+
+                border-radius: 16px;
+
+                background: linear-gradient(135deg, #111827, #374151);
+
+                display: flex;
+
+                align-items: center;
+
+                justify-content: center;
+
+                color: white;
+
+                font-size: 24px;
+
+                font-weight: 800;
+
+                box-shadow: 0 10px 25px rgba(17, 24, 39, 0.2);
+
+                animation: logoPulse 3s ease-in-out infinite;
             }
 
-        }
+            @keyframes logoPulse {
+                0%,
+                100% {
+                    transform: scale(1);
+                }
 
+                50% {
+                    transform: scale(1.06);
+                }
+            }
 
-        .brand-name {
+            .brand-name {
+                font-size: 42px;
 
-            font-size: 42px;
+                font-weight: 900;
 
-            font-weight: 900;
+                letter-spacing: 3px;
 
-            letter-spacing: 3px;
+                margin: 0;
+            }
 
-            margin: 0;
+            .brand-description {
+                color: #64748b;
 
-        }
+                font-size: 14px;
 
+                margin-top: 2px;
+            }
 
-        .brand-description {
-
-            color: #64748b;
-
-            font-size: 14px;
-
-            margin-top: 2px;
-
-        }
-
-
-        /* =====================================================
+            /* =====================================================
            HEADLINE
         ===================================================== */
 
-        .headline {
+            .headline {
+                font-size: 48px;
 
-            font-size: 48px;
+                line-height: 1.08;
 
-            line-height: 1.08;
+                margin: 25px 0 15px;
 
-            margin:
-                25px 0
-                15px;
+                letter-spacing: -1.5px;
 
-            letter-spacing: -1.5px;
-
-            animation:
-                textAppear 0.9s ease;
-
-        }
-
-
-        @keyframes textAppear {
-
-            from {
-
-                opacity: 0;
-
-                transform:
-                    translateY(25px);
-
+                animation: textAppear 0.9s ease;
             }
 
-            to {
+            @keyframes textAppear {
+                from {
+                    opacity: 0;
 
-                opacity: 1;
+                    transform: translateY(25px);
+                }
 
-                transform:
-                    translateY(0);
+                to {
+                    opacity: 1;
 
+                    transform: translateY(0);
+                }
             }
 
-        }
+            .headline span {
+                color: #4f46e5;
 
-
-        .headline span {
-
-            color: #4f46e5;
-
-            position: relative;
-
-        }
-
-
-        .headline span::after {
-
-            content: "";
-
-            position: absolute;
-
-            left: 0;
-
-            right: 0;
-
-            bottom: -5px;
-
-            height: 3px;
-
-            border-radius: 5px;
-
-            background:
-                linear-gradient(
-                    90deg,
-                    #4f46e5,
-                    #06b6d4
-                );
-
-            transform:
-                scaleX(0);
-
-            transform-origin: left;
-
-            animation:
-                underlineAppear 1.4s
-                ease forwards 1s;
-
-        }
-
-
-        @keyframes underlineAppear {
-
-            to {
-                transform:
-                    scaleX(1);
+                position: relative;
             }
 
-        }
+            .headline span::after {
+                content: "";
 
+                position: absolute;
 
-        .tagline {
+                left: 0;
 
-            font-size: 19px;
+                right: 0;
 
-            line-height: 1.6;
+                bottom: -5px;
 
-            color: #475569;
+                height: 3px;
 
-            max-width: 530px;
+                border-radius: 5px;
 
-            margin-bottom: 30px;
+                background: linear-gradient(90deg, #4f46e5, #06b6d4);
 
-            animation:
-                textAppear 1s ease 0.15s
-                both;
+                transform: scaleX(0);
 
-        }
+                transform-origin: left;
 
+                animation: underlineAppear 1.4s ease forwards 1s;
+            }
 
-        /* =====================================================
+            @keyframes underlineAppear {
+                to {
+                    transform: scaleX(1);
+                }
+            }
+
+            .tagline {
+                font-size: 19px;
+
+                line-height: 1.6;
+
+                color: #475569;
+
+                max-width: 530px;
+
+                margin-bottom: 30px;
+
+                animation: textAppear 1s ease 0.15s both;
+            }
+
+            /* =====================================================
            JOURNEY
         ===================================================== */
 
-        .journey {
+            .journey {
+                position: relative;
 
-            position: relative;
+                width: 100%;
 
-            width: 100%;
+                max-width: 520px;
 
-            max-width: 520px;
+                height: 100px;
 
-            height: 100px;
+                margin-top: 25px;
+            }
 
-            margin-top: 25px;
+            .journey-line {
+                position: absolute;
 
-        }
+                left: 20px;
 
+                right: 20px;
 
-        .journey-line {
+                top: 48px;
 
-            position: absolute;
+                height: 3px;
 
-            left: 20px;
-
-            right: 20px;
-
-            top: 48px;
-
-            height: 3px;
-
-            background:
-                repeating-linear-gradient(
+                background: repeating-linear-gradient(
                     to right,
                     #6366f1 0px,
                     #6366f1 10px,
@@ -532,1259 +376,894 @@
                     transparent 18px
                 );
 
-            animation:
-                moveLine 1.5s linear infinite;
-
-        }
-
-
-        @keyframes moveLine {
-
-            from {
-                background-position: 0 0;
+                animation: moveLine 1.5s linear infinite;
             }
 
-            to {
-                background-position: 36px 0;
+            @keyframes moveLine {
+                from {
+                    background-position: 0 0;
+                }
+
+                to {
+                    background-position: 36px 0;
+                }
             }
 
-        }
+            /* Moving traveller */
 
+            .traveller-dot {
+                position: absolute;
 
-        /* Moving traveller */
+                width: 10px;
 
-        .traveller-dot {
+                height: 10px;
 
-            position: absolute;
+                border-radius: 50%;
 
-            width: 10px;
+                background: #06b6d4;
 
-            height: 10px;
+                box-shadow:
+                    0 0 0 5px rgba(6, 182, 212, 0.15),
+                    0 0 18px rgba(6, 182, 212, 0.6);
 
-            border-radius: 50%;
+                top: 44px;
 
-            background: #06b6d4;
-
-            box-shadow:
-                0 0 0 5px
-                rgba(6,182,212,0.15),
-                0 0 18px
-                rgba(6,182,212,0.6);
-
-            top: 44px;
-
-            left: 20px;
-
-            z-index: 3;
-
-            animation:
-                travelDot 3.5s
-                linear infinite;
-
-        }
-
-
-        @keyframes travelDot {
-
-            0% {
                 left: 20px;
-                opacity: 0;
+
+                z-index: 3;
+
+                animation: travelDot 3.5s linear infinite;
             }
 
-            10% {
-                opacity: 1;
+            @keyframes travelDot {
+                0% {
+                    left: 20px;
+                    opacity: 0;
+                }
+
+                10% {
+                    opacity: 1;
+                }
+
+                45% {
+                    opacity: 1;
+                }
+
+                50% {
+                    opacity: 1;
+                }
+
+                90% {
+                    opacity: 1;
+                }
+
+                100% {
+                    left: calc(100% - 20px);
+                    opacity: 0;
+                }
             }
 
-            45% {
-                opacity: 1;
+            .journey-point {
+                position: absolute;
+
+                top: 34px;
+
+                width: 30px;
+
+                height: 30px;
+
+                border-radius: 50%;
+
+                background: white;
+
+                border: 5px solid #4f46e5;
+
+                box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+
+                z-index: 2;
+
+                animation: pointPulse 2s ease-in-out infinite;
             }
 
-            50% {
-                opacity: 1;
+            .point-one {
+                left: 10px;
             }
 
-            90% {
-                opacity: 1;
+            .point-two {
+                left: 50%;
+
+                transform: translateX(-50%);
+
+                animation-delay: 0.5s;
             }
 
-            100% {
-                left: calc(100% - 20px);
-                opacity: 0;
+            .point-three {
+                right: 10px;
+
+                animation-delay: 1s;
             }
 
-        }
+            @keyframes pointPulse {
+                0%,
+                100% {
+                    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+                }
 
-
-        .journey-point {
-
-            position: absolute;
-
-            top: 34px;
-
-            width: 30px;
-
-            height: 30px;
-
-            border-radius: 50%;
-
-            background: white;
-
-            border: 5px solid #4f46e5;
-
-            box-shadow:
-                0 4px 12px
-                rgba(79, 70, 229, 0.25);
-
-            z-index: 2;
-
-            animation:
-                pointPulse 2s
-                ease-in-out infinite;
-
-        }
-
-
-        .point-one {
-            left: 10px;
-        }
-
-
-        .point-two {
-
-            left: 50%;
-
-            transform:
-                translateX(-50%);
-
-            animation-delay: 0.5s;
-
-        }
-
-
-        .point-three {
-
-            right: 10px;
-
-            animation-delay: 1s;
-
-        }
-
-
-        @keyframes pointPulse {
-
-            0%,
-            100% {
-
-                box-shadow:
-                    0 4px 12px
-                    rgba(79, 70, 229, 0.25);
-
+                50% {
+                    box-shadow:
+                        0 0 0 8px rgba(99, 102, 241, 0.08),
+                        0 4px 20px rgba(79, 70, 229, 0.3);
+                }
             }
 
-            50% {
+            .journey-label {
+                position: absolute;
 
-                box-shadow:
-                    0 0 0 8px
-                    rgba(99,102,241,0.08),
-                    0 4px 20px
-                    rgba(79,70,229,0.3);
+                top: 75px;
 
+                font-size: 12px;
+
+                color: #64748b;
             }
 
-        }
+            .label-one {
+                left: 0;
+            }
 
+            .label-two {
+                left: 50%;
 
-        .journey-label {
+                transform: translateX(-50%);
+            }
 
-            position: absolute;
+            .label-three {
+                right: 0;
+            }
 
-            top: 75px;
-
-            font-size: 12px;
-
-            color: #64748b;
-
-        }
-
-
-        .label-one {
-            left: 0;
-        }
-
-
-        .label-two {
-
-            left: 50%;
-
-            transform:
-                translateX(-50%);
-
-        }
-
-
-        .label-three {
-            right: 0;
-        }
-
-
-        /* =====================================================
+            /* =====================================================
            FEATURES
         ===================================================== */
 
-        .features {
+            .features {
+                display: flex;
 
-            display: flex;
-
-            flex-wrap: wrap;
-
-            gap: 10px;
-
-            margin-top: 25px;
-
-            animation:
-                textAppear 1s ease 0.4s
-                both;
-
-        }
-
-
-        .feature {
-
-            padding:
-                9px
-                14px;
-
-            background:
-                rgba(255,255,255,0.75);
-
-            border:
-                1px solid
-                rgba(148,163,184,0.25);
-
-            border-radius: 50px;
-
-            font-size: 13px;
-
-            color: #475569;
-
-            backdrop-filter:
-                blur(10px);
-
-            transition:
-                transform 0.25s,
-                box-shadow 0.25s;
-
-        }
-
-
-        .feature:hover {
-
-            transform:
-                translateY(-3px);
-
-            box-shadow:
-                0 8px 20px
-                rgba(79,70,229,0.10);
-
-        }
-
-
-        /* =====================================================
-           LOGIN CARD
-        ===================================================== */
-
-        .login-card {
-
-            background:
-                rgba(255,255,255,0.88);
-
-            backdrop-filter:
-                blur(18px);
-
-            border:
-                1px solid
-                rgba(255,255,255,0.8);
-
-            border-radius: 24px;
-
-            padding: 35px;
-
-            box-shadow:
-                0 25px 60px
-                rgba(15,23,42,0.12);
-
-            animation:
-                cardAppear 0.8s ease;
-
-        }
-
-
-        @keyframes cardAppear {
-
-            from {
-
-                opacity: 0;
-
-                transform:
-                    translateY(30px)
-                    scale(0.97);
-
-            }
-
-            to {
-
-                opacity: 1;
-
-                transform:
-                    translateY(0)
-                    scale(1);
-
-            }
-
-        }
-
-
-        .login-heading {
-
-            margin: 0;
-
-            font-size: 28px;
-
-            letter-spacing: -0.5px;
-
-        }
-
-
-        .login-subtitle {
-
-            color: #64748b;
-
-            margin:
-                8px 0
-                25px;
-
-            line-height: 1.5;
-
-        }
-
-
-        /* =====================================================
-           INPUT
-        ===================================================== */
-
-        .input-group {
-
-            margin-bottom: 17px;
-
-        }
-
-
-        .input-group label {
-
-            display: block;
-
-            font-size: 13px;
-
-            font-weight: 700;
-
-            margin-bottom: 7px;
-
-            color: #334155;
-
-        }
-
-
-        .input-wrapper {
-
-            position: relative;
-
-        }
-
-
-        .input-icon {
-
-            position: absolute;
-
-            left: 15px;
-
-            top: 50%;
-
-            transform:
-                translateY(-50%);
-
-            font-size: 17px;
-
-            opacity: 0.55;
-
-        }
-
-
-        .input-group input {
-
-            width: 100%;
-
-            padding:
-                14px
-                15px
-                14px
-                45px;
-
-            border:
-                1px solid
-                #dbe1ea;
-
-            border-radius: 12px;
-
-            font-size: 15px;
-
-            outline: none;
-
-            background: #f8fafc;
-
-            transition:
-                border 0.2s,
-                box-shadow 0.2s,
-                background 0.2s,
-                transform 0.2s;
-
-        }
-
-
-        .input-group input:focus {
-
-            background: white;
-
-            border-color: #6366f1;
-
-            box-shadow:
-                0 0 0 4px
-                rgba(99,102,241,0.10);
-
-            transform:
-                translateY(-1px);
-
-        }
-
-
-        /* =====================================================
-           LOGIN BUTTON
-        ===================================================== */
-
-        .login-button {
-
-            width: 100%;
-
-            padding: 15px;
-
-            margin-top: 8px;
-
-            border: none;
-
-            border-radius: 12px;
-
-            background:
-                linear-gradient(
-                    135deg,
-                    #111827,
-                    #4f46e5
-                );
-
-            color: white;
-
-            font-size: 16px;
-
-            font-weight: 700;
-
-            cursor: pointer;
-
-            box-shadow:
-                0 10px 25px
-                rgba(79,70,229,0.22);
-
-            transition:
-                transform 0.2s,
-                box-shadow 0.2s,
-                opacity 0.2s;
-
-            position: relative;
-
-            overflow: hidden;
-
-        }
-
-
-        /* Button shine */
-
-        .login-button::before {
-
-            content: "";
-
-            position: absolute;
-
-            top: 0;
-
-            left: -100%;
-
-            width: 70%;
-
-            height: 100%;
-
-            background:
-                linear-gradient(
-                    90deg,
-                    transparent,
-                    rgba(255,255,255,0.18),
-                    transparent
-                );
-
-            transform:
-                skewX(-20deg);
-
-            animation:
-                buttonShine 3s
-                ease-in-out infinite;
-
-        }
-
-
-        @keyframes buttonShine {
-
-            0% {
-                left: -100%;
-            }
-
-            45% {
-                left: 130%;
-            }
-
-            100% {
-                left: 130%;
-            }
-
-        }
-
-
-        .login-button:hover {
-
-            transform:
-                translateY(-2px);
-
-            box-shadow:
-                0 14px 30px
-                rgba(79,70,229,0.28);
-
-        }
-
-
-        .login-button:active {
-
-            transform:
-                translateY(0);
-
-        }
-
-
-        .login-button:disabled {
-
-            opacity: 0.65;
-
-            cursor: not-allowed;
-
-            transform: none;
-
-        }
-
-
-        /* =====================================================
-           MESSAGE
-        ===================================================== */
-
-        #message {
-
-            text-align: center;
-
-            min-height: 20px;
-
-            margin:
-                15px 0;
-
-            font-size: 14px;
-
-            font-weight: 600;
-
-        }
-
-
-        /* =====================================================
-           SIGNUP
-        ===================================================== */
-
-        .signup-text {
-
-            text-align: center;
-
-            color: #64748b;
-
-            font-size: 14px;
-
-            margin-top: 22px;
-
-        }
-
-
-        .signup-text a {
-
-            color: #4f46e5;
-
-            font-weight: 700;
-
-            text-decoration: none;
-
-        }
-
-
-        .signup-text a:hover {
-
-            text-decoration: underline;
-
-        }
-
-
-        /* =====================================================
-           FOOTER
-        ===================================================== */
-
-        .footer-note {
-
-            text-align: center;
-
-            font-size: 11px;
-
-            color: #94a3b8;
-
-            margin-top: 20px;
-
-        }
-
-
-        /* =====================================================
-           MOBILE
-        ===================================================== */
-
-        @media (max-width: 800px) {
-
-            .main-wrapper {
-
-                grid-template-columns: 1fr;
-
-                max-width: 500px;
+                flex-wrap: wrap;
 
                 gap: 10px;
 
+                margin-top: 25px;
+
+                animation: textAppear 1s ease 0.4s both;
             }
 
+            .feature {
+                padding: 9px 14px;
 
-            .brand-section {
+                background: rgba(255, 255, 255, 0.75);
 
-                padding:
-                    10px
-                    5px
-                    20px;
+                border: 1px solid rgba(148, 163, 184, 0.25);
 
-                text-align: center;
+                border-radius: 50px;
 
+                font-size: 13px;
+
+                color: #475569;
+
+                backdrop-filter: blur(10px);
+
+                transition:
+                    transform 0.25s,
+                    box-shadow 0.25s;
             }
 
+            .feature:hover {
+                transform: translateY(-3px);
 
-            .brand {
+                box-shadow: 0 8px 20px rgba(79, 70, 229, 0.1);
+            }
+
+            /* =====================================================
+           LOGIN CARD
+        ===================================================== */
+
+            .login-card {
+                background: rgba(255, 255, 255, 0.88);
+
+                backdrop-filter: blur(18px);
+
+                border: 1px solid rgba(255, 255, 255, 0.8);
+
+                border-radius: 24px;
+
+                padding: 35px;
+
+                box-shadow: 0 25px 60px rgba(15, 23, 42, 0.12);
+
+                animation: cardAppear 0.8s ease;
+            }
+
+            @keyframes cardAppear {
+                from {
+                    opacity: 0;
+
+                    transform: translateY(30px) scale(0.97);
+                }
+
+                to {
+                    opacity: 1;
+
+                    transform: translateY(0) scale(1);
+                }
+            }
+
+            .login-heading {
+                margin: 0;
+
+                font-size: 28px;
+
+                letter-spacing: -0.5px;
+            }
+
+            .login-subtitle {
+                color: #64748b;
+
+                margin: 8px 0 25px;
+
+                line-height: 1.5;
+            }
+
+            /* =====================================================
+           INPUT
+        ===================================================== */
+
+            .input-group {
+                margin-bottom: 17px;
+            }
+
+            .input-group label {
+                display: block;
+
+                font-size: 13px;
+
+                font-weight: 700;
+
+                margin-bottom: 7px;
+
+                color: #334155;
+            }
+
+            .input-wrapper {
+                position: relative;
+            }
+
+            .input-icon {
+                position: absolute;
+
+                left: 15px;
+
+                top: 50%;
+
+                transform: translateY(-50%);
+
+                font-size: 17px;
+
+                opacity: 0.55;
+            }
+
+            .input-group input {
+                width: 100%;
+
+                padding: 14px 15px 14px 45px;
+
+                border: 1px solid #dbe1ea;
+
+                border-radius: 12px;
+
+                font-size: 15px;
+
+                outline: none;
+
+                background: #f8fafc;
+
+                transition:
+                    border 0.2s,
+                    box-shadow 0.2s,
+                    background 0.2s,
+                    transform 0.2s;
+            }
+
+            /* =====================================================
+           PASSWORD EYE ICON
+        ===================================================== */
+
+            .password-input {
+                padding-right: 50px !important;
+            }
+
+            .password-toggle {
+                position: absolute;
+
+                right: 12px;
+
+                top: 50%;
+
+                transform: translateY(-50%);
+
+                width: 34px;
+
+                height: 34px;
+
+                display: flex;
+
+                align-items: center;
 
                 justify-content: center;
 
+                border: none;
+
+                background: transparent;
+
+                border-radius: 8px;
+
+                cursor: pointer;
+
+                font-size: 18px;
+
+                padding: 0;
+
+                color: #64748b;
+
+                z-index: 2;
+
+                transition:
+                    background 0.2s,
+                    color 0.2s,
+                    transform 0.2s;
             }
 
+            .password-toggle:hover {
+                background: rgba(99, 102, 241, 0.08);
 
-            .brand-name {
-
-                font-size: 34px;
-
+                color: #4f46e5;
             }
 
-
-            .headline {
-
-                font-size: 38px;
-
+            .password-toggle:active {
+                transform: translateY(-50%) scale(0.92);
             }
 
+            .password-toggle:focus {
+                outline: none;
 
-            .tagline {
+                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+            }
+
+            .input-group input:focus {
+                background: white;
+
+                border-color: #6366f1;
+
+                box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+
+                transform: translateY(-1px);
+            }
+
+            /* =====================================================
+           LOGIN BUTTON
+        ===================================================== */
+
+            .login-button {
+                width: 100%;
+
+                padding: 15px;
+
+                margin-top: 8px;
+
+                border: none;
+
+                border-radius: 12px;
+
+                background: linear-gradient(135deg, #111827, #4f46e5);
+
+                color: white;
 
                 font-size: 16px;
 
-                margin-left: auto;
+                font-weight: 700;
 
-                margin-right: auto;
+                cursor: pointer;
 
+                box-shadow: 0 10px 25px rgba(79, 70, 229, 0.22);
+
+                transition:
+                    transform 0.2s,
+                    box-shadow 0.2s,
+                    opacity 0.2s;
+
+                position: relative;
+
+                overflow: hidden;
             }
 
+            /* Button shine */
 
-            .journey {
+            .login-button::before {
+                content: "";
 
-                margin-left: auto;
+                position: absolute;
 
-                margin-right: auto;
+                top: 0;
 
+                left: -100%;
+
+                width: 70%;
+
+                height: 100%;
+
+                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+
+                transform: skewX(-20deg);
+
+                animation: buttonShine 3s ease-in-out infinite;
             }
 
+            @keyframes buttonShine {
+                0% {
+                    left: -100%;
+                }
 
-            .features {
+                45% {
+                    left: 130%;
+                }
 
-                justify-content: center;
-
+                100% {
+                    left: 130%;
+                }
             }
 
+            .login-button:hover {
+                transform: translateY(-2px);
 
-            .login-card {
-
-                padding:
-                    28px
-                    22px;
-
+                box-shadow: 0 14px 30px rgba(79, 70, 229, 0.28);
             }
 
-        }
-
-
-        @media (max-width: 420px) {
-
-            .page {
-
-                padding:
-                    20px
-                    12px;
-
+            .login-button:active {
+                transform: translateY(0);
             }
 
+            .login-button:disabled {
+                opacity: 0.65;
 
-            .headline {
+                cursor: not-allowed;
 
-                font-size: 32px;
-
+                transform: none;
             }
 
+            /* =====================================================
+           MESSAGE
+        ===================================================== */
 
-            .brand-name {
+            #message {
+                text-align: center;
 
-                font-size: 30px;
+                min-height: 20px;
 
+                margin: 15px 0;
+
+                font-size: 14px;
+
+                font-weight: 600;
             }
 
+            /* =====================================================
+           SIGNUP
+        ===================================================== */
 
-            .brand-icon {
+            .signup-text {
+                text-align: center;
 
-                width: 45px;
+                color: #64748b;
 
-                height: 45px;
+                font-size: 14px;
 
-                font-size: 20px;
-
+                margin-top: 22px;
             }
 
-        }
+            .signup-text a {
+                color: #4f46e5;
 
-    </style>
+                font-weight: 700;
 
-</head>
+                text-decoration: none;
+            }
 
+            .signup-text a:hover {
+                text-decoration: underline;
+            }
 
-<body>
+            /* =====================================================
+           FOOTER
+        ===================================================== */
 
+            .footer-note {
+                text-align: center;
 
-<!-- =====================================================
+                font-size: 11px;
+
+                color: #94a3b8;
+
+                margin-top: 20px;
+            }
+
+            /* =====================================================
+           MOBILE
+        ===================================================== */
+
+            @media (max-width: 800px) {
+                .main-wrapper {
+                    grid-template-columns: 1fr;
+
+                    max-width: 500px;
+
+                    gap: 10px;
+                }
+
+                .brand-section {
+                    padding: 10px 5px 20px;
+
+                    text-align: center;
+                }
+
+                .brand {
+                    justify-content: center;
+                }
+
+                .brand-name {
+                    font-size: 34px;
+                }
+
+                .headline {
+                    font-size: 38px;
+                }
+
+                .tagline {
+                    font-size: 16px;
+
+                    margin-left: auto;
+
+                    margin-right: auto;
+                }
+
+                .journey {
+                    margin-left: auto;
+
+                    margin-right: auto;
+                }
+
+                .features {
+                    justify-content: center;
+                }
+
+                .login-card {
+                    padding: 28px 22px;
+                }
+            }
+
+            @media (max-width: 420px) {
+                .page {
+                    padding: 20px 12px;
+                }
+
+                .headline {
+                    font-size: 32px;
+                }
+
+                .brand-name {
+                    font-size: 30px;
+                }
+
+                .brand-icon {
+                    width: 45px;
+
+                    height: 45px;
+
+                    font-size: 20px;
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+        <!-- =====================================================
      ANIMATED BACKGROUND
 ===================================================== -->
 
-<div class="background-circle circle-one"></div>
+        <div class="background-circle circle-one"></div>
 
-<div class="background-circle circle-two"></div>
+        <div class="background-circle circle-two"></div>
 
-<div class="circle-three"></div>
+        <div class="circle-three"></div>
 
-
-<!-- =====================================================
+        <!-- =====================================================
      MAIN PAGE
 ===================================================== -->
 
-<div class="page">
-
-    <div class="main-wrapper">
-
-
-        <!-- =================================================
+        <div class="page">
+            <div class="main-wrapper">
+                <!-- =================================================
              BRAND SECTION
         ================================================= -->
 
-        <div class="brand-section">
+                <div class="brand-section">
+                    <div class="brand">
+                        <div class="brand-icon">P</div>
 
+                        <div>
+                            <h1 class="brand-name">PUKOGO</h1>
 
-            <div class="brand">
-
-                <div class="brand-icon">
-                    P
-                </div>
-
-
-                <div>
-
-                    <h1 class="brand-name">
-                        PUKOGO
-                    </h1>
-
-                    <div class="brand-description">
-                        Pukogo's First Product
+                            <div class="brand-description">Pukogo's First Product</div>
+                        </div>
                     </div>
 
-                </div>
+                    <h2 class="headline">
+                        Every journey can
+                        <span>help someone</span>
+                        get there.
+                    </h2>
 
-            </div>
+                    <p class="tagline">
+                        Welcome back to Traveller App. Your next journey could be someone else's connection.
+                    </p>
 
-
-            <h2 class="headline">
-
-                Every journey can
-                <span>help someone</span>
-                get there.
-
-            </h2>
-
-
-            <p class="tagline">
-
-                Welcome back to Traveller App.
-                Your next journey could be someone
-                else's connection.
-
-            </p>
-
-
-            <!-- =================================================
+                    <!-- =================================================
                  JOURNEY
             ================================================= -->
 
-            <div class="journey">
+                    <div class="journey">
+                        <div class="journey-line"></div>
 
-                <div class="journey-line"></div>
+                        <div class="traveller-dot"></div>
 
+                        <div class="journey-point point-one"></div>
 
-                <div class="traveller-dot"></div>
+                        <div class="journey-point point-two"></div>
 
+                        <div class="journey-point point-three"></div>
 
-                <div
-                    class="journey-point point-one"
-                ></div>
+                        <div class="journey-label label-one">Start</div>
 
+                        <div class="journey-label label-two">Connect</div>
 
-                <div
-                    class="journey-point point-two"
-                ></div>
+                        <div class="journey-label label-three">Arrive</div>
+                    </div>
 
-
-                <div
-                    class="journey-point point-three"
-                ></div>
-
-
-                <div
-                    class="journey-label label-one"
-                >
-                    Start
-                </div>
-
-
-                <div
-                    class="journey-label label-two"
-                >
-                    Connect
-                </div>
-
-
-                <div
-                    class="journey-label label-three"
-                >
-                    Arrive
-                </div>
-
-            </div>
-
-
-            <!-- =================================================
+                    <!-- =================================================
                  FEATURES
             ================================================= -->
 
-            <div class="features">
+                    <div class="features">
+                        <div class="feature">Connect</div>
 
-                <div class="feature">
-                    Connect
+                        <div class="feature">Travel</div>
+
+                        <div class="feature">Deliver</div>
+
+                        <div class="feature">Together</div>
+                    </div>
                 </div>
 
-                <div class="feature">
-                    Travel
-                </div>
-
-                <div class="feature">
-                    Deliver
-                </div>
-
-                <div class="feature">
-                    Together
-                </div>
-
-            </div>
-
-
-        </div>
-
-
-        <!-- =================================================
+                <!-- =================================================
              LOGIN CARD
         ================================================= -->
 
-        <div class="login-card">
+                <div class="login-card">
+                    <h2 class="login-heading">Welcome back</h2>
 
+                    <p class="login-subtitle">Continue your journey with Pukogo.</p>
 
-            <h2 class="login-heading">
-                Welcome back
-            </h2>
-
-
-            <p class="login-subtitle">
-
-                Continue your journey with Pukogo.
-
-            </p>
-
-
-            <form id="loginForm">
-
-
-                <!-- =================================================
+                    <form id="loginForm">
+                        <!-- =================================================
                      MOBILE
                 ================================================= -->
 
-                <div class="input-group">
+                        <div class="input-group">
+                            <label for="mobile"> Mobile Number </label>
 
-                    <label for="mobile">
-                        Mobile Number
-                    </label>
+                            <div class="input-wrapper">
+                                <span class="input-icon"> 📱 </span>
 
+                                <input type="tel" id="mobile" placeholder="Mobile number" autocomplete="tel" required />
+                            </div>
+                        </div>
 
-                    <div class="input-wrapper">
-
-                        <span class="input-icon">
-                            📱
-                        </span>
-
-
-                        <input
-                            type="tel"
-                            id="mobile"
-                            placeholder="Mobile number"
-                            autocomplete="tel"
-                            required
-                        >
-
-                    </div>
-
-                </div>
-
-
-                <!-- =================================================
+                        <!-- =================================================
                      PASSWORD
                 ================================================= -->
 
-                <div class="input-group">
+                        <div class="input-group">
+                            <label for="password"> Password </label>
 
-                    <label for="password">
-                        Password
-                    </label>
+                            <div class="input-wrapper">
+                                <span class="input-icon"> 🔒 </span>
 
+                                <input
+                                    type="password"
+                                    id="password"
+                                    class="password-input"
+                                    placeholder="Password"
+                                    autocomplete="current-password"
+                                    required
+                                />
 
-                    <div class="input-wrapper">
+                                <button
+                                    type="button"
+                                    class="password-toggle"
+                                    id="togglePassword"
+                                    aria-label="Show password"
+                                    title="Show password"
+                                >
+                                    👁️
+                                </button>
+                            </div>
+                        </div>
 
-                        <span class="input-icon">
-                            🔒
-                        </span>
-
-
-                        <input
-                            type="password"
-                            id="password"
-                            placeholder="Password"
-                            autocomplete="current-password"
-                            required
-                        >
-
-                    </div>
-
-                </div>
-
-
-                <!-- =================================================
+                        <!-- =================================================
                      BUTTON
                 ================================================= -->
 
-                <button
-                    type="submit"
-                    class="login-button"
-                    id="loginButton"
-                >
+                        <button type="submit" class="login-button" id="loginButton">
+                            Login
 
-                    Login
+                            <span class="arrow"> → </span>
+                        </button>
+                    </form>
 
-                    <span class="arrow">
-                        →
-                    </span>
-
-                </button>
-
-
-            </form>
-
-
-            <!-- =================================================
+                    <!-- =================================================
                  MESSAGE
             ================================================= -->
 
-            <p id="message"></p>
+                    <p id="message"></p>
 
-
-            <!-- =================================================
+                    <!-- =================================================
                  SIGNUP
             ================================================= -->
 
-            <p class="signup-text">
+                    <p class="signup-text">
+                        Don't have an account?
 
-                Don't have an account?
+                        <a href="signup.html"> Sign Up </a>
+                    </p>
 
-                <a href="signup.html">
-                    Sign Up
-                </a>
-
-            </p>
-
-
-            <div class="footer-note">
-
-                Pukogo · Traveller App
-
+                    <div class="footer-note">Pukogo · Traveller App</div>
+                </div>
             </div>
-
-
         </div>
 
+        <script>
+            // =========================================================
+            // PASSWORD SHOW / HIDE
+            // =========================================================
 
-    </div>
+            const passwordInput = document.getElementById("password");
 
-</div>
+            const togglePassword = document.getElementById("togglePassword");
 
+            togglePassword.addEventListener("click", function () {
+                const isPasswordHidden = passwordInput.type === "password";
 
-<script>
+                if (isPasswordHidden) {
+                    passwordInput.type = "text";
 
+                    togglePassword.textContent = "🙈";
 
-// =========================================================
-// LOGIN FORM
-// =========================================================
+                    togglePassword.setAttribute("aria-label", "Hide password");
 
-document
-    .getElementById("loginForm")
-    .addEventListener(
-        "submit",
-        async function(event) {
+                    togglePassword.setAttribute("title", "Hide password");
+                } else {
+                    passwordInput.type = "password";
 
-            event.preventDefault();
+                    togglePassword.textContent = "👁️";
 
+                    togglePassword.setAttribute("aria-label", "Show password");
 
-            const mobile =
-                document
-                    .getElementById("mobile")
-                    .value
-                    .trim();
+                    togglePassword.setAttribute("title", "Show password");
+                }
+            });
 
+            // =========================================================
+            // LOGIN FORM
+            // =========================================================
 
-            const password =
-                document
-                    .getElementById("password")
-                    .value;
+            document.getElementById("loginForm").addEventListener("submit", async function (event) {
+                event.preventDefault();
 
+                const mobile = document.getElementById("mobile").value.trim();
 
-            const message =
-                document
-                    .getElementById("message");
+                const password = document.getElementById("password").value;
 
+                const message = document.getElementById("message");
 
-            const button =
-                document
-                    .getElementById("loginButton");
-
-
-            // =================================================
-            // LOADING
-            // =================================================
-
-            button.disabled = true;
-
-            button.innerHTML =
-                "Signing in...";
-
-
-            message.textContent = "";
-
-
-            try {
-
+                const button = document.getElementById("loginButton");
 
                 // =================================================
-                // YOUR ORIGINAL LOGIN URL — NOT CHANGED
+                // LOADING
                 // =================================================
 
-                const response =
-                    await fetch(
-                        "https://pukogo-traveller-backend.onrender.com/login",
-                        {
-                            method: "POST",
+                button.disabled = true;
 
-                            headers: {
-                                "Content-Type":
-                                    "application/json"
-                            },
+                button.innerHTML = "Signing in...";
 
-                            body: JSON.stringify({
+                message.textContent = "";
 
-                                mobile_number:
-                                    mobile,
+                try {
+                    // =================================================
+                    // YOUR ORIGINAL LOGIN URL — NOT CHANGED
+                    // =================================================
 
-                                password:
-                                    password
+                    const response = await fetch("https://pukogo-traveller-backend.onrender.com/login", {
+                        method: "POST",
 
-                            })
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
 
+                        body: JSON.stringify({
+                            mobile_number: mobile,
+
+                            password: password,
+                        }),
+                    });
+
+                    const result = await response.json();
+
+                    // =================================================
+                    // SUCCESS
+                    // =================================================
+
+                    if (response.ok) {
+                        localStorage.setItem("userId", result.user_id);
+
+                        localStorage.setItem("userName", result.name);
+
+                        if (result.role) {
+                            localStorage.setItem("userRole", result.role);
                         }
-                    );
 
+                        message.textContent = "Login successful!";
 
-                const result =
-                    await response.json();
+                        message.style.color = "#16a34a";
 
+                        button.innerHTML = "Welcome Back ✓";
 
-                // =================================================
-                // SUCCESS
-                // =================================================
-
-                if (response.ok) {
-
-
-                    localStorage.setItem(
-                        "userId",
-                        result.user_id
-                    );
-
-
-                    localStorage.setItem(
-                        "userName",
-                        result.name
-                    );
-
-
-                    if (result.role) {
-
-                        localStorage.setItem(
-                            "userRole",
-                            result.role
-                        );
-
+                        setTimeout(function () {
+                            window.location.href = "dashboard.html";
+                        }, 500);
                     }
 
+                    // =================================================
+                    // ERROR
+                    // =================================================
 
-                    message.textContent =
-                        "Login successful!";
+                    else {
+                        message.textContent = result.detail || "Login failed";
 
-                    message.style.color =
-                        "#16a34a";
+                        message.style.color = "#dc2626";
 
+                        button.disabled = false;
 
-                    button.innerHTML =
-                        "Welcome Back ✓";
+                        button.innerHTML = 'Login <span class="arrow">→</span>';
+                    }
+                } catch (error) {
+                    console.error(error);
 
+                    message.textContent = "Unable to connect to server.";
 
-                    setTimeout(
-                        function() {
+                    message.style.color = "#dc2626";
 
-                            window.location.href =
-                                "dashboard.html";
+                    button.disabled = false;
 
-                        },
-                        500
-                    );
-
-
+                    button.innerHTML = 'Login <span class="arrow">→</span>';
                 }
-
-
-                // =================================================
-                // ERROR
-                // =================================================
-
-                else {
-
-                    message.textContent =
-                        result.detail ||
-                        "Login failed";
-
-                    message.style.color =
-                        "#dc2626";
-
-
-                    button.disabled =
-                        false;
-
-
-                    button.innerHTML =
-                        'Login <span class="arrow">→</span>';
-
-                }
-
-
-            }
-
-
-            catch (error) {
-
-                console.error(error);
-
-
-                message.textContent =
-                    "Unable to connect to server.";
-
-                message.style.color =
-                    "#dc2626";
-
-
-                button.disabled =
-                    false;
-
-
-                button.innerHTML =
-                    'Login <span class="arrow">→</span>';
-
-            }
-
-        }
-    );
-
-
-</script>
-
-
-</body>
-
+            });
+        </script>
+    </body>
 </html>
